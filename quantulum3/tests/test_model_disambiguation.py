@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Tests for the model-based disambiguation backends (potion, bge) and for
-passing the quantity position (span) from the parser to them.
+Tests for the model-based disambiguation backend (potion) and for
+passing the quantity position (span) from the parser to it.
 """
 
 import unittest
@@ -34,7 +34,9 @@ class SpanTest(unittest.TestCase):
         md.set_backend(backend)
         text = "The meeting starts in 15 minutes and the Moon is 31 minutes across."
         quantities = p.parse(text)
-        self.assertEqual([q.unit.name for q in quantities], ["minute of arc", "minute of arc"])
+        self.assertEqual(
+            [q.unit.name for q in quantities], ["minute of arc", "minute of arc"]
+        )
         spans = [call[3] for call in backend.calls if call[0] == "minutes"]
         self.assertEqual(len(spans), 2)
         # each call gets the original text and the span of its own quantity
@@ -51,7 +53,9 @@ class SpanTest(unittest.TestCase):
         calls = [c for c in backend.calls if c[0] == "minutes"]
         norm = md.normalize(text)[0]
         self.assertTrue(all(call[1] == norm for call in calls))
-        self.assertEqual([norm[s:e] for _, _, _, (s, e) in calls], ["90.0 minutes", "92 minutes"])
+        self.assertEqual(
+            [norm[s:e] for _, _, _, (s, e) in calls], ["90.0 minutes", "92 minutes"]
+        )
 
     def test_raw_backend_sees_original_text(self):
         backend = RecordingBackend("minute")
@@ -61,7 +65,9 @@ class SpanTest(unittest.TestCase):
         p.parse(text)
         calls = [c for c in backend.calls if c[0] == "minutes"]
         self.assertTrue(all(call[1] == text for call in calls))
-        self.assertEqual([text[s:e] for _, _, _, (s, e) in calls], ["ninety minutes", "92 minutes"])
+        self.assertEqual(
+            [text[s:e] for _, _, _, (s, e) in calls], ["ninety minutes", "92 minutes"]
+        )
 
     def test_normalize_maps_span(self):
         text = "It took ninety minutes and 3 hours."
@@ -90,11 +96,6 @@ class SpanTest(unittest.TestCase):
 
 
 class HelperTest(unittest.TestCase):
-    def test_mark(self):
-        text = "It takes 15 minutes."
-        self.assertEqual(md.mark(text, (9, 19)), "It takes  [unused0] 15 minutes [unused1] .")
-        self.assertEqual(md.mark(text, None), text)
-
     def test_window_keeps_quantity(self):
         text = "x" * 5000 + " 15 minutes " + "y" * 5000
         start = text.index("15 minutes")
@@ -112,19 +113,13 @@ class PotionTest(unittest.TestCase):
     def test_disambiguates(self):
         md.set_backend("potion")
         try:
-            self.assertEqual(p.parse("Boil the eggs for 7 minutes.")[0].unit.name, "minute")
-            self.assertEqual(p.parse("The ship cruised at 20 kt across the bay.")[0].unit.name, "knot")
-        finally:
-            md.set_backend("auto")
-
-
-@unittest.skipUnless(md.BgeBackend.available(), "bge model not built")
-class BgeTest(unittest.TestCase):
-    def test_disambiguates(self):
-        md.set_backend("bge")
-        try:
-            self.assertEqual(p.parse("Boil the eggs for 7 minutes.")[0].unit.name, "minute")
-            self.assertEqual(p.parse("The ship cruised at 20 kt across the bay.")[0].unit.name, "knot")
+            self.assertEqual(
+                p.parse("Boil the eggs for 7 minutes.")[0].unit.name, "minute"
+            )
+            self.assertEqual(
+                p.parse("The ship cruised at 20 kt across the bay.")[0].unit.name,
+                "knot",
+            )
         finally:
             md.set_backend("auto")
 

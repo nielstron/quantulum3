@@ -1,31 +1,26 @@
 # -*- coding: utf-8 -*-
 """
-:mod:`Quantulum` model-based disambiguation backends.
+:mod:`Quantulum` model-based disambiguation backend.
 
 A backend only chooses one of the candidate units/entities that quantulum3
 already found for an ambiguous surface (e.g. "minutes" -> minute or minute of
-arc), so it never invents units. Two backends are supported:
+arc), so it never invents units.
 
-- ``potion``: Model2Vec static embeddings (minishlab/potion-base-8M, 30 MB)
-  with a logistic-regression head. Runtime: numpy + tokenizers
-  (``pip install quantulum3[potion]``). ~0.1 ms per call.
-- ``bge``: BAAI/bge-small-en-v1.5 fine-tuned as a classifier, int8 ONNX
-  (32 MB). Runtime: onnxruntime + tokenizers (``pip install quantulum3[bge]``).
-  ~5 ms per call, most accurate.
+The single neural backend is ``potion``: a compact attention encoder on top of
+Model2Vec static token vectors (``minishlab/potion-base-8M``) with relative
+position, quantity-span, and token-casing embeddings, exported as an int8 ONNX
+model (~11 MB, ~1.1 ms per call). Runtime dependencies: numpy + onnxruntime +
+tokenizers (``pip install quantulum3[potion]`` or ``quantulum3[classifier]``).
 
-Both use the position of the quantity (``span``): bge sees the quantity
-between marker tokens, potion combines the context around the quantity with
-the whole text.
-
-Model files live in ``quantulum3/_lang/<lang>/potion`` and ``.../bge`` and are
-built by ``scripts/build.py`` and ``scripts/build_bge.py``. Without them (or
-without the runtime dependencies) quantulum3 falls back to a word-overlap
-heuristic (:mod:`quantulum3.no_classifier`).
+Model files live in ``quantulum3/_lang/<lang>/potion`` and are built by
+``scripts/build.py`` or ``quantulum3-training``. Without them (or without the
+runtime dependencies) quantulum3 falls back to a word-overlap heuristic
+(:mod:`quantulum3.no_classifier`).
 
 Usage::
 
     from quantulum3 import model_disambiguation as md
-    md.set_backend("potion")   # or "bge", "auto" (default), None (heuristic)
+    md.set_backend("potion")   # or "auto" (default), None (heuristic)
     parser.parse(text, classifier_path="path/to/model_dir")  # a custom model
 """
 
@@ -40,9 +35,6 @@ from . import language
 
 _LOGGER = logging.getLogger(__name__)
 
-# markers around the quantity for bge; BERT's vocabulary reserves these tokens
-MARK_START, MARK_END = "[unused0]", "[unused1]"
-
 _BACKEND = "auto"
 _LOADED = {}
 _BY_PATH = {}
@@ -51,14 +43,13 @@ _BY_PATH = {}
 def set_backend(backend="auto"):
     """
     Choose the disambiguation backend:
-    - "auto" (default): "bge" if available, else "potion" if available,
-      else the word-overlap heuristic
-    - "bge", "potion": these backends (raises if unavailable)
+    - "auto" (default): "potion" if available, else the word-overlap heuristic
+    - "potion": the neural potion backend (raises if unavailable)
     - None: the heuristic only
     - a Backend instance
     """
     global _BACKEND
-    if backend not in (None, "auto", "bge", "potion") and not isinstance(backend, Backend):
+    if backend not in (None, "auto", "potion") and not isinstance(backend, Backend):
         raise ValueError("Unknown backend {!r}".format(backend))
     _BACKEND = backend
 
@@ -67,15 +58,13 @@ def get_backend(lang="en_US") -> Optional["Backend"]:
     """The backend instance to use for `lang`, or None for the heuristic."""
     if _BACKEND is None or isinstance(_BACKEND, Backend):
         return _BACKEND
-    names = ["bge", "potion"] if _BACKEND == "auto" else [_BACKEND]
-    for name in names:
-        backend = _load(name, lang)
-        if backend is not None:
-            return backend
+    backend = _load("potion", lang)
+    if backend is not None:
+        return backend
     if _BACKEND != "auto":
         raise RuntimeError(
             "Disambiguation backend {!r} is not available for {}: install "
-            "quantulum3[{}] and build its model files.".format(_BACKEND, lang, _BACKEND)
+            "quantulum3[potion] and build its model files.".format(_BACKEND, lang)
         )
     return None
 
@@ -84,26 +73,23 @@ def _load(name, lang):
     """The loaded backend, or None if unavailable (not cached: files or
     dependencies may appear later, e.g. after running the build scripts)."""
     if (name, lang) not in _LOADED:
-        cls = {"bge": BgeBackend, "potion": PotionBackend}[name]
-        if not cls.available(lang):
+        if not PotionBackend.available(lang):
             return None
-        _LOADED[(name, lang)] = cls(model_dir(name, lang))
+        _LOADED[(name, lang)] = PotionBackend(model_dir(name, lang))
     return _LOADED[(name, lang)]
 
 
 def load_backend(path) -> "Backend":
     """
-    A backend from a model directory: bge (model.onnx) or potion
-    (model.safetensors + head.npz), e.g. built by scripts/build_bge.py --out.
+    Load a potion disambiguation backend from a model directory containing
+    ``model.onnx``, ``tokenizer.json``, and ``labels.json``.
     """
     path = Path(path)
     if path not in _BY_PATH:
         if (path / "model.onnx").exists():
-            _BY_PATH[path] = BgeBackend(path)
-        elif (path / "head.npz").exists():
             _BY_PATH[path] = PotionBackend(path)
         else:
-            raise FileNotFoundError("No bge or potion model in {}".format(path))
+            raise FileNotFoundError("No potion model (model.onnx) in {}".format(path))
     return _BY_PATH[path]
 
 
@@ -112,12 +98,14 @@ def clear_cache():
     _BY_PATH.clear()
 
 
-def model_dir(name, lang="en_US") -> Path:
+def model_dir(name="potion", lang="en_US") -> Path:
     return language.topdir(lang).joinpath(name)
 
 
 ###############################################################################
-def window(text: str, span: Optional[Tuple[int, int]], surface: Optional[str], max_chars: int):
+def window(
+    text: str, span: Optional[Tuple[int, int]], surface: Optional[str], max_chars: int
+):
     """
     Cut `text` to about `max_chars` characters centred on the quantity.
     Returns (text, span relative to the cut text). Without a span, centre on
@@ -144,8 +132,7 @@ def normalize(text: str, span: Optional[Tuple[int, int]] = None, lang: str = "en
     """
     The parser's own preprocessing (clean_text + spelled-out numbers to
     digits, e.g. "ninety minutes" -> "90.0 minutes"), with `span` mapped into
-    the result. parser.parse hands the backends text in this form, so
-    training and direct calls must use it too.
+    the result.
     """
     from . import parser
 
@@ -171,16 +158,19 @@ def normalize(text: str, span: Optional[Tuple[int, int]] = None, lang: str = "en
     return final, (forward(span[0], False), forward(span[1], True))
 
 
-def mark(text: str, span: Optional[Tuple[int, int]]) -> str:
-    """Put marker tokens around the quantity: "in [unused0] 15 minutes [unused1],"."""
-    if span is None:
-        return text
-    start, end = span
-    return "{} {} {} {} {}".format(text[:start], MARK_START, text[start:end], MARK_END, text[end:])
-
-
 def _scores_to_choice(scores):
     return max(range(len(scores)), key=lambda i: scores[i])
+
+
+def _token_case(s: str) -> int:
+    """0 = lower/non-alpha, 1 = Title, 2 = UPPER, 3 = mixed (e.g. mB, kWh)."""
+    if not any(c.isupper() for c in s):
+        return 0
+    if s.isupper():
+        return 2
+    if len(s) > 1 and s[0].isupper() and s[1:].islower():
+        return 1
+    return 3
 
 
 ###############################################################################
@@ -230,140 +220,17 @@ def _read_safetensors(path):
 
 class PotionBackend(Backend):
     """
-    Model2Vec static embeddings (minishlab/potion-base-8M): a token -> vector
-    table, a text is the mean of its token vectors (the modern GloVe). The
-    feature vector is [mean of the whole text, mean of the `local` tokens
-    around the quantity], fed to a logistic-regression head (`head.npz`,
-    trained offline with scikit-learn via `fit`).
+    Attention encoder on top of Model2Vec static token vectors
+    (``minishlab/potion-base-8M``) with relative position, quantity-span, and
+    token-casing embeddings, exported as int8 ONNX (~11 MB, ~1.1 ms).
     """
 
     name = "potion"
     HF_MODEL = "minishlab/potion-base-8M"
-
-    def __init__(self, model_dir, local: int = 10, max_chars: int = 1500):
-        import numpy as np
-        from tokenizers import Tokenizer
-
-        model_dir = Path(model_dir)
-        self.np = np
-        self.local = local
-        self.max_chars = max_chars
-        tensors = _read_safetensors(model_dir / "model.safetensors")
-        assert "mapping" not in tensors, "vocabulary-quantized models not supported"
-        self.embeddings = tensors["embeddings"].astype(np.float32)
-        self.tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-        self.tokenizer.no_truncation()
-        self.tokenizer.no_padding()
-        tok_model = json.loads((model_dir / "tokenizer.json").read_text())["model"]
-        self.unk_id = tok_model["vocab"].get(tok_model.get("unk_token"))
-        self.labels, self.W, self.b = None, None, None
-        if (model_dir / "head.npz").exists():
-            self.load(model_dir / "head.npz")
-
-    @staticmethod
-    def available(lang="en_US"):
-        try:
-            import numpy  # noqa: F401
-            import tokenizers  # noqa: F401
-        except ImportError:
-            return False
-        d = model_dir("potion", lang)
-        return all((d / f).exists() for f in ("model.safetensors", "tokenizer.json", "head.npz"))
-
-    def _mean(self, ids):
-        ids = [t for t in ids if t != self.unk_id]
-        if not ids:
-            return self.np.zeros(self.embeddings.shape[1], dtype=self.np.float32)
-        v = self.embeddings[ids].mean(axis=0)
-        return v / (self.np.linalg.norm(v) or 1.0)
-
-    def features(self, text, span=None, surface=None):
-        text, span = window(text, span, surface, self.max_chars)
-        enc = self.tokenizer.encode(text, add_special_tokens=False)
-        ids = enc.ids
-        whole = self._mean(ids)
-        if span is None:
-            return self.np.concatenate([whole, whole])
-        inside = [i for i, (s, e) in enumerate(enc.offsets) if s < span[1] and e > span[0]]
-        if not inside:
-            return self.np.concatenate([whole, whole])
-        lo, hi = max(0, inside[0] - self.local), inside[-1] + self.local + 1
-        return self.np.concatenate([whole, self._mean(ids[lo:hi])])
-
-    def fit(self, examples, C: float = 10.0):
-        """examples: list of dicts with text, label, optional span/surface."""
-        from sklearn.linear_model import LogisticRegression
-
-        X = self.np.stack([self.features(e["text"], e.get("span"), e.get("surface")) for e in examples])
-        lr = LogisticRegression(C=C, max_iter=3000).fit(X, [e["label"] for e in examples])
-        self.labels = list(lr.classes_)
-        self.W = lr.coef_.astype(self.np.float32)
-        self.b = lr.intercept_.astype(self.np.float32)
-        return self
-
-    def save(self, path):
-        self.np.savez_compressed(
-            path, W=self.W, b=self.b, labels=self.np.array(self.labels), local=self.local, text_mode=self.text_mode
-        )
-
-    def load(self, path):
-        data = self.np.load(path)
-        self.W, self.b, self.labels = data["W"], data["b"], [str(x) for x in data["labels"]]
-        self.local = int(data["local"])
-        self.text_mode = str(data["text_mode"]) if "text_mode" in data else "normalized"
-
-    def choose(self, surface, text, candidates, span=None) -> int:
-        logits = self.W @ self.features(text, span, surface) + self.b
-        return _scores_to_choice(
-            [logits[self.labels.index(c.name)] if c.name in self.labels else -1e9 for c in candidates]
-        )
-
-
-def train_potion(out_dir, lang="en_US", usage=None, base_dir=None):
-    """
-    Build a potion backend in `out_dir`: the potion-base-8M files (from
-    `base_dir`, else the packaged model, else downloaded from the Hugging
-    Face hub) and a logistic-regression head trained on the training files
-    (`usage` replaces train/usage.json). Needs scikit-learn (and
-    huggingface_hub for the download): ``pip install quantulum3[train]``.
-    """
-    import shutil
-
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    if base_dir is None:
-        packaged = model_dir("potion", lang)
-        if (packaged / "model.safetensors").exists():
-            base_dir = packaged
-        else:
-            from huggingface_hub import snapshot_download
-
-            base_dir = snapshot_download(PotionBackend.HF_MODEL)
-    base_dir = Path(base_dir)
-    if base_dir.resolve() != out_dir.resolve():
-        for name in ("model.safetensors", "tokenizer.json", "config.json", "README.md"):
-            if (base_dir / name).exists():
-                shutil.copyfile(base_dir / name, out_dir / name)
-    backend = PotionBackend(out_dir)
-    backend.fit(pair_augment(training_examples(lang, usage=usage), lang=lang))
-    backend.save(out_dir / "head.npz")
-    _BY_PATH.pop(out_dir, None)
-    _LOADED.pop(("potion", lang), None)
-    return backend
-
-
-###############################################################################
-class BgeBackend(Backend):
-    """
-    BAAI/bge-small-en-v1.5 fine-tuned as a unit/entity classifier (see
-    scripts/build_bge.py), int8 ONNX. Input: "<surface>" [SEP] text with the
-    quantity between [unused0] ... [unused1]; logits are restricted to the
-    candidates.
-    """
-
-    name = "bge"
-    MAX_LEN = 192
-    MAX_CHARS = 700
+    MAX_REL = 48
+    MAX_SPAN = 16
+    MAX_CHARS = 1500
+    text_mode = "raw"
 
     def __init__(self, model_dir, threads: int = 4):
         import numpy as np
@@ -378,11 +245,20 @@ class BgeBackend(Backend):
         self.session = ort.InferenceSession(
             str(model_dir / "model.onnx"), options, providers=["CPUExecutionProvider"]
         )
-        self.tokenizer = self.configure(Tokenizer.from_file(str(model_dir / "tokenizer.json")))
-        self.labels = json.loads((model_dir / "labels.json").read_text())
-        config = model_dir / "config.json"
-        if config.exists():
-            self.text_mode = json.loads(config.read_text()).get("text_mode", "normalized")
+        self.tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
+        self.tokenizer.no_truncation()
+        self.tokenizer.no_padding()
+        self.labels = json.loads(
+            (model_dir / "labels.json").read_text(encoding="utf-8")
+        )
+        cfg_path = model_dir / "config.json"
+        cfg = (
+            json.loads(cfg_path.read_text(encoding="utf-8"))
+            if cfg_path.exists()
+            else {}
+        )
+        self.text_mode = cfg.get("text_mode", "raw")
+        self.use_case = cfg.get("use_case", True)
 
     @staticmethod
     def available(lang="en_US"):
@@ -392,50 +268,364 @@ class BgeBackend(Backend):
             import tokenizers  # noqa: F401
         except ImportError:
             return False
-        d = model_dir("bge", lang)
-        return all((d / f).exists() for f in ("model.onnx", "tokenizer.json", "labels.json"))
+        d = model_dir("potion", lang)
+        return all(
+            (d / f).exists() for f in ("model.onnx", "tokenizer.json", "labels.json")
+        )
 
     @classmethod
-    def encode_input(cls, surface, text, span=None, max_chars=None):
-        """The (first, second) text pair the model sees."""
-        text, span = window(text, span, surface, max_chars or cls.MAX_CHARS)
-        return surface or "quantity", mark(text, span)
-
-    @classmethod
-    def configure(cls, tokenizer):
-        """Truncation/padding of a `tokenizers.Tokenizer` as used by the model."""
-        tokenizer.enable_truncation(cls.MAX_LEN, strategy="only_second")
-        tokenizer.no_padding()
-        return tokenizer
-
-    @classmethod
-    def encode(cls, tokenizer, surface, text, span=None):
+    def featurize(cls, tokenizer, text, span=None, with_case=True, max_chars=None):
         """
-        Encoding of one input, shared by training (scripts/build_bge.py) and
-        inference. The character window is shrunk until the quantity markers
-        survive the token truncation (number-heavy text has many tokens per
-        character).
+        Return ``(ids, flags, rel)`` or ``(ids, flags, rel, case)`` for a
+        window of ±MAX_REL tokens around `span`.
         """
-        marker = tokenizer.token_to_id(MARK_END)
-        max_chars = cls.MAX_CHARS
-        while True:
-            enc = tokenizer.encode(*cls.encode_input(surface, text, span, max_chars))
-            if span is None or marker in enc.ids or max_chars < 50:
-                return enc
-            max_chars //= 2
+        import numpy as np
+
+        text, span = window(text, span, None, max_chars or cls.MAX_CHARS)
+        enc = tokenizer.encode(text, add_special_tokens=False)
+        ids, offsets = enc.ids, enc.offsets
+        if not ids:
+            base = (
+                np.zeros(1, np.int64),
+                np.zeros(1, np.int64),
+                np.full(1, cls.MAX_REL, np.int64),
+            )
+            return base + (np.zeros(1, np.int64),) if with_case else base
+        if span is not None:
+            inside = [
+                i for i, (s, e) in enumerate(offsets) if s < span[1] and e > span[0]
+            ]
+        else:
+            inside = []
+        if inside:
+            a, b = inside[0], min(inside[-1], inside[0] + cls.MAX_SPAN - 1)
+        else:
+            a = b = len(ids) // 2
+        lo, hi = max(0, a - cls.MAX_REL), min(len(ids), b + cls.MAX_REL + 1)
+        idx = np.arange(lo, hi)
+        rel = np.where(idx < a, idx - a, np.where(idx > b, idx - b, 0))
+        rel = np.clip(rel, -cls.MAX_REL, cls.MAX_REL) + cls.MAX_REL
+        flags = ((idx >= a) & (idx <= b) & bool(inside)).astype(np.int64)
+        base = (np.asarray(ids, np.int64)[lo:hi], flags, rel.astype(np.int64))
+        if not with_case:
+            return base
+        case = np.asarray([_token_case(text[s:e]) for s, e in offsets[lo:hi]], np.int64)
+        return base + (case,)
 
     def choose(self, surface, text, candidates, span=None) -> int:
-        np = self.np
-        enc = self.encode(self.tokenizer, surface, text, span)
-        feed = {
-            "input_ids": np.array([enc.ids], dtype=np.int64),
-            "attention_mask": np.array([enc.attention_mask], dtype=np.int64),
-            "token_type_ids": np.array([enc.type_ids], dtype=np.int64),
-        }
+        feat = self.featurize(self.tokenizer, text, span, with_case=self.use_case)
+        feed = {"ids": feat[0][None], "flags": feat[1][None], "rel": feat[2][None]}
+        if self.use_case:
+            feed["case"] = feat[3][None]
         logits = self.session.run(["logits"], feed)[0][0]
         return _scores_to_choice(
-            [logits[self.labels.index(c.name)] if c.name in self.labels else -1e9 for c in candidates]
+            [
+                logits[self.labels.index(c.name)] if c.name in self.labels else -1e9
+                for c in candidates
+            ]
         )
+
+
+def _build_pat_torch(n_labels, emb, cfg=None):
+    """Build the PyTorch Potion+Attention model (training/export only)."""
+    import torch
+    from torch import nn
+
+    cfg = dict(d=256, layers=4, heads=8, ff=1024, **(cfg or {}))
+    D, LAYERS, HEADS, FF = cfg["d"], cfg["layers"], cfg["heads"], cfg["ff"]
+    max_rel, max_span = PotionBackend.MAX_REL, PotionBackend.MAX_SPAN
+
+    class Block(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.ln1, self.ln2 = nn.LayerNorm(D), nn.LayerNorm(D)
+            self.qkv, self.out = nn.Linear(D, 3 * D), nn.Linear(D, D)
+            self.ff = nn.Sequential(nn.Linear(D, FF), nn.GELU(), nn.Linear(FF, D))
+            self.drop = nn.Dropout(0.1)
+
+        def forward(self, h, pad=None):
+            q, k, v = self.qkv(self.ln1(h)).chunk(3, dim=-1)
+            q = q.reshape(h.shape[0], -1, HEADS, D // HEADS).transpose(1, 2)
+            k = k.reshape(h.shape[0], -1, HEADS, D // HEADS).transpose(1, 2)
+            v = v.reshape(h.shape[0], -1, HEADS, D // HEADS).transpose(1, 2)
+            scores = q @ k.transpose(-1, -2) / (D // HEADS) ** 0.5
+            if pad is not None:
+                scores = scores.masked_fill(pad[:, None, None, :], float("-inf"))
+            att = (
+                (self.drop(scores.softmax(-1)) @ v)
+                .transpose(1, 2)
+                .reshape(h.shape[0], -1, D)
+            )
+            h = h + self.drop(self.out(att))
+            return h + self.drop(self.ff(self.ln2(h)))
+
+    class PAT(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.emb = nn.Embedding.from_pretrained(torch.tensor(emb), freeze=True)
+            self.proj = nn.Linear(emb.shape[1], D)
+            self.rel = nn.Embedding(2 * max_rel + 1, D)
+            self.flag = nn.Embedding(2, D)
+            self.span_pos = nn.Embedding(max_span + 1, D)
+            nn.init.zeros_(self.span_pos.weight)
+            self.case_emb = nn.Embedding(4, D)
+            nn.init.zeros_(self.case_emb.weight)
+            self.mask_vec = nn.Parameter(torch.zeros(emb.shape[1]))
+            self.blocks = nn.ModuleList([Block() for _ in range(LAYERS)])
+            self.norm = nn.LayerNorm(D)
+            self.cls = nn.Linear(D, n_labels)
+
+        def encode(self, ids, flags, rel, pad=None, case=None):
+            x = self.emb(ids)
+            span_pos = (flags.cumsum(1) * flags).clamp(max=max_span)
+            h = (
+                self.proj(x)
+                + self.rel(rel)
+                + self.flag(flags)
+                + self.span_pos(span_pos)
+            )
+            if case is not None:
+                h = h + self.case_emb(case)
+            for block in self.blocks:
+                h = block(h, pad)
+            return self.norm(h)
+
+        def pooled(self, h, flags, pad=None):
+            weight = flags.float()
+            valid = torch.ones_like(weight) if pad is None else (~pad).float()
+            weight = torch.where(weight.sum(1, keepdim=True) > 0, weight, valid)
+            return (h * weight[..., None]).sum(1) / weight.sum(1, keepdim=True)
+
+        def forward(self, ids, flags, rel, case):
+            return self.cls(self.pooled(self.encode(ids, flags, rel, case=case), flags))
+
+    return PAT()
+
+
+def train_potion(
+    out_dir,
+    lang="en_US",
+    usage=None,
+    init_checkpoint=None,
+    epochs: int = 8,
+    batch_size: int = 64,
+    lr: float = 1e-3,
+    quantize: bool = True,
+    seed: int = 1,
+):
+    """
+    Train and export a quantized ONNX ``PotionBackend`` into `out_dir`.
+    Requires ``pip install quantulum3[train]`` (torch, onnx, onnxruntime,
+    tokenizers, huggingface-hub).
+    """
+    import random
+    import shutil
+    import tempfile
+
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+    from huggingface_hub import snapshot_download
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from tokenizers import Tokenizer
+    from torch import nn
+
+    from . import classifier as clf
+    from . import load
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    base_dir = Path(snapshot_download(PotionBackend.HF_MODEL))
+    tok = Tokenizer.from_file(str(base_dir / "tokenizer.json"))
+    tok.no_truncation()
+    tok.no_padding()
+    emb = _read_safetensors(base_dir / "model.safetensors")["embeddings"].astype(
+        np.float32
+    )
+
+    examples = pair_augment(
+        training_examples(lang, usage=usage, normalized=False), lang=lang
+    )
+    competitors = {}
+    for _, cands in clf.ambiguous_units(lang):
+        names = sorted(c.name for c in cands)
+        for n in names:
+            competitors.setdefault(n, set()).update(names)
+    units_ = load.units(lang)
+    prepared = []
+    for e in examples:
+        cands = None
+        if e["surface"]:
+            s = e["surface"]
+            cs = (
+                units_.surfaces.get(s)
+                or units_.symbols.get(s)
+                or units_.surfaces_lower.get(s.lower())
+                or units_.symbols_lower.get(s.lower())
+            )
+            cands = sorted(c.name for c in cs) if cs else None
+        if not cands or e["label"] not in cands:
+            cands = sorted(competitors.get(e["label"], {e["label"]}))
+        prepared.append(dict(e, candidates=cands))
+
+    labels = sorted(
+        {e["label"] for e in prepared} | {c for e in prepared for c in e["candidates"]}
+    )
+    lab_idx = {lab: i for i, lab in enumerate(labels)}
+    feats = [
+        PotionBackend.featurize(tok, e["text"], e["span"], with_case=True)
+        for e in prepared
+    ]
+
+    dev = (
+        "mps"
+        if torch.backends.mps.is_available()
+        else "cuda" if torch.cuda.is_available() else "cpu"
+    )
+    torch.manual_seed(seed)
+    rng = random.Random(seed)
+    state, cfg = None, None
+    if init_checkpoint is not None:
+        ck = torch.load(init_checkpoint, map_location=dev)
+        if "cfg" in ck:
+            state, cfg = ck["state"], ck["cfg"]
+        else:
+            state = ck
+    model = _build_pat_torch(len(labels), emb, cfg).to(dev)
+    if state is not None:
+        model.load_state_dict(state, strict=False)
+
+    opt = torch.optim.AdamW(
+        [p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.01
+    )
+    steps = max(1, epochs * ((len(prepared) + batch_size - 1) // batch_size))
+    sched = torch.optim.lr_scheduler.OneCycleLR(
+        opt, max_lr=lr, total_steps=steps, pct_start=0.1
+    )
+    order = list(range(len(prepared)))
+    for _ in range(epochs):
+        rng.shuffle(order)
+        model.train()
+        for b in range(0, len(order), batch_size):
+            batch = order[b : b + batch_size]
+            width = max(len(feats[i][0]) for i in batch)
+            ids = np.zeros((len(batch), width), np.int64)
+            flags = np.zeros((len(batch), width), np.int64)
+            rel = np.full((len(batch), width), PotionBackend.MAX_REL, np.int64)
+            case = np.zeros((len(batch), width), np.int64)
+            pad = np.ones((len(batch), width), bool)
+            for r, i in enumerate(batch):
+                a, fl, rl, cs = feats[i]
+                n = len(a)
+                ids[r, :n], flags[r, :n], rel[r, :n], case[r, :n], pad[r, :n] = (
+                    a,
+                    fl,
+                    rl,
+                    cs,
+                    False,
+                )
+            logits = model.cls(
+                model.pooled(
+                    model.encode(
+                        torch.tensor(ids, device=dev),
+                        torch.tensor(flags, device=dev),
+                        torch.tensor(rel, device=dev),
+                        torch.tensor(pad, device=dev),
+                        case=torch.tensor(case, device=dev),
+                    ),
+                    torch.tensor(flags, device=dev),
+                    torch.tensor(pad, device=dev),
+                )
+            )
+            mask = torch.full_like(logits, float("-inf"))
+            for r, i in enumerate(batch):
+                mask[r, [lab_idx[c] for c in prepared[i]["candidates"]]] = 0
+            target = torch.tensor(
+                [lab_idx[prepared[i]["label"]] for i in batch], device=dev
+            )
+            loss = F.cross_entropy(logits + mask, target)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sched.step()
+
+    model = model.to("cpu").eval()
+    sample = PotionBackend.featurize(
+        tok, "It takes 15 minutes.", (9, 19), with_case=True
+    )
+    dummy = tuple(torch.tensor(x)[None] for x in sample)
+    in_names = ["ids", "flags", "rel", "case"]
+    dyn = {k: {1: "seq"} for k in in_names}
+
+    if quantize:
+
+        class QuantEmbExport(nn.Module):
+            def __init__(self, m):
+                super().__init__()
+                self.m = m
+                w = m.emb.weight.detach().float()
+                scale = w.abs().amax(dim=1, keepdim=True).clamp(min=1e-8) / 127.0
+                q = (w / scale).round().clamp(-127, 127).to(torch.int8)
+                self.register_buffer("emb_q", q)
+                self.register_buffer("emb_scale", scale)
+
+            def forward(self, ids, flags, rel, case):
+                x = F.embedding(ids, self.emb_q).float() * F.embedding(
+                    ids, self.emb_scale
+                )
+                span_pos = (flags.cumsum(1) * flags).clamp(max=PotionBackend.MAX_SPAN)
+                h = (
+                    self.m.proj(x)
+                    + self.m.rel(rel)
+                    + self.m.flag(flags)
+                    + self.m.span_pos(span_pos)
+                    + self.m.case_emb(case)
+                )
+                for block in self.m.blocks:
+                    h = block(h, None)
+                return self.m.cls(self.m.pooled(self.m.norm(h), flags))
+
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            torch.onnx.export(
+                QuantEmbExport(model).eval(),
+                dummy,
+                str(tmp / "model.onnx"),
+                input_names=in_names,
+                output_names=["logits"],
+                dynamic_axes=dyn,
+                opset_version=17,
+                dynamo=False,
+            )
+            quantize_dynamic(
+                str(tmp / "model.onnx"),
+                str(out_dir / "model.onnx"),
+                weight_type=QuantType.QInt8,
+            )
+        finally:
+            shutil.rmtree(tmp)
+    else:
+        torch.onnx.export(
+            model,
+            dummy,
+            str(out_dir / "model.onnx"),
+            input_names=in_names,
+            output_names=["logits"],
+            dynamic_axes=dyn,
+            opset_version=17,
+            dynamo=False,
+        )
+
+    shutil.copyfile(base_dir / "tokenizer.json", out_dir / "tokenizer.json")
+    (out_dir / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
+    (out_dir / "config.json").write_text(
+        json.dumps({"text_mode": "raw", "use_case": True, "quantized": bool(quantize)}),
+        encoding="utf-8",
+    )
+    _BY_PATH.pop(out_dir, None)
+    _LOADED.pop(("potion", lang), None)
+    return PotionBackend(out_dir)
 
 
 ###############################################################################
@@ -468,7 +658,6 @@ def pair_augment(examples, rate: float = 0.5, seed: int = 0, lang: str = "en_US"
     import random
 
     from . import classifier
-
     from . import load
 
     # entities (no surface): labels ambiguous by the same dimensionality
@@ -510,7 +699,10 @@ def pair_augment(examples, rate: float = 0.5, seed: int = 0, lang: str = "en_US"
             text, span = e["text"] + " " + o["text"], e["span"]
         else:
             shift = len(o["text"]) + 1
-            text, span = o["text"] + " " + e["text"], (e["span"][0] + shift, e["span"][1] + shift)
+            text, span = o["text"] + " " + e["text"], (
+                e["span"][0] + shift,
+                e["span"][1] + shift,
+            )
         extra.append(dict(e, text=text, span=span))
     return examples + extra
 
@@ -520,11 +712,12 @@ def _train_file(name, lang):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
-def training_examples(lang="en_US", wiki=None, usage=None, max_chars: int = 1500, normalized: bool = True):
+def training_examples(
+    lang="en_US", wiki=None, usage=None, max_chars: int = 1500, normalized: bool = True
+):
     """
-    Examples {text, label, span, surface} for potion/bge from the training
-    files in quantulum3/_lang/<lang>/train/, preprocessed like parser.parse
-    does (`normalize`):
+    Examples {text, label, span, surface} for potion from the training files
+    in quantulum3/_lang/<lang>/train/:
     - usage.json (text, unit, surface, quantity): usage sentences, keep the
       position of their quantity,
     - wiki.json: Wikipedia pages, split into paragraphs (no position).
@@ -542,9 +735,13 @@ def training_examples(lang="en_US", wiki=None, usage=None, max_chars: int = 1500
     examples = []
     for ex in _train_file("usage.json", lang) if usage is None else usage:
         text, span = prep(ex["text"], locate_quantity(ex["text"], ex["quantity"]))
-        examples.append({"text": text, "label": ex["unit"], "surface": ex["surface"], "span": span})
+        examples.append(
+            {"text": text, "label": ex["unit"], "surface": ex["surface"], "span": span}
+        )
     for page in _train_file("wiki.json", lang) if wiki is None else wiki:
         for paragraph in wiki_paragraphs(page["text"]):
             text, _ = prep(paragraph[:max_chars], None)
-            examples.append({"text": text, "label": page["unit"], "surface": None, "span": None})
+            examples.append(
+                {"text": text, "label": page["unit"], "surface": None, "span": None}
+            )
     return examples

@@ -15,12 +15,8 @@ Make sure to run this from the project root folder
 Currently this includes:
     - quantulum3/_lang/en_US/common-words.txt
     - quantulum3/_lang/en_US/common-words.json
-    - quantulum3/_lang/en_US/potion/ (needs quantulum3[train]): the
-      potion-base-8M static embedding model and the logistic-regression head
-      of the "potion" disambiguation backend
-
-The default "bge" backend is built separately by scripts/build_bge.py (needs
-torch, transformers and onnx).
+    - quantulum3/_lang/en_US/potion/ (needs quantulum3[train]): the int8 ONNX
+      potion attention disambiguation backend
 """
 
 if __name__ == "__main__":
@@ -32,8 +28,10 @@ if __name__ == "__main__":
 
     try:
         import numpy  # noqa: F401
-        import sklearn  # noqa: F401
+        import onnx  # noqa: F401
+        import onnxruntime  # noqa: F401
         import tokenizers  # noqa: F401
+        import torch  # noqa: F401
     except ImportError:
         print("Skipping the potion backend (needs quantulum3[train])")
     else:

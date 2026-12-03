@@ -3,8 +3,8 @@
 :mod:`Quantulum` disambiguation functions.
 
 Ambiguous units/entities are resolved by the model backend from
-:mod:`quantulum3.model_disambiguation` (bge by default, potion as the light
-alternative; see `model_disambiguation.set_backend`), and by a word-overlap
+:mod:`quantulum3.model_disambiguation` (potion by default; see
+`model_disambiguation.set_backend`), and by a word-overlap
 heuristic (:mod:`quantulum3.no_classifier`) when no model is available.
 """
 
@@ -16,7 +16,7 @@ from . import no_classifier as no_clf
 def _choose(surface, text, candidates, lang, context, classifier_path):
     """
     Pick one of several candidates: with the backend in `classifier_path` (a
-    bge or potion model directory) or the configured default backend, else
+    potion model directory) or the configured default backend, else
     with the heuristic. `context` (see parser.disambiguation_context) holds
     the quantity's span in the parser's normalized text and in the raw text;
     the backend gets the form it was trained with.
@@ -43,7 +43,7 @@ def disambiguate_unit(
 ):
     """
     Resolve ambiguity between units with same names, symbols or abbreviations.
-    :param classifier_path: directory of a bge or potion model to use instead
+    :param classifier_path: directory of a potion model to use instead
         of the default backend
     :param context: the quantity's position for the model backends, see
         parser.disambiguation_context

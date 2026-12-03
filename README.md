@@ -34,7 +34,7 @@ Or with `uv`:
 uv add quantulum3
 ```
 
-When units need to be disambiguated, a classifier can be used. We offer two models: `quantulum3[bge]` or the faster `quantulum3[potion]`
+When units need to be disambiguated, a compact neural classifier (`quantulum3[potion]` / `quantulum3[classifier]`) can be used
 (see [Disambiguation](#disambiguation)).
 
 ### Usage
@@ -174,24 +174,24 @@ Entity(name="density", uri=https://en.wikipedia.org/wiki/Density)
 Entity(name="concentration", uri=https://en.wikipedia.org/wiki/Concentration)
 ```
 
-Two small models are available for this. They inspect the context of the
-quantity itself (its position in the text), and are trained
-on synthetically created realistic sentences and cleaned Wikipedia paragraphs:
+A compact attention model on top of `potion-base-8M` token vectors (int8 ONNX)
+is available for this. It inspects the context around the quantity itself
+(its position and casing in the text), and is trained on synthetically created
+realistic sentences and cleaned Wikipedia paragraphs:
 
 | backend | install | model | speed | accuracy |
 |---|---|---|---|---|
-| fine-tuned bge-small, int8 ONNX | `pip install quantulum3[bge]` | 34 MB | ~6 ms | 87.1% |
-| potion-base-8M static embeddings | `pip install quantulum3[potion]` | 30 MB | ~0.1 ms | 87.4% |
+| potion attention, int8 ONNX | `pip install quantulum3[potion]` | 11 MB | ~1.1 ms | 90.3% |
 
-Accuracy on 688 real web sentences with an ambiguous unit (±2.6 points; the previous TF-IDF classifier: 64.2%).
+Accuracy on 688 real web sentences with an ambiguous unit (±2.2 points; the previous TF-IDF classifier: 64.2%).
 
-With the model files present (built by `scripts/build.py` and
-`scripts/build_bge.py`), quantulum3 uses `bge` if onnxruntime is installed,
-else `potion`. To choose explicitly:
+With the model files present (built by `scripts/build.py`), quantulum3 uses
+`potion` automatically when `onnxruntime` and `tokenizers` are installed, and
+otherwise falls back to the word-overlap heuristic. To choose explicitly:
 
 ```pycon
 >>> from quantulum3 import model_disambiguation
->>> model_disambiguation.set_backend("potion")  # "bge", "auto" (default)
+>>> model_disambiguation.set_backend("potion")  # "auto" (default), None (heuristic)
 ```
 
 ### Spoken version
@@ -218,15 +218,14 @@ many great options out there:
 
 ## Extension
 
-### Training the disambiguation models
+### Training the disambiguation model
 
-Both models are trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`:
+The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`:
 objects with `text`, `unit`, `surface` and `quantity`, the exact substring holding the
 number and unit) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
 
-The `potion` model trains in seconds. Install the training dependencies
-(`pip install quantulum3[train]`) and use `quantulum3-training`, the script
-`quantulum3/scripts/train.py` or `model_disambiguation.train_potion`:
+Install the training dependencies (`pip install quantulum3[train]`) and use
+`quantulum3-training`, `quantulum3/scripts/train.py`, or `model_disambiguation.train_potion`:
 
 ``` bash
 quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
@@ -238,15 +237,8 @@ With `uv`, you can run the installed entry point without activating an environme
 uv run --extra train quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
 ```
 
-`--data` (repeatable) replaces `usage.json`. The default `bge` model is fine-tuned
-with `scripts/build_bge.py` (needs torch, transformers and onnx, ~2 minutes on a
-laptop GPU, int8 ONNX output):
-
-```bash
-uv run --extra bge --extra train --with torch --with transformers --with onnx python scripts/build_bge.py --out <path/to/model_dir>
-```
-
-To use your custom model, pass its directory to the parser:
+`--data` (repeatable) replaces `usage.json`. To use your custom model, pass its
+directory to the parser:
 
 ```python
 parser.parse(<text>, classifier_path="path/to/model_dir")
@@ -384,10 +376,10 @@ All fields are case sensitive.
 
 If you'd like to contribute follow these steps:
 1. Clone a fork of this project into your workspace
-2. Run `uv sync --extra bge --extra train`
+2. Run `uv sync --extra potion --extra train`
 3. Commit the generated `uv.lock` changes when dependencies change
 4. Make your changes
-5. Run `scripts/format.sh` and `uv run scripts/build.py` from the package root directory. The build step regenerates `common-words.json` and the potion model; `scripts/build_bge.py` rebuilds the bge model (see above).
+5. Run `scripts/format.sh` and `uv run scripts/build.py` from the package root directory. The build step regenerates `common-words.json` and the potion model.
 6. Test your changes with `uv run pytest`
 7. Create a Pull Request when you have committed and pushed your changes
 

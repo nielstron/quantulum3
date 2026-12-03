@@ -47,30 +47,27 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# disambiguation models (quantulum3.model_disambiguation)
-bge = [
-  "numpy",
-  "onnxruntime; python_version < '3.15'",  # no wheels for 3.15 yet: falls back to potion
-  "tokenizers",
-]
+# disambiguation model (quantulum3.model_disambiguation: int8 ONNX Potion+Attention)
 potion = [
   "numpy",
+  "onnxruntime; python_version < '3.15'",  # no wheels for 3.15 yet: falls back to heuristic
   "tokenizers",
 ]
-# alias of "bge" (the TF-IDF classifier it used to install was replaced by bge)
+# alias of "potion" (the TF-IDF classifier it used to install was replaced by potion)
 classifier = [
   "numpy",
   "onnxruntime; python_version < '3.15'",
   "tokenizers",
 ]
 # training the potion backend (quantulum3-training, scripts/build.py) and
-# downloading Wikipedia training pages; bge training (scripts/build_bge.py)
-# additionally needs torch, transformers and onnx
+# downloading Wikipedia training pages
 train = [
   "huggingface-hub",
   "numpy",
-  "scikit-learn",
+  "onnx",
+  "onnxruntime; python_version < '3.15'",
   "tokenizers",
+  "torch",
   "wikipedia",
 ]
 

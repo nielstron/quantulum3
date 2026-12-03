@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-:mod:`Quantulum` tests of parsing with the disambiguation model (bge by
+:mod:`Quantulum` tests of parsing with the disambiguation model (potion by
 default, see quantulum3.model_disambiguation).
 """
 
@@ -32,15 +32,19 @@ TOPDIR = os.path.dirname(__file__) or "."
 TEST_DATA_DIR = Path(TOPDIR) / "data"
 
 try:
-    import sklearn  # noqa: F401
+    import onnx  # noqa: F401
+    import onnxruntime  # noqa: F401
+    import torch  # noqa: F401
 
-    HAS_TRAIN_DEPS = md.PotionBackend.available()
+    HAS_TRAIN_DEPS = True
 except ImportError:
     HAS_TRAIN_DEPS = False
 
 
 ###############################################################################
-@unittest.skipUnless(md.BgeBackend.available(), "bge model or dependencies missing")
+@unittest.skipUnless(
+    md.PotionBackend.available(), "potion model or dependencies missing"
+)
 class ClassifierTest(unittest.TestCase):
     """Parsing with the default disambiguation model."""
 
@@ -104,7 +108,9 @@ class ClassifierTest(unittest.TestCase):
         lang = "en_US"
         classifier_path = get_classifier_path(lang)
         self.assertTrue(classifier_path.exists(), classifier_path)
-        with patch.object(md, "get_backend", side_effect=AssertionError("default backend used")):
+        with patch.object(
+            md, "get_backend", side_effect=AssertionError("default backend used")
+        ):
             self._test_parse_classifier(lang=lang, classifier_path=classifier_path)
 
     def test_parse_classifier_custom_units(self):
@@ -153,7 +159,9 @@ class ClassifierTest(unittest.TestCase):
 
 
 ###############################################################################
-@unittest.skipUnless(HAS_TRAIN_DEPS, "needs quantulum3[train] and the packaged potion model")
+@unittest.skipUnless(
+    HAS_TRAIN_DEPS, "needs quantulum3[train] and the packaged potion model"
+)
 class TrainingTest(unittest.TestCase):
     """Training the potion disambiguator (quantulum3-training)."""
 
@@ -162,10 +170,12 @@ class TrainingTest(unittest.TestCase):
         with (TEST_DATA_DIR / "usage.json").open() as f:
             usage = json.load(f)
         with TemporaryDirectory() as tmpdir:
-            backend = md.train_potion(tmpdir, usage=usage)
+            backend = md.train_potion(tmpdir, usage=usage, epochs=2)
             self.assertIn("knot", backend.labels)
-            self.assertTrue((Path(tmpdir) / "head.npz").exists())
-            quants = p.parse("The ship cruised at 20 kt across the bay.", classifier_path=tmpdir)
+            self.assertTrue((Path(tmpdir) / "model.onnx").exists())
+            quants = p.parse(
+                "The ship cruised at 20 kt across the bay.", classifier_path=tmpdir
+            )
             self.assertEqual(quants[0].unit.name, "knot")
         md.clear_cache()
 

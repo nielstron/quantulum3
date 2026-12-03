@@ -16,9 +16,9 @@ def main(args=None):
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(
         "train",
-        description="Train the potion unit disambiguator (static embeddings + "
-        "logistic regression) on the training data in the quantulum project "
-        "folder. The default bge backend is trained with scripts/build_bge.py.",
+        description="Train the potion unit disambiguator (attention encoder "
+        "on potion-base-8M vectors, exported as int8 ONNX) on the training "
+        "data in the quantulum project folder.",
     )
     parser.add_argument(
         "--store",

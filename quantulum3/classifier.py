@@ -3,7 +3,7 @@
 :mod:`Quantulum` training-data utilities for unit/entity disambiguation.
 
 The TF-IDF classifier that used to live here was replaced by the model
-backends in :mod:`quantulum3.model_disambiguation` (bge, potion); what
+backend in :mod:`quantulum3.model_disambiguation` (potion); what
 remains are the helpers to find ambiguous units and to download and clean
 the Wikipedia training pages.
 """
@@ -143,7 +143,9 @@ def _count_mentions(text, words, symbols, exclude=()):
         lower = re.sub(r"\b" + re.escape(phrase) + r"\b", " ", lower)
         text = re.sub(r"(?i)\b" + re.escape(phrase) + r"\b", " ", text)
     n = sum(len(re.findall(r"\b" + re.escape(w) + r"\b", lower)) for w in words)
-    n += sum(len(re.findall(r"\d\s?" + re.escape(s) + r"(?![\w])", text)) for s in symbols)
+    n += sum(
+        len(re.findall(r"\d\s?" + re.escape(s) + r"(?![\w])", text)) for s in symbols
+    )
     return n
 
 
@@ -196,12 +198,20 @@ def clean_wiki_pages(objs, lang="en_US", min_chars=80, min_page_chars=300):
                 continue
             # a competitor's longer name containing one of our words ("short
             # ton" for "ton", "minutes of arc" for "minute") is not our mention
-            longer = {w for o in others for w in terms[o][0] - terms[label][0] if any(
-                re.search(r"\b" + re.escape(x) + r"\b", w) for x in own_w)}
+            longer = {
+                w
+                for o in others
+                for w in terms[o][0] - terms[label][0]
+                if any(re.search(r"\b" + re.escape(x) + r"\b", w) for x in own_w)
+            }
             own = _count_mentions(par, own_w, own_s, exclude=longer)
             rival = max(
                 [
-                    _count_mentions(par, terms[o][0] - terms[label][0], terms[o][1] - terms[label][1])
+                    _count_mentions(
+                        par,
+                        terms[o][0] - terms[label][0],
+                        terms[o][1] - terms[label][1],
+                    )
                     for o in others
                 ]
                 or [0]

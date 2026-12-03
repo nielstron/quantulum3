@@ -345,7 +345,9 @@ def disambiguation_context(item, text, end=None, orig_text=None, shifts=None):
     return context
 
 
-def get_unit(item, text, lang="en_US", classifier_path=None, orig_text=None, shifts=None):
+def get_unit(
+    item, text, lang="en_US", classifier_path=None, orig_text=None, shifts=None
+):
     """
     Extract unit from regex hit.
     :param orig_text, shifts: the original text and the offsets of `text` in
@@ -589,7 +591,7 @@ def parse(
     verbose : bool
         If True, print debug information. Default is False.
     classifier_path : str
-        Directory of a bge or potion disambiguation model (see
+        Directory of a potion disambiguation model (see
         quantulum3.model_disambiguation). Default is None, which uses the
         packaged model chosen by model_disambiguation.set_backend.
 

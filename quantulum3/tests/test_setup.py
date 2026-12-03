@@ -27,8 +27,8 @@ TOPDIR = os.path.dirname(__file__) or "."
 
 
 def get_classifier_path(lang) -> Path:
-    """Directory of the packaged (default) bge disambiguation model."""
-    return Path(TOPDIR).parent / "_lang" / lang / "bge"
+    """Directory of the packaged (default) potion disambiguation model."""
+    return Path(TOPDIR).parent / "_lang" / lang / "potion"
 
 
 def get_unit_entity_paths(unit_entity: str, lang: str) -> List[Path]:
