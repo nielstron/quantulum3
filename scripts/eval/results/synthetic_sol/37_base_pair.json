@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "bp",
+  "quantity": "147 bp",
+  "text": "About 147 bp of DNA wraps around the histone core of a nucleosome.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "16,569 bp",
+  "text": "The human mitochondrial reference genome is 16,569 bp long.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "250 bp",
+  "text": "For the sequencing exercise, we trimmed each read to 250 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "312 bp",
+  "text": "The archived gel shows a single band at 312 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "6 bp",
+  "text": "The two wheat samples differed by a deletion of 6 bp in the same intron.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1,428 bp",
+  "text": "The longest intron in this transcript spans 1,428 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "48 bp",
+  "text": "Only 48 bp separate the two annotated exons.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "100 bp",
+  "text": "I used the band at 100 bp to orient myself on the gel.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "2,400 bp",
+  "text": "We compared the first 2,400 bp of the chloroplast sequence across the orchard samples.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "153.6 bp",
+  "text": "The fragments in the museum specimen averaged 153.6 bp after filtering.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "23 bp",
+  "text": "The repeat begins 23 bp downstream of the annotated splice site.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "900 bp",
+  "text": "At 900 bp, the fragment was longer than anything else we recovered from that sample.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "150bp",
+  "text": "Is that little band near 150bp visible on your gel too?",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "5 bp",
+  "text": "The shorter allele lacks 5 bp at the edge of the repeat.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "670 bp",
+  "text": "The sand sample yielded an algal DNA fragment of 670 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "12 bp",
+  "text": "A gap of 12 bp separates the tandem repeats in this barley sequence.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "4,100 bp",
+  "text": "The contig ends 4,100 bp before the next annotated gene.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "87 bp",
+  "text": "The first exon is only 87 bp long in the shorter transcript.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1,605 bp",
+  "text": "The two maize assemblies agree across all 1,605 bp of the region.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "512 bp",
+  "text": "An extra 512 bp near the end of the contig matched a neighboring repeat.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "35 bp",
+  "text": "The peach and plum sequences diverge within the final 35 bp of the alignment.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "732 bp",
+  "text": "At 732 bp, the DNA fragment was too short to span the full repeat.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "3 bp",
+  "text": "The reading frames differ by 3 bp because one of the transcripts skips a codon.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "18,204 bp",
+  "text": "The longest contig from the moss sample measured 18,204 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "200 bp",
+  "text": "The pipeline discards contigs shorter than 200 bp before calculating the summary statistics.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "4 bp",
+  "text": "Each copy of the microsatellite motif adds 4 bp to the allele.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "280 bp",
+  "text": "She highlighted the 280 bp upstream of the gene in the genome browser.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "61 bp",
+  "text": "The alignment extends another 61 bp into the untranslated region.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "309 bp",
+  "text": "The highlighted block covers 309 bp of the yeast chromosome.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1,002 bp",
+  "text": "The revised barley assembly fills a gap of 1,002 bp between the two contigs.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "180 bp",
+  "text": "The band at 180 bp was visible after 20 minutes on the gel.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "420 bp",
+  "text": "A 5 mg clipping from the dried leaf yielded a chloroplast DNA fragment of 420 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "95 bp",
+  "text": "Most of the recovered DNA fragments were shorter than 95 bp, and the soil core was collected at a depth of 30 cm.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "640 bp",
+  "text": "The tube contained 50 µL of eluate with a prominent DNA fragment at 640 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "76 bp",
+  "text": "The ancient birch DNA averaged 76 bp, and the sediment layer was dated to roughly 8,000 years ago.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "350 bp",
+  "text": "We kept the extract at −20 °C and later recovered a DNA fragment of 350 bp.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "2,560 bp",
+  "text": "The salmon DNA contig spans 2,560 bp, and the fish weighed 1.8 kg.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "590 bp",
+  "text": "The DNA fragment of 590 bp came from a lichen sample collected at 2,100 m above sea level.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "820 bp",
+  "text": "The band at 820 bp was still visible when the gel was photographed 2 hours later.",
+  "gold": "base pair"
+ },
+ {
+  "surface": "bp",
+  "quantity": "118 bp",
+  "text": "The oldest herbarium sheet was collected 140 years ago and yielded a median DNA fragment length of 118 bp.",
+  "gold": "base pair"
+ }
+]

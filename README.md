@@ -8,8 +8,8 @@
 
 Python library for information extraction of quantities, measurements
 and their units from unstructured text. It is able to disambiguate between similar
-looking units based on their *k-nearest neighbours* in their [GloVe](https://nlp.stanford.edu/projects/glove/) vector representation
-and their [Wikipedia](https://en.wikipedia.org/) page.
+looking units (e.g. "minutes" of time or of arc) from the context of each quantity, with a small
+fine-tuned language model.
 
 This is the Python 3 compatible fork of [recastrodiaz\'
 fork](https://github.com/recastrodiaz/quantulum) of [grhawks\'
@@ -34,19 +34,8 @@ Or with `uv`:
 uv add quantulum3
 ```
 
-To install dependencies for using or training the disambiguation classifier, use
-
-```bash
-pip install quantulum3[classifier]
-```
-
-Or with `uv`:
-
-```bash
-uv add "quantulum3[classifier]"
-```
-
-The disambiguation classifier is used when the parser find two or more units that are a match for the text.
+When units need to be disambiguated, a compact neural classifier (`quantulum3[potion]` / `quantulum3[classifier]`) can be used
+(see [Disambiguation](#disambiguation)).
 
 ### Usage
 
@@ -163,8 +152,7 @@ You can import Entity, Unit and Quantity objects from dictionaries and JSON. Thi
 
 ### Disambiguation
 
-If the parser detects an ambiguity, a classifier based on the WikiPedia
-pages of the ambiguous units or entities tries to guess the right one:
+If the parser detects an ambiguity, a classifier tries to guess the right one:
 
 ```pycon
 >>> parser.parse('I spent 20 pounds on this!')
@@ -186,9 +174,25 @@ Entity(name="density", uri=https://en.wikipedia.org/wiki/Density)
 Entity(name="concentration", uri=https://en.wikipedia.org/wiki/Concentration)
 ```
 
-In addition to that, the classifier is trained on the most similar words to
-all of the units surfaces, according to their distance in [GloVe](https://nlp.stanford.edu/projects/glove/)
-vector representation.
+A compact attention model on top of `potion-base-8M` token vectors (int8 ONNX)
+is available for this. It inspects the context around the quantity itself
+(its position and casing in the text), and is trained on synthetically created
+realistic sentences and cleaned Wikipedia paragraphs:
+
+| backend | install | model | speed | accuracy |
+|---|---|---|---|---|
+| potion attention, int8 ONNX | `pip install quantulum3[potion]` | 11 MB | ~1.1 ms | 90.3% |
+
+Accuracy on 688 real web sentences with an ambiguous unit (±2.2 points; the previous TF-IDF classifier: 64.2%).
+
+With the model files present (built by `scripts/build.py`), quantulum3 uses
+`potion` automatically when `onnxruntime` and `tokenizers` are installed, and
+otherwise falls back to the word-overlap heuristic. To choose explicitly:
+
+```pycon
+>>> from quantulum3 import model_disambiguation
+>>> model_disambiguation.set_backend("potion")  # "auto" (default), None (heuristic)
+```
 
 ### Spoken version
 
@@ -214,32 +218,31 @@ many great options out there:
 
 ## Extension
 
-### Training the classifier
+### Training the disambiguation model
 
-If you want to train the classifier yourself, you will need the dependencies for the classifier (see installation).
+The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`:
+objects with `text`, `unit`, `surface` and `quantity`, the exact substring holding the
+number and unit) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
 
-Use `quantulum3-training` on the command line, the script `quantulum3/scripts/train.py` or the method `train_classifier` in `quantulum3.classifier` to train the classifier.
+Install the training dependencies (`pip install quantulum3[train]`) and use
+`quantulum3-training`, `quantulum3/scripts/train.py`, or `model_disambiguation.train_potion`:
 
 ``` bash
-quantulum3-training --lang <language> --data <path/to/training/file.json> --output <path/to/output/file.joblib>
+quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
 ```
 
 With `uv`, you can run the installed entry point without activating an environment:
 
 ```bash
-uv run quantulum3-training --lang <language> --data <path/to/training/file.json> --output <path/to/output/file.joblib>
+uv run --extra train quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
 ```
 
-You can pass multiple training files in to the training command. The output is in joblib format.
-
-To use your custom model, pass the path to the trained model file to the
-parser:
+`--data` (repeatable) replaces `usage.json`. To use your custom model, pass its
+directory to the parser:
 
 ```python
-parser = Parser.parse(<text>, classifier_path="path/to/model.joblib")
+parser.parse(<text>, classifier_path="path/to/model_dir")
 ```
-
-Example training files can be found in `quantulum3/_lang/<language>/train`.
 
 If you want to create a new or different `similars.json`, install `pymagnitude`.
 
@@ -373,10 +376,10 @@ All fields are case sensitive.
 
 If you'd like to contribute follow these steps:
 1. Clone a fork of this project into your workspace
-2. Run `uv sync --extra classifier`
+2. Run `uv sync --extra potion --extra train`
 3. Commit the generated `uv.lock` changes when dependencies change
 4. Make your changes
-5. Run `scripts/format.sh` and `uv run scripts/build.py` from the package root directory. The build step regenerates `common-words.json` and `clf.joblib`.
+5. Run `scripts/format.sh` and `uv run scripts/build.py` from the package root directory. The build step regenerates `common-words.json` and the potion model.
 6. Test your changes with `uv run pytest`
 7. Create a Pull Request when you have committed and pushed your changes
 

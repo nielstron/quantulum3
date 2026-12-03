@@ -1,0 +1,192 @@
+[
+ {
+  "gold": "second",
+  "meaning": "second (unit of time)",
+  "surfaces": [
+   "second",
+   "seconds"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "second",
+   "second of arc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "bit",
+  "meaning": "bit (unit of data storage)",
+  "surfaces": [
+   "b"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "barn",
+   "bit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "kilobarn",
+  "meaning": "kilobarn (unit of area for nuclear cross sections)",
+  "surfaces": [
+   "kb"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "kilo base pair",
+   "kilobarn",
+   "kilobit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "minute",
+  "meaning": "minute (unit of time)",
+  "surfaces": [
+   "'",
+   "′"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "foot",
+   "minute",
+   "minute of arc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "statcoulomb",
+  "meaning": "statcoulomb (unit of charge)",
+  "surfaces": [
+   "Fr"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "statcoulomb",
+   "swiss franc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "kibibyte",
+  "meaning": "kibibytes / kilobytes of memory",
+  "surfaces": [
+   "K"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "kelvin",
+   "kibibyte"
+  ],
+  "key": null
+ },
+ {
+  "gold": "farad",
+  "meaning": "farad (unit of capacitance)",
+  "surfaces": [
+   "F"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "degree fahrenheit",
+   "farad"
+  ],
+  "key": null
+ },
+ {
+  "gold": "day",
+  "meaning": "day (unit of time)",
+  "surfaces": [
+   "d"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "day",
+   "dime"
+  ],
+  "key": null
+ },
+ {
+  "gold": "giga base pair",
+  "meaning": "gigabase pairs (length of genomes)",
+  "surfaces": [
+   "Gb"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "giga base pair",
+   "gigabit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "fuel consumption",
+  "meaning": "the physical quantity fuel consumption",
+  "surfaces": [
+   "m²",
+   "km²",
+   "cm²"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "area",
+   "fuel consumption"
+  ],
+  "key": [
+   [
+    "length",
+    2
+   ]
+  ]
+ },
+ {
+  "gold": "concentration",
+  "meaning": "the physical quantity concentration",
+  "surfaces": [
+   "kg/m³",
+   "g/cm³",
+   "µg/m³",
+   "g/L",
+   "mg/L"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "concentration",
+   "density"
+  ],
+  "key": [
+   [
+    "length",
+    -3
+   ],
+   [
+    "mass",
+    1
+   ]
+  ]
+ },
+ {
+  "gold": "linear current density",
+  "meaning": "the physical quantity linear current density",
+  "surfaces": [
+   "A/m",
+   "kA/m"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "linear current density",
+   "magnetic field"
+  ],
+  "key": [
+   [
+    "current",
+    1
+   ],
+   [
+    "length",
+    -1
+   ]
+  ]
+ }
+]

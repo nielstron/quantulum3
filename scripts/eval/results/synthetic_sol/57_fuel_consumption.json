@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "m²",
+  "quantity": "7.2 × 10⁻⁸ m²",
+  "text": "In the highway model, multiplying 7.2 × 10⁻⁸ m² by the distance in metres gives the petrol needed in cubic metres.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "3.4 × 10⁻⁷ m²",
+  "text": "At 85 km/h, the loaded truck burned diesel at 3.4 × 10⁻⁷ m² after we divided the metered volume by the distance covered.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "2.8e-8 m²",
+  "text": "My script returns 2.8e-8 m² when I divide the scooter’s refill volume by the odometer change in SI units.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "1.15 × 10⁻⁵ m²",
+  "text": "The cruise estimate uses 1.15 × 10⁻⁵ m² as the multiplier from air distance to cubic metres of jet fuel burned.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "4.6 × 10⁻⁸ m²",
+  "text": "Starting with the volume of petrol burned per metre, the students reduced the hybrid’s result to 4.6 × 10⁻⁸ m².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "9.1 × 10⁻⁸ m²",
+  "text": "With a 420 kg payload, the van’s measured diesel volume divided by roller distance came to 9.1 × 10⁻⁸ m².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "0.0000024 m²",
+  "text": "The railcar model charges 0.0000024 m² of diesel volume per unit track distance under steady running.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "6.5 × 10⁻⁸ m²",
+  "text": "Using the lighter tyres brought the modelled fuel volume per distance down to 6.5 × 10⁻⁸ m².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "1.8 × 10⁻⁶ m²",
+  "text": "For the launch, 1.8 × 10⁻⁶ m² times the distance through the water gives the expected volume of fuel burned.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "0.00000043m²",
+  "text": "I get 0.00000043m² for the coach once the diesel volume and trip distance are both in base SI units.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "5.6 × 10⁻⁸ m²",
+  "text": "The endurance prototype averaged 5.6 × 10⁻⁸ m² on a fuel-volume-per-distance basis during the 45 min shakedown.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "2.3 × 10⁻⁷ m²",
+  "text": "Use 2.3 × 10⁻⁷ m² when scaling the rally car’s predicted petrol burn to the length of the stage.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "3.0 × 10⁻⁶ m²",
+  "text": "At a cruise altitude of 7,600 m, the turboprop’s fuel flow divided by true airspeed was 3.0 × 10⁻⁶ m².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "m²",
+  "quantity": "8.7 × 10⁻⁸ m²",
+  "text": "The moving segments alone give 8.7 × 10⁻⁸ m² when we divide the diesel used by the delivery route distance.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "5.9 × 10⁻¹⁴ km²",
+  "text": "The worked example divides the cubic kilometres of petrol burned by the kilometres driven and obtains 5.9 × 10⁻¹⁴ km².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "2.7 × 10⁻¹³ km²",
+  "text": "In the fleet simulator’s kilometre-based units, 2.7 × 10⁻¹³ km² multiplied by the haul distance gives the volume of diesel to deduct from the tank.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "1.08 × 10⁻¹¹ km²",
+  "text": "At Mach 0.78, the cruise model gives 1.08 × 10⁻¹¹ km² when jet fuel volume and air distance are expressed using kilometres throughout.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "7.4e-14 km²",
+  "text": "The unit test expects 7.4e-14 km² after converting the car’s petrol burn per kilometre from litres to cubic kilometres.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "3.2 × 10⁻¹¹ km²",
+  "text": "The tanker example uses 3.2 × 10⁻¹¹ km² to turn voyage distance into cubic kilometres of bunker fuel burned.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "4.1 × 10⁻¹⁴ km²",
+  "text": "For the compact hybrid, the worksheet gives 4.1 × 10⁻¹⁴ km² after dividing the petrol volume by the driving distance.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "6.6 × 10⁻¹³ km²",
+  "text": "At a gross weight of 62 t, the haul model uses 6.6 × 10⁻¹³ km² for the diesel volume burned per unit distance.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "1.6 × 10⁻¹² km²",
+  "text": "In the worked rail example, divide the diesel remaining in cubic kilometres by 1.6 × 10⁻¹² km² to estimate the remaining range.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "3.3e-14 km²",
+  "text": "The example converter displays 3.3e-14 km² for the motorcycle once both the petrol volume and the trip distance use kilometre-based units.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "2.2 × 10⁻¹² km²",
+  "text": "The helicopter worksheet reduces the ratio of fuel flow to forward speed to 2.2 × 10⁻¹² km² at 230 km/h.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "9.5 × 10⁻¹⁴ km²",
+  "text": "Enter 9.5 × 10⁻¹⁴ km² in the workbook cell that converts kilometres driven to cubic kilometres of diesel withdrawn from the van’s tank.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "1.4 × 10⁻¹³ km²",
+  "text": "Once I put the pickup’s refill in cubic kilometres, dividing it by the trip distance gave 1.4 × 10⁻¹³ km².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "km²",
+  "quantity": "8.0 × 10⁻¹² km²",
+  "text": "For the ferry leg, the example takes 8.0 × 10⁻¹² km² times the distance sailed to estimate the volume burned.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.00063 cm²",
+  "text": "If you express the hatchback’s petrol use in cubic centimetres per centimetre driven, you get 0.00063 cm².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.0038 cm²",
+  "text": "At 80 km/h, diesel flow divided by road speed gives 0.0038 cm² for the articulated lorry.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.00029cm²",
+  "text": "I got 0.00029cm² for the scooter after dividing the fuel I put back in by the distance since the previous fill.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.0011 cm²",
+  "text": "The worked solution multiplies 0.0011 cm² by the route length in centimetres to find the camper’s petrol requirement.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "4.8 × 10⁻⁴ cm²",
+  "text": "For a hybrid in charge-sustaining mode, the example gives 4.8 × 10⁻⁴ cm² as the volume of petrol used per unit distance.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.017 cm²",
+  "text": "With the model’s 28 cm propeller fitted, dividing the methanol mixture burned by the distance flown gave 0.017 cm².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.026 cm²",
+  "text": "The shunter’s test run gives 0.026 cm² when the metered diesel volume is divided by the track distance.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.000081 cm²",
+  "text": "The student team’s prototype came in at 0.000081 cm² after the fuel used was divided by the distance completed.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.0072 cm²",
+  "text": "For the outboard, 0.0072 cm² times the distance through the water gives the predicted petrol draw from the tank.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.0021 cm²",
+  "text": "The rally team’s bench calculation gives 0.0021 cm² of petrol per unit distance at a simulated speed of 140 km/h.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.115 cm²",
+  "text": "Once the cruise fuel volume and flight distance are both expressed in centimetre-based units, the airliner’s ratio is 0.115 cm².",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "0.00092 cm²",
+  "text": "The wagon came out at 0.00092 cm² when I divided the tank-to-tank petrol use by the odometer difference.",
+  "gold": "fuel consumption"
+ },
+ {
+  "surface": "cm²",
+  "quantity": "3.7 × 10⁻⁴ cm²",
+  "text": "Use 3.7 × 10⁻⁴ cm² to turn the motorcycle’s route length in centimetres into cubic centimetres of petrol burned.",
+  "gold": "fuel consumption"
+ }
+]

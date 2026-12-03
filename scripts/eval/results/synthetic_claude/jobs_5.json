@@ -1,0 +1,192 @@
+[
+ {
+  "gold": "second of arc",
+  "meaning": "second of arc (unit of angle)",
+  "surfaces": [
+   "second",
+   "seconds"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "second",
+   "second of arc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "barn",
+  "meaning": "barn (unit of area for nuclear/particle cross sections)",
+  "surfaces": [
+   "b"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "barn",
+   "bit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "kilo base pair",
+  "meaning": "kilobase pairs (length of DNA/RNA sequences)",
+  "surfaces": [
+   "kb"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "kilo base pair",
+   "kilobarn",
+   "kilobit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "second",
+  "meaning": "second (unit of time)",
+  "surfaces": [
+   "\"",
+   "″"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "inch",
+   "second",
+   "second of arc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "swiss franc",
+  "meaning": "swiss franc (unit of currency)",
+  "surfaces": [
+   "Fr"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "statcoulomb",
+   "swiss franc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "kelvin",
+  "meaning": "kelvin (unit of temperature)",
+  "surfaces": [
+   "K"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "kelvin",
+   "kibibyte"
+  ],
+  "key": null
+ },
+ {
+  "gold": "petayear",
+  "meaning": "petayears (10^15 years)",
+  "surfaces": [
+   "Pa"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "pascal",
+   "petayear"
+  ],
+  "key": null
+ },
+ {
+  "gold": "gray",
+  "meaning": "gray (unit of radiation absorbed dose)",
+  "surfaces": [
+   "Gy"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "gigayear",
+   "gray"
+  ],
+  "key": null
+ },
+ {
+  "gold": "gigabit",
+  "meaning": "gigabit (unit of data storage)",
+  "surfaces": [
+   "Gb"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "giga base pair",
+   "gigabit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "area",
+  "meaning": "the physical quantity area",
+  "surfaces": [
+   "m²",
+   "km²",
+   "cm²"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "area",
+   "fuel consumption"
+  ],
+  "key": [
+   [
+    "length",
+    2
+   ]
+  ]
+ },
+ {
+  "gold": "density",
+  "meaning": "the physical quantity density",
+  "surfaces": [
+   "kg/m³",
+   "g/cm³",
+   "µg/m³",
+   "g/L",
+   "mg/L"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "concentration",
+   "density"
+  ],
+  "key": [
+   [
+    "length",
+    -3
+   ],
+   [
+    "mass",
+    1
+   ]
+  ]
+ },
+ {
+  "gold": "magnetic field",
+  "meaning": "the physical quantity magnetic field",
+  "surfaces": [
+   "A/m",
+   "kA/m"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "linear current density",
+   "magnetic field"
+  ],
+  "key": [
+   [
+    "current",
+    1
+   ],
+   [
+    "length",
+    -1
+   ]
+  ]
+ }
+]

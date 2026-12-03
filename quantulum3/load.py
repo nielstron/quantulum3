@@ -22,6 +22,9 @@ def clear_caches():
     clear_units_cache()
     clear_entities_cache()
     clear_cache()
+    from . import model_disambiguation
+
+    model_disambiguation.clear_cache()
 
 
 def reset_quantities():

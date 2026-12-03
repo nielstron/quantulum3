@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "A/m",
+  "quantity": "125 A/m",
+  "text": "Along the straight section of the copper foil, the current averaged 125 A/m across the width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "18.6 A/m",
+  "text": "At 77 K, the superconducting film carried 18.6 A/m of tape width without a measurable voltage drop.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "2.4 A/m",
+  "text": "The silver grid carried most of the load, leaving only 2.4 A/m to flow laterally through the transparent coating.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "1,250 A/m",
+  "text": "Near the inner corner of the copper pour, the simulated sheet current peaked at 1,250 A/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "0.84 A/m",
+  "text": "The graphene simulation used a drain bias of 0.15 V and predicted a width-normalized drain current of 0.84 A/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "320 A/m",
+  "text": "We entered 320 A/m as the source term for a uniform current sheet flowing along the strip.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "46 A/m",
+  "text": "Moving the collection bus closer to the center reduced the peak lateral current in the solar cell's front electrode to 46 A/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "900 A/m",
+  "text": "The foil heater stabilized at 68 °C with 900 A/m flowing across its full width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "40A/m",
+  "text": "I get 40A/m when I divide the measured current by the width of the conductive ink stripe.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "6.8 A/m",
+  "text": "The equivalent surface current induced on the aluminum panel reached 6.8 A/m along the seam.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "74 A/m",
+  "text": "Outside the contact region, the thin-film electrode carried 74 A/m toward the grounded edge.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "3.2 A/m",
+  "text": "Under 850 nm illumination, the lateral photocurrent through the film reached 3.2 A/m when normalized to the channel width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "−12 A/m",
+  "text": "After the supply leads were swapped, the signed sheet current was −12 A/m along the reference axis.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "560 A/m",
+  "text": "The surface-current plot shows a peak of 560 A/m where the return path bends around the mounting hole.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "95 A/m",
+  "text": "Beyond the tapered contact, the current settled to a uniform 95 A/m across the printed trace.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "0.35 A/m",
+  "text": "At 2.45 GHz, the model predicted 0.35 A/m of induced sheet current at the center of the patch antenna.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "210 A/m",
+  "text": "The two feed tabs split the load evenly, leaving the resistive sheet to carry roughly 210 A/m through its middle section.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "11 A/m",
+  "text": "Integrating the measured 11 A/m across the ribbon gives the total current through it.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "680 A/m",
+  "text": "The pulsed test drove 680 A/m along the deposited metal strip, expressed per unit of strip width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "7.25 A/m",
+  "text": "The reconstructed current map shows 7.25 A/m flowing tangentially around the edge of the conducting disk.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "42 kA/m",
+  "text": "The preliminary motor design puts the RMS stator current loading at 42 kA/m around the bore.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "3.6 kA/m",
+  "text": "At 20 K, the coated conductor sustained 3.6 kA/m of tape width before the voltage criterion was reached.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "18 kA/m",
+  "text": "In the thin-sheet model, the busbar carries 18 kA/m across the straight section before the current crowds into the bend.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "62.5 kA/m",
+  "text": "The winding schedule gives 62.5 kA/m when the RMS ampere-conductors are divided by the bore circumference.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "28 kA/m",
+  "text": "The traction motor reached 6,000 rpm with its stator current loading held at 28 kA/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "8 kA/m",
+  "text": "The copper foil needs to carry 8 kA/m of width through the transformer winding.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "54 kA/m",
+  "text": "At the rated phase current, the model smears the slot currents into a stator current sheet with a peak of 54 kA/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "1.25 kA/m",
+  "text": "The pulse lasted 40 ms and drove an average of 1.25 kA/m of width through the resistive strip.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "75kA/m",
+  "text": "I get 75kA/m for the motor's electric loading after dividing the total RMS ampere-conductors by the bore circumference.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "12.8 kA/m",
+  "text": "The surface current along the copper shield reached 12.8 kA/m at the lip of the opening.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "105 kA/m",
+  "text": "Water cooling let the prototype sustain an RMS winding current loading of 105 kA/m with the coolant inlet at 30 °C.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "4.8 kA/m",
+  "text": "The layout review flagged the neck of the laminated busbar, where the sheet current rises to 4.8 kA/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "36 kA/m",
+  "text": "The generator sizing spreadsheet assumes an electric loading of 36 kA/m, based on stator ampere-conductors per unit bore circumference.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "−2.7 kA/m",
+  "text": "The negative half-cycle drove the longitudinal sheet current in the induction plate down to −2.7 kA/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "22 kA/m",
+  "text": "The busbar model still showed 22 kA/m of surface current beside the slot when the switching frequency was lowered to 10 kHz.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "31 kA/m",
+  "text": "At midstroke, the linear motor's equivalent winding sheet carried 31 kA/m parallel to the slots.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "9.75 kA/m",
+  "text": "The wide foil coupon carried 9.75 kA/m after the transport current was normalized by its width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "48 kA/m",
+  "text": "The winding redesign spread the conductors around a larger bore and brought the RMS current loading down to 48 kA/m.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "2.85 kA/m",
+  "text": "In the center of the flexible heater, the current remained close to 2.85 kA/m across the coated width.",
+  "gold": "linear current density"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "67 kA/m",
+  "text": "The short-circuit simulation predicted a peak sheet current of 67 kA/m on the face of the return busbar.",
+  "gold": "linear current density"
+ }
+]

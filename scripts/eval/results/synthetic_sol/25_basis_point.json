@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "bp",
+  "quantity": "25 bp",
+  "text": "The central bank cut its policy rate by 25 bp on Thursday.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "7bp",
+  "text": "Ten-year gilt yields rose 7bp after the inflation release.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "12.5 bp",
+  "text": "The fee on the undrawn portion of the credit facility is 12.5 bp per year.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1,200 bp",
+  "text": "The distressed bonds traded at a spread of 1,200 bp over comparable Treasuries.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "40 bp",
+  "text": "At 40 bp below our hurdle rate, the projected return was too low to justify the investment.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "3 bp",
+  "text": "The ETF's annual expense ratio is just 3 bp.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "18 bp",
+  "text": "The lender raised its mortgage rate by 18 bp, and the new quote is valid for 30 days.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "0.5 bp",
+  "text": "For trades of that size, the dealer usually quotes a bid-ask spread of 0.5 bp.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "75bp",
+  "text": "Interest rate futures price in 75bp of easing by year-end.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "6 bp",
+  "text": "The bank's net interest margin narrowed by 6 bp as deposit costs rose.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "9 bp",
+  "text": "The city sold $85 million of bonds at a yield 9 bp above the municipal benchmark.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "2.4 bp",
+  "text": "Implementation shortfall averaged 2.4 bp across the orders routed through the new algorithm.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "32 bp",
+  "text": "A 32 bp decline in the discount rate increased the estimated value of the pension liabilities.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "55 bp",
+  "text": "The insurer's investment portfolio yielded 55 bp more than it did a year earlier.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "15bp",
+  "text": "The lender offered to shave 15bp off my mortgage rate if I moved my checking account over.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "4 bp",
+  "text": "The yield on the benchmark Bund fell 4 bp in the first 20 minutes of trading.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "110 bp",
+  "text": "Higher freight costs knocked 110 bp off the retailer's gross margin.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "45 bp",
+  "text": "The fund lagged its benchmark by 45 bp in September.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "2 bp",
+  "text": "A change of 2 bp in the repo rate was enough to make the trade unprofitable.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "350 bp",
+  "text": "The term loan is priced at SOFR plus 350 bp, and the borrower will use it to buy 14 warehouses.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1.8 bp",
+  "text": "The fund's annualized tracking error fell to 1.8 bp after it began fully replicating the index.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "85 bp",
+  "text": "Five-year credit default swaps on the utility widened to 85 bp after the downgrade.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "8 bp",
+  "text": "We estimate that the pricing change added 8 bp to operating margin.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "50 bp",
+  "text": "The bank reported a 50 bp drop in its capital ratio and announced plans to close 12 branches.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "13bp",
+  "text": "The Treasury curve steepened by 13bp between the two-year and ten-year maturities.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "200 bp",
+  "text": "Under the stress scenario, wholesale funding costs rise by 200 bp.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "1,050 bp",
+  "text": "At the height of the selloff, the sovereign spread reached 1,050 bp.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "22 bp",
+  "text": "The REIT's weighted average cost of debt fell by 22 bp after it refinanced a loan on a 60,000-square-foot office building.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "0.25 bp",
+  "text": "The broker charged 0.25 bp on the trade's notional value.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "28 bp",
+  "text": "The average yield at auction was 28 bp higher than at the previous sale.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "5bp",
+  "text": "We marked the swap rate 5bp lower at the close.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "95 bp",
+  "text": "The developer borrowed at 95 bp over the swap rate to finance a 180-room hotel.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "64 bp",
+  "text": "The drop in commodity prices shaved 64 bp off the portfolio's quarterly return.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "17.5 bp",
+  "text": "The arranger will receive an underwriting fee of 17.5 bp on the bond issue.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "300 bp",
+  "text": "The preferred shares yield 300 bp more than the company's senior notes.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "11 bp",
+  "text": "At a yield of 11 bp above the benchmark, the new issue drew $2 billion in orders.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "24 bp",
+  "text": "The share of loans past due rose by 24 bp in the fourth quarter.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "30bp",
+  "text": "The fixed rate on the new lease financing came in 30bp below our budget assumption.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "37 bp",
+  "text": "The brewer's operating margin expanded by 37 bp even as sales volume fell by 80,000 hectoliters.",
+  "gold": "basis point"
+ },
+ {
+  "surface": "bp",
+  "quantity": "16 bp",
+  "text": "The strategy beat its benchmark by 16 bp during the 10-month period covered by the audit.",
+  "gold": "basis point"
+ }
+]

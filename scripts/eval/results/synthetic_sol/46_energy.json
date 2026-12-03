@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "N m",
+  "quantity": "24 N m",
+  "text": "Pulling the crate 3 m along the level floor against a steady friction force took 24 N m of work.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "0.18 N m",
+  "text": "The shaded area under the spring’s unloading curve is 0.18 N m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "600 N m",
+  "text": "The worked example gives 600 N m for lifting the toolbox from the floor to the scaffold.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "7.5 N m",
+  "text": "At 20 °C, the rubber specimen dissipated 7.5 N m per loading cycle, as measured from the area inside the force–displacement loop.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "0.032 N m",
+  "text": "The launch spring stores 0.032 N m when fully compressed.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "1,250 N m",
+  "text": "Of the 1,250 N m delivered to the press ram during the downstroke, most went into permanently deforming the blank.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "48 N m",
+  "text": "The 2 kg pendulum had 48 N m of kinetic energy just before it struck the panel.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "3.2 N m",
+  "text": "The gas did 3.2 N m of work on the piston during expansion.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "80 N m",
+  "text": "By the time the sled stopped, friction had converted all 80 N m of its initial kinetic energy into heat.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "11.4 N m",
+  "text": "The two bolts looked identical, but the coated one took 11.4 N m of work to pull straight out of the fixture.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "0.65 N m",
+  "text": "On release, the bow returned 0.65 N m less than the archer had put into drawing it.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "14 N m",
+  "text": "Integrating the contact force over the impactor’s travel gave 14 N m for the work done on the panel.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "96 N m",
+  "text": "The falling weight transferred 96 N m to the paddle wheel, and the water warmed by 0.1 °C.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N m",
+  "quantity": "0.9 N m",
+  "text": "The prototype needed only 0.9 N m to peel the backing all the way off the sample.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "12 N·m",
+  "text": "The foam absorbed 12 N·m before the drop weight rebounded.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "5.6 N·m",
+  "text": "In the 90 mm stroke, the actuator did 5.6 N·m of work against the return spring.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "0.45 N·m",
+  "text": "The difference between the loading and unloading integrals was 0.45 N·m per cycle.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "300 N·m",
+  "text": "Starting with 300 N·m of kinetic energy, the cart rolled up the ramp and came to rest.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "2.8 N·m",
+  "text": "The spring gives back about 2.8 N·m as the latch snaps shut.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "62 N·m",
+  "text": "The 8 kg block lost 62 N·m of gravitational potential energy as it slid down the incline.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "1,800 N·m",
+  "text": "During the compression stroke, the piston did 1,800 N·m of work on the gas.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "0.07 N·m",
+  "text": "That little kick from the spring puts about 0.07 N·m into the marble.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "19 N·m",
+  "text": "At a test speed of 5 mm/min, the work required to tear the specimen completely was 19 N·m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "6N·m",
+  "text": "I got 6N·m for the work done by the rope, using the distance the box actually moved.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "240 N·m",
+  "text": "The brakes turned 240 N·m into heat while bringing the flywheel to rest.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "1.06 N·m",
+  "text": "Of the work done by the testing machine, 1.06 N·m was recovered as the strip straightened.",
+  "gold": "energy"
+ },
+ {
+  "surface": "N·m",
+  "quantity": "35 N·m",
+  "text": "The impact drove the wedge deeper into the log, doing 35 N·m of work against the wood.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "18 kN m",
+  "text": "The hydraulic cylinder did 18 kN m of work to lift the loaded platform.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "4.6 kN m",
+  "text": "Over a crushing stroke of 120 mm, the aluminium tube absorbed 4.6 kN m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "1,200 kN m",
+  "text": "The barrier was designed to absorb 1,200 kN m in a single impact.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "0.84 kN m",
+  "text": "The area inside the damper’s force–displacement loop corresponds to 0.84 kN m dissipated per cycle.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "52 kN m",
+  "text": "The drop hammer carried 52 kN m of kinetic energy just before it struck the pile.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "7.3 kN m",
+  "text": "In the simulation, the gas expanded and did 7.3 kN m of work on the piston.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "31 kN m",
+  "text": "By the time the 3 tonne test sled stopped, the buffer had absorbed 31 kN m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "2.1 kN m",
+  "text": "Unloading the jack released 2.1 kN m of elastic strain energy stored in the frame.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "26 kN m",
+  "text": "The pullout test took 26 kN m of work, calculated by integrating the load over the anchor’s displacement.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "465 kN m",
+  "text": "Over the full downhill run, the brakes dissipated 465 kN m as heat.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "9.8 kN m",
+  "text": "In the static test, raising the concrete block increased its gravitational potential energy by 9.8 kN m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "0.56 kN m",
+  "text": "The area under the load–displacement curve up to the first major crack was 0.56 kN m.",
+  "gold": "energy"
+ },
+ {
+  "surface": "kN m",
+  "quantity": "73 kN m",
+  "text": "The excavator did 73 kN m of work pushing the blade through the compacted soil.",
+  "gold": "energy"
+ }
+]

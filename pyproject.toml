@@ -47,12 +47,27 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-classifier = [
-  "joblib",
+# disambiguation model (quantulum3.model_disambiguation: int8 ONNX Potion+Attention)
+potion = [
   "numpy",
-  "scikit-learn",
-  "scipy",
-  "snowballstemmer",
+  "onnxruntime; python_version < '3.15'",  # no wheels for 3.15 yet: falls back to heuristic
+  "tokenizers",
+]
+# alias of "potion" (the TF-IDF classifier it used to install was replaced by potion)
+classifier = [
+  "numpy",
+  "onnxruntime; python_version < '3.15'",
+  "tokenizers",
+]
+# training the potion backend (quantulum3-training, scripts/build.py) and
+# downloading Wikipedia training pages
+train = [
+  "huggingface-hub",
+  "numpy",
+  "onnx",
+  "onnxruntime; python_version < '3.15'",
+  "tokenizers",
+  "torch",
   "wikipedia",
 ]
 
@@ -82,7 +97,7 @@ include-package-data = true
 include = ["quantulum3*"]
 
 [tool.setuptools.package-data]
-quantulum3 = ["*.json", "*.joblib", "_lang/**/*.json", "_lang/**/*.txt", "_lang/**/*.joblib"]
+quantulum3 = ["*.json", "*.joblib", "_lang/**/*.json", "_lang/**/*.txt", "_lang/**/*.joblib", "_lang/**/*.safetensors", "_lang/**/*.npz", "_lang/**/*.onnx", "_lang/**/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = [

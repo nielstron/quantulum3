@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "b",
+  "quantity": "1 b",
+  "text": "The firmware reserves 1 b in the status register for the overtemperature flag.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "2 b",
+  "text": "Each branch predictor entry stores a 2 b saturating counter.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "3 b",
+  "text": "The register map gives the clock divider a field width of 3 b.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "4 b",
+  "text": "Only 4 b of the packet header are available for the protocol version.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "5 b",
+  "text": "The instruction allocates 5 b to the destination register index.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "6 b",
+  "text": "At the old terminal, each character occupied 6 b in the line buffer.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "7 b",
+  "text": "The parser reads the low 7 b of the tag before checking its continuation flag.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "8 b",
+  "text": "An unsigned field of 8 b can hold values from zero through 255.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "9 b",
+  "text": "The simulator keeps 9 b per memory word, including the parity position.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "10 b",
+  "text": "Every raw sample takes 10 b on disk, and the camera exposes each frame for 2 ms.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "11 b",
+  "text": "The standard CAN frame carries an identifier of 11 b.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "12 b",
+  "text": "The converter stores each reading in 12 b and samples once every 5 ms.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "13 b",
+  "text": "After the sign and exponent, the custom float leaves 13 b for the fraction.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "14 b",
+  "text": "The camera writes 14 b per pixel while the sensor is cooled to −20 °C.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "16 b",
+  "text": "For this preset, the WAV file stores 16 b per sample at 48 kHz.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "18 b",
+  "text": "The display controller's palette uses 18 b per entry, divided equally among the color channels.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "20 b",
+  "text": "In the archive format, 20 b are set aside for the block index.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "24 b",
+  "text": "The recorder packs each audio sample into 24 b and runs for 6 h on battery power.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "29 b",
+  "text": "Switching to extended CAN frames widens the identifier to 29 b.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "31 b",
+  "text": "The compact index leaves 31 b for the offset after reserving the high position as a flag.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "32 b",
+  "text": "The log format uses a 32 b timestamp with a resolution of 1 ms.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "36 b",
+  "text": "The emulator stores and displays all 36 b of a PDP-10 memory word.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "40 b",
+  "text": "The controller stores its 40 b device identifier in a five-byte record.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "48 b",
+  "text": "A MAC address occupies 48 b in each of the source and destination fields.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "64 b",
+  "text": "Each 64 b memory word is fetched in a single read at the board's 100 MHz clock rate.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "80 b",
+  "text": "The floating-point unit can load an 80 b extended-precision value directly from memory.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "96 b",
+  "text": "The format reserves 96 b for the nonce and stores it ahead of the ciphertext.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "128 b",
+  "text": "The gateway stores the full 128 b IPv6 address in every lease record.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "160 b",
+  "text": "The legacy manifest stores a SHA-1 digest of 160 b beside each filename.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "256 b",
+  "text": "The device stores a 256 b key in protected memory and completes initialization in 30 ms.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "512 b",
+  "text": "One cache line holds 512 b of data before error-correction information is added.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "1,024 b",
+  "text": "The prototype allocates 1,024 b to the trace buffer and draws 18 mA while logging.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "2,048 b",
+  "text": "The directory stores an RSA modulus of 2,048 b for each enrolled device.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "8,192 b",
+  "text": "The occupancy map takes 8,192 b and covers a 4 m stretch of the test track.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "2.75 b",
+  "text": "With arithmetic coding, the payload averaged 2.75 b per symbol across the test corpus.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.9 b",
+  "text": "The compressed mask averaged 0.9 b per pixel across the benchmark images.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "3.4 b",
+  "text": "On the held-out recordings, the codec used an average of 3.4 b per transform coefficient.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "8b",
+  "text": "I kept the palette index at 8b so it fits in one byte.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "16b",
+  "text": "The trace viewer groups consecutive bytes into 16b words when you select the wider display mode.",
+  "gold": "bit"
+ },
+ {
+  "surface": "b",
+  "quantity": "1b",
+  "text": "There's a spare 1b flag in the header if we need to mark partial records.",
+  "gold": "bit"
+ }
+]

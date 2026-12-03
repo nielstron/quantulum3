@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "Mb",
+  "quantity": "2.6 Mb",
+  "text": "Xenon-135 has a thermal neutron absorption cross section of about 2.6 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.6 Mb",
+  "text": "The class used 2.6 Mb for xenon-135 capture in a 15 min exercise on reactor shutdown.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "3 Mb",
+  "text": "At roughly 3 Mb, the thermal capture cross section helps explain why even trace amounts of xenon-135 affect reactor power.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.6 Mb",
+  "text": "In the simulator, the xenon-135 inventory still rose 4 h after shutdown, even though the thermal absorption cross section was held fixed at 2.6 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.6Mb",
+  "text": "I used 2.6Mb for the thermal-neutron capture cross section of Xe-135 in my spreadsheet.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.6 Mb",
+  "text": "The entry marked 2.6 Mb belongs in the microscopic absorption column for xenon-135.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "1,000 Mb",
+  "text": "Extrapolating the low-energy capture curve into the ultracold range gave a xenon-135 cross section of order 1,000 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.6 Mb",
+  "text": "The handbook rounds the thermal absorption cross section of xenon-135 to 2.6 Mb, or 2.6 million barns.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "100 Mb",
+  "text": "Ultracold neutron absorption by gadolinium-157 can reach cross sections of order 100 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "110 Mb",
+  "text": "For a 30 nm film enriched in gadolinium-157, the transmission model used an ultracold neutron absorption cross section of 110 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "100Mb",
+  "text": "The old slide gives roughly 100Mb for the ultracold neutron absorption cross section of gadolinium-157.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.25 Mb",
+  "text": "For thermal neutrons, the capture cross section of gadolinium-157 is closer to 0.25 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "120 Mb",
+  "text": "A cross section near 120 Mb is plausible for capture of ultracold neutrons by gadolinium-157.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "90 Mb",
+  "text": "The fit returned 90 Mb for gadolinium-157 absorption in the ultracold band after the detector background was subtracted.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "100 Mb",
+  "text": "During the 20 min seminar, the speaker compared the roughly 100 Mb ultracold neutron absorption cross section of gadolinium-157 with its thermal value.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.254 Mb",
+  "text": "The benchmark calculation took 0.254 Mb as the thermal radiative capture cross section of gadolinium-157.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "22 Mb",
+  "text": "Scaling the thermal value to the nominal ultracold beam speed gave an absorption cross section of about 22 Mb for natural gadolinium.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "18 Mb",
+  "text": "The model for the 80 nm natural gadolinium coating used a spectrum-averaged neutron absorption cross section of 18 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "20 Mb",
+  "text": "An absorption cross section near 20 Mb per gadolinium atom was enough to account for the losses in the ultracold band.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.050 Mb",
+  "text": "The thermal calibration used a neutron absorption cross section of 0.050 Mb for gadolinium of natural isotopic composition.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "11 Mb",
+  "text": "For natural gadolinium, the inverse-speed approximation puts the neutron absorption cross section near 11 Mb at the fast end of the ultracold spectrum.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "27 Mb",
+  "text": "About 27 Mb was the estimated capture cross section for gadolinium-155 in the nominal ultracold beam.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "34 Mb",
+  "text": "For the enriched gadolinium-155 sample, we used 34 Mb for ultracold neutron capture and set the counting window to 60 s.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.061 Mb",
+  "text": "Gadolinium-155 contributes to thermal neutron absorption with a capture cross section near 0.061 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "17 Mb",
+  "text": "The inverse-speed estimate for gadolinium-155 fell to about 17 Mb in the fastest neutron group.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "1.7 Mb",
+  "text": "For ultracold neutrons, the boron-10 capture cross section used in the detector study was roughly 1.7 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.1 Mb",
+  "text": "The calculation for the 50 nm boron layer used 2.1 Mb for neutron capture on boron-10.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "1.4Mb",
+  "text": "My notes say 1.4Mb for boron-10 capture in the faster ultracold neutron group.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.8 Mb",
+  "text": "In the slowest speed bin, the estimated boron-10 neutron capture cross section rose to 2.8 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "1.7 Mb",
+  "text": "Use 1.7 Mb for boron-10 neutron capture in the nominal beam and count pulses for 90 s.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2.35 Mb",
+  "text": "Inverse-speed scaling gives helium-3 an absorption cross section of about 2.35 Mb for ultracold neutrons moving at 5 m/s.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "3.9 Mb",
+  "text": "We estimated the helium-3 neutron absorption cross section at 3.9 Mb for the slow group and took background counts for 12 min.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "2 Mb",
+  "text": "A helium-3 absorption cross section of roughly 2 Mb explains why trace helium-3 matters in ultracold neutron storage.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "1.5 Mb",
+  "text": "The transport input assigns 1.5 Mb to the helium-3 neutron absorption channel in the fastest ultracold group.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "5.9 Mb",
+  "text": "For the slowest stored neutrons, the helium-3 capture cross section was estimated at 5.9 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "18 Mb",
+  "text": "For samarium-149, extrapolating the capture cross section to the nominal ultracold neutron speed gave about 18 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "15 Mb",
+  "text": "The foil model used a samarium-149 capture cross section of 15 Mb in the upper part of the ultracold neutron spectrum.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "22 Mb",
+  "text": "The worksheet used 22 Mb for ultracold neutron capture by samarium-149 and assumed a foil area of 4 cm².",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.41 Mb",
+  "text": "At the nominal ultracold beam speed, the estimated lithium-6 neutron capture cross section was 0.41 Mb.",
+  "gold": "megabarn"
+ },
+ {
+  "surface": "Mb",
+  "quantity": "0.69 Mb",
+  "text": "The slow-neutron channel in the lithium-glass detector model used a lithium-6 capture cross section of 0.69 Mb.",
+  "gold": "megabarn"
+ }
+]

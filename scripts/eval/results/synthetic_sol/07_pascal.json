@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "Pa",
+  "quantity": "12 Pa",
+  "text": "The draft gauge showed 12 Pa of suction in the chimney once the stove warmed up.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "101,325 Pa",
+  "text": "Standard atmospheric pressure is defined as 101,325 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "50 Pa",
+  "text": "The crew held the house at 50 Pa below outdoor pressure for 10 minutes while they looked for leaks.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.8 Pa",
+  "text": "The pressure difference between the corridor and the stairwell dropped to 0.8 Pa when the fire door opened.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "2,400 Pa",
+  "text": "Solar panels on the warehouse were rated for a wind load of 2,400 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "220 Pa",
+  "text": "Replace the filter if the pressure drop across it exceeds 220 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.02 Pa",
+  "text": "At 500 Hz, the microphone measured a root-mean-square sound pressure of 0.02 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "610 Pa",
+  "text": "An atmospheric pressure of 610 Pa is typical near the Martian surface.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "5Pa",
+  "text": "Mine only pulls about 5Pa at the flue with the stove idling.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "18.6 Pa",
+  "text": "The fit gave a yield stress of 18.6 Pa for the more concentrated tomato paste.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "2.1 Pa",
+  "text": "At a flow rate of 4 mL/min, the simulation estimated a peak wall shear stress of 2.1 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.003 Pa",
+  "text": "Once the chamber reached 0.003 Pa, we closed the valve to isolate it from the pump.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "35 Pa",
+  "text": "The new fan kept the escape stairwell 35 Pa above the adjacent lobby.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "96,800 Pa",
+  "text": "The weather station recorded a sea-level pressure of 96,800 Pa as the storm passed offshore.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "750 Pa",
+  "text": "The window leaked at the lower corner when the test pressure reached 750 Pa, despite the new 12 mm gasket.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "2,000Pa",
+  "text": "The product listing advertises 2,000Pa of suction in the robot vacuum's boost mode.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "4.7 Pa",
+  "text": "The upstream gauge read 4.7 Pa just before we opened the gate valve.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "6 Pa",
+  "text": "Below 6 Pa of static pressure, very little air reached the farthest vent.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "3,170 Pa",
+  "text": "At 25 °C, the saturation vapor pressure of water is approximately 3,170 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.4 Pa",
+  "text": "The sediment began to move once the bed shear stress reached 0.4 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "125 Pa",
+  "text": "The installer measured a static pressure of 125 Pa on the supply side of the blower.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "14 Pa",
+  "text": "The two barometers differed by 14 Pa even after their readings had stabilized.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "30 Pa",
+  "text": "The pressure drop across the grille was 30 Pa at an airflow of 180 L/s.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "9.5 Pa",
+  "text": "The weaker hydrogel yielded at a shear stress of 9.5 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "40 Pa",
+  "text": "The pressure trace flattened near 40 Pa when the relief damper opened.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "7.2 Pa",
+  "text": "A dynamic pressure of 7.2 Pa was measured at the center of the wind tunnel.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "300 Pa",
+  "text": "The freezer door took 15 seconds to open after the pressure difference across it reached 300 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "8,000 Pa",
+  "text": "The absolute pressure inside the jar fell to 8,000 Pa during vacuum sealing.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "1,800 Pa",
+  "text": "The flexible duct was rated for a maximum positive pressure of 1,800 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.15 Pa",
+  "text": "Even a pressure imbalance of 0.15 Pa produced measurable flow through the test opening.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "18 Pa",
+  "text": "During the 40-minute test, the lab stayed at 18 Pa below the pressure in the hallway.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "230 Pa",
+  "text": "The station pressure fell by 230 Pa as the squall line moved through.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "3.2 Pa",
+  "text": "As the pump warmed up, its ultimate pressure settled at 3.2 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "1,200 Pa",
+  "text": "The first drops appeared at the sill when the pressure across the window reached 1,200 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "2,900 Pa",
+  "text": "The hygrometer reported a water vapor partial pressure of 2,900 Pa inside the greenhouse at 28 °C.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.06 Pa",
+  "text": "At the back of the hall, the root-mean-square sound pressure was about 0.06 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "15 Pa",
+  "text": "Exactly 15 Pa separated the cleanroom from the gowning area once the ventilation stabilized.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "4,500 Pa",
+  "text": "The aquarium pump can deliver air against a back pressure of 4,500 Pa.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "0.7 Pa",
+  "text": "The model predicted a bed shear stress of 0.7 Pa over the shallowest part of the 30 m channel.",
+  "gold": "pascal"
+ },
+ {
+  "surface": "Pa",
+  "quantity": "900 Pa",
+  "text": "The duct panel started to bow when the internal pressure reached 900 Pa.",
+  "gold": "pascal"
+ }
+]

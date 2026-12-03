@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "C",
+  "quantity": "18 C",
+  "text": "The test report shows that 18 C passed through the shunt before the breaker opened.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.24 C",
+  "text": "On the second run, the capacitor delivered only 0.24 C before its voltage dropped below the cutoff.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "36 C",
+  "text": "In the lab exercise, the students shaded the area under the current curve and obtained 36 C.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "-0.006 C",
+  "text": "The logger recorded -0.006 C during the reverse-current pulse.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "1,800 C",
+  "text": "By the end of the plating run, 1,800 C had passed through the bath.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "12 C",
+  "text": "The lightning sensor estimated that the first return stroke transferred 12 C to ground.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "48 C",
+  "text": "We stopped the discharge after 48 C had passed through the 2 Ω load.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.08C",
+  "text": "I got 0.08C by integrating the current trace from the start of the pulse.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "3,600 C",
+  "text": "A battery rated at one ampere-hour can deliver 3,600 C under its specified discharge conditions.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.015 C",
+  "text": "The thinner electrode stored 0.015 C during the voltage sweep.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "7.2 C",
+  "text": "At 7.2 C of cumulative charge, bubbles began to collect along the lower edge of the cathode.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.003 C",
+  "text": "The 15 cm prototype transferred 0.003 C through the external circuit in a single cycle.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.42 C",
+  "text": "The shaded region under the discharge-current trace represents 0.42 C.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "240 C",
+  "text": "Only 240 C remained available before the backup cell reached its cutoff voltage.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "2.6 C",
+  "text": "The two current probes agreed that 2.6 C passed during the fault.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "1.2C",
+  "text": "The supercap gave up 1.2C before the controller shut off the load.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "+0.002 C",
+  "text": "The meter displayed +0.002 C after I swapped the leads and repeated the pulse.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "96,485 C",
+  "text": "About 96,485 C is the magnitude of the charge carried by one mole of electrons.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "5.7 C",
+  "text": "The reconstruction put the charge transferred by the stroke at 5.7 C, with the ground attachment point about 800 m from the camera.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "540 C",
+  "text": "The controller reverses the electrode polarity whenever the integrated current reaches 540 C.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.011 C",
+  "text": "With the electrodes spaced 5 mm apart, the cell passed 0.011 C during the scan.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "75 C",
+  "text": "Our coulometer counted 75 C before the titration reached its endpoint.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.035 C",
+  "text": "The charge injected by the pulse was 0.035 C, as measured at the return terminal.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "9 C",
+  "text": "The current integrator tripped the relay at 9 C, opening the circuit inside the 40 cm test enclosure.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.25C",
+  "text": "The vertical axis should read 0.25C at the end of the pulse if you've integrated the current correctly.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "24 C",
+  "text": "By the time the arc extinguished, roughly 24 C had flowed through the fault path.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "14,400 C",
+  "text": "The 230 g battery pack delivered 14,400 C between full charge and the low-voltage cutoff.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "68 C",
+  "text": "The anodizing run ended when the accumulated charge reached 68 C.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.004 C",
+  "text": "After correcting for the background current, the authors found that 0.004 C had passed during the reduction peak.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "-0.18 C",
+  "text": "With anodic current defined as positive, the integral over the reduction peak was -0.18 C.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "320 C",
+  "text": "The return-current sensor on the 60 m tower recorded a net transfer of 320 C over the entire flash.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.9 C",
+  "text": "During the charging pulse, 0.9 C entered the capacitor through its positive terminal.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "2,400 C",
+  "text": "The experimenters passed 2,400 C through the electrolysis cell before collecting the gas sample.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "6C",
+  "text": "The phone drew about 6C from the battery during the startup sequence.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "1.6 C",
+  "text": "The integrator measured 1.6 C during the fault, and the peak current was 22 A.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.0004 C",
+  "text": "The circuit model predicts that each switching cycle transfers 0.0004 C to the output capacitor.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "10,800 C",
+  "text": "The 3.7 V cell supplied 10,800 C in the first capacity test.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "410 C",
+  "text": "Under otherwise identical plating conditions, the second coupon received 410 C before it was removed for weighing.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "0.12 C",
+  "text": "The 10 mm disk electrode passed 0.12 C during the potential step.",
+  "gold": "coulomb"
+ },
+ {
+  "surface": "C",
+  "quantity": "32 C",
+  "text": "The battery monitor logged 32 C flowing back into the pack during regenerative braking.",
+  "gold": "coulomb"
+ }
+]

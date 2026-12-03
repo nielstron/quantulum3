@@ -42,7 +42,8 @@ jobs:
             quantulum3/_lang/en_US/tests/extract_spellout_values.py \
             quantulum3/tests/test_classes.py \
             quantulum3/tests/test_scripts.py \
-            quantulum3/tests/test_load.py
+            quantulum3/tests/test_load.py \
+            quantulum3/tests/test_model_disambiguation.py
 
       - name: Run classifier tests
         run: uv run pytest quantulum3/tests/test_classifier.py -k "not test_wikipedia_pages"

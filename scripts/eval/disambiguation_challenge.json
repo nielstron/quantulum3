@@ -1,0 +1,129 @@
+[
+  {"text": "we scored one point five minutes before the buzzer", "surface": "minutes", "gold": "minute"},
+  {"text": "The meeting starts in 15 minutes, so grab a coffee.", "surface": "minutes", "gold": "minute"},
+  {"text": "Boil the eggs for 7 minutes, then cool them in ice water.", "surface": "minutes", "gold": "minute"},
+  {"text": "The Moon's apparent diameter is about 31 minutes, roughly half a degree.", "surface": "minutes", "gold": "minute of arc"},
+  {"text": "The shooter adjusted the rifle scope by 2 minutes to the left to correct the windage.", "surface": "minutes", "gold": "minute of arc"},
+  {"text": "Our train was delayed by 45 minutes because of a signal failure.", "surface": "minutes", "gold": "minute"},
+  {"text": "The comet moved 12 minutes across the sky relative to the background stars overnight.", "surface": "minutes", "gold": "minute of arc"},
+  {"text": "Human visual acuity is about 1 minute, the smallest angle at which two points can be told apart.", "surface": "minute", "gold": "minute of arc"},
+  {"text": "Give me 1 minute, I'll be right back.", "surface": "minute", "gold": "minute"},
+
+  {"text": "The engine accelerates from zero to sixty in 4 seconds.", "surface": "seconds", "gold": "second"},
+  {"text": "Wait 30 seconds before restarting the router.", "surface": "seconds", "gold": "second"},
+  {"text": "The parallax of the nearest star is less than 1 second, an extremely small angle to measure.", "surface": "second", "gold": "second of arc"},
+  {"text": "The Hubble Space Telescope can resolve details as small as 0.05 seconds on the sky.", "surface": "seconds", "gold": "second of arc"},
+  {"text": "She won the 100 metre sprint by 0.2 seconds.", "surface": "seconds", "gold": "second"},
+
+  {"text": "The baby weighed 8 pounds at birth.", "surface": "pounds", "gold": "pound-mass"},
+  {"text": "The ticket for the London show cost 30 pounds.", "surface": "pounds", "gold": "pound sterling"},
+  {"text": "The club paid 50 million pounds for the striker.", "surface": "pounds", "gold": "pound sterling"},
+  {"text": "Add 2 pounds of flour to the dough and knead well.", "surface": "pounds", "gold": "pound-mass"},
+  {"text": "He lost 20 pounds after three months of running.", "surface": "pounds", "gold": "pound-mass"},
+  {"text": "The Bank of England fined the lender 4 million pounds.", "surface": "pounds", "gold": "pound sterling"},
+  {"text": "A bushel of wheat weighs 60 pounds.", "surface": "pounds", "gold": "pound-mass"},
+  {"text": "Her monthly rent in Manchester is 900 pounds.", "surface": "pounds", "gold": "pound sterling"},
+
+  {"text": "The ceiling is 9' high and the doorway is 7' tall.", "surface": "'", "gold": "foot"},
+  {"text": "The boat is 32' long with a beam of 10'.", "surface": "'", "gold": "foot"},
+  {"text": "The star is located at declination +38° 47' and is visible all summer.", "surface": "'", "gold": "minute of arc"},
+  {"text": "The telescope's field of view is 40' wide, enough to fit the full Moon.", "surface": "'", "gold": "minute of arc"},
+  {"text": "The lighthouse stands at latitude 51° 30' N.", "surface": "'", "gold": "minute of arc"},
+  {"text": "He is 6' tall and plays center for the college team.", "surface": "'", "gold": "foot"},
+
+  {"text": "The laptop has a 15.6\" display with thin bezels.", "surface": "\"", "gold": "inch"},
+  {"text": "Use 2\" PVC pipe for the drain line.", "surface": "\"", "gold": "inch"},
+  {"text": "The parallax of Proxima Centauri is 0.77\" as measured by Hipparcos.", "surface": "\"", "gold": "second of arc"},
+  {"text": "The lighthouse stands at latitude 51° 30' 12\" N.", "surface": "\"", "gold": "second of arc"},
+  {"text": "The TV has a 65\" screen and 4K resolution.", "surface": "\"", "gold": "inch"},
+
+  {"text": "The human genome is about 3,100 Mb long and chromosome 21 alone spans 46 Mb.", "surface": "Mb", "gold": "mega base pair"},
+  {"text": "Our office line was upgraded to a 100 Mb internet connection last week.", "surface": "Mb", "gold": "megabit"},
+  {"text": "The router's throughput dropped to 20 Mb per second during peak hours.", "surface": "Mb", "gold": "megabit"},
+  {"text": "The assembled scaffold covers 12 Mb of chromosome 7 including several gene clusters.", "surface": "Mb", "gold": "mega base pair"},
+
+  {"text": "The plasmid insert is roughly 4 kb, small enough for standard cloning.", "surface": "kb", "gold": "kilo base pair"},
+  {"text": "The PCR product ran at 1.5 kb on the agarose gel.", "surface": "kb", "gold": "kilo base pair"},
+  {"text": "The old dial-up modem transferred data at 56 kb per second.", "surface": "kb", "gold": "kilobit"},
+  {"text": "The thermal neutron absorption cross section of gadolinium-157 is about 254 kb.", "surface": "kb", "gold": "kilobarn"},
+
+  {"text": "Tomorrow will be sunny with a high of 25 C.", "surface": "C", "gold": "degree Celsius"},
+  {"text": "Bake the bread at 200 C for 40 minutes.", "surface": "C", "gold": "degree Celsius"},
+  {"text": "The capacitor stores a charge of 0.5 C at full voltage.", "surface": "C", "gold": "coulomb"},
+  {"text": "A current of 2 amperes flowing for 10 seconds transfers 20 C of charge.", "surface": "C", "gold": "coulomb"},
+
+  {"text": "The particle was accelerated to 0.99 c in the collider.", "surface": "c", "gold": "speed of light"},
+  {"text": "Bananas are on sale for 49 c a pound.", "surface": "c", "gold": "cent"},
+  {"text": "The spacecraft would need to travel at 0.2 c to reach Alpha Centauri in 20 years.", "surface": "c", "gold": "speed of light"},
+
+  {"text": "The central bank raised its policy rate by 25 bp.", "surface": "bp", "gold": "basis point"},
+  {"text": "The mutation is a 3 bp deletion in exon 4.", "surface": "bp", "gold": "base pair"},
+  {"text": "The spread on the ten-year bond widened by 40 bp.", "surface": "bp", "gold": "basis point"},
+  {"text": "Sequencing reads were trimmed to 150 bp before alignment.", "surface": "bp", "gold": "base pair"},
+
+  {"text": "The capture cross section of boron-10 is 3840 b for thermal neutrons.", "surface": "b", "gold": "barn"},
+  {"text": "Each register is 32 b wide, so the processor handles 4-byte words natively.", "surface": "b", "gold": "bit"},
+
+  {"text": "The attachment is 5 mb, too large to send by email.", "surface": "mb", "gold": "megabyte"},
+  {"text": "The inelastic proton-proton cross section at the LHC is about 70 mb.", "surface": "mb", "gold": "millibarn"},
+
+  {"text": "A bowl of ramen in Tokyo costs about ¥900.", "surface": "¥", "gold": "japanese yen"},
+  {"text": "Sony's operating profit rose to ¥1.2 trillion this year.", "surface": "¥", "gold": "japanese yen"},
+  {"text": "A single ride on the Shanghai metro costs ¥3 to ¥9 depending on distance.", "surface": "¥", "gold": "chinese yuan"},
+  {"text": "Beijing set the renminbi reference rate and the average wage in Shenzhen reached ¥12000 a month.", "surface": "¥", "gold": "chinese yuan"},
+
+  {"text": "A coffee in Zurich costs about 5 Fr.", "surface": "Fr", "gold": "swiss franc"},
+  {"text": "In Gaussian CGS units, the charge on the sphere is 300 Fr.", "surface": "Fr", "gold": "statcoulomb"},
+
+  {"text": "The hotel in Cape Town charges R1500 per night.", "surface": "R", "gold": "south african rand"},
+  {"text": "Workers at the reactor site were exposed to 5 R of radiation during the accident.", "surface": "R", "gold": "roentgen"},
+
+  {"text": "A first class stamp now costs 95p in the UK.", "surface": "p", "gold": "penny"},
+  {"text": "The price of petrol rose by 3p per litre this month.", "surface": "p", "gold": "penny"},
+
+  {"text": "Liquid nitrogen boils at 77 K.", "surface": "K", "gold": "kelvin"},
+  {"text": "The cosmic microwave background has a temperature of 2.7 K.", "surface": "K", "gold": "kelvin"},
+  {"text": "The Commodore 64 shipped with 64 K of RAM.", "surface": "K", "gold": "kibibyte"},
+
+  {"text": "It was 95 F in Phoenix yesterday afternoon.", "surface": "F", "gold": "degree fahrenheit"},
+  {"text": "Preheat the oven to 350 F and grease the pan.", "surface": "F", "gold": "degree fahrenheit"},
+  {"text": "The supercapacitor is rated at 3000 F and 2.7 V.", "surface": "F", "gold": "farad"},
+
+  {"text": "Atmospheric pressure at sea level is 101325 Pa.", "surface": "Pa", "gold": "pascal"},
+  {"text": "The yield strength of this steel is 250000000 Pa.", "surface": "Pa", "gold": "pascal"},
+
+  {"text": "The ship cruised at 20 kt across the bay.", "surface": "kt", "gold": "knot"},
+  {"text": "The Hiroshima bomb had a yield of about 15 kt of TNT.", "surface": "kt", "gold": "kiloton"},
+  {"text": "Winds gusting to 45 kt were reported at the airport.", "surface": "kt", "gold": "knot"},
+
+  {"text": "The patient was treated for 14 d with oral antibiotics.", "surface": "d", "gold": "day"},
+  {"text": "The half-life of iodine-131 is 8 d.", "surface": "d", "gold": "day"},
+
+  {"text": "The patient received a total radiation dose of 60 Gy over six weeks.", "surface": "Gy", "gold": "gray"},
+  {"text": "The universe is about 13.8 Gy old according to Planck measurements.", "surface": "Gy", "gold": "gigayear"},
+
+  {"text": "The bread wheat genome is enormous at about 17 Gb.", "surface": "Gb", "gold": "giga base pair"},
+  {"text": "The new fiber link supports 10 Gb per second.", "surface": "Gb", "gold": "gigabit"},
+
+  {"text": "The guide RNA is 20 nt long.", "surface": "nt", "gold": "nucleotide"},
+  {"text": "The phone display reaches a peak brightness of 1000 nt outdoors.", "surface": "nt", "gold": "candela per square metre"},
+
+  {"text": "A pack of gum costs 99¢ at the corner store in Ohio.", "surface": "¢", "gold": "cent"},
+  {"text": "In Mexico City the metro fare rose by 50¢ to 5 pesos.", "surface": "¢", "gold": "centavo"},
+
+  {"text": "The apartment has a floor area of 85 m².", "key": [["length", 2]], "gold": "area"},
+  {"text": "The national park covers 2000 km² of forest.", "key": [["length", 2]], "gold": "area"},
+  {"text": "The tank holds 3 m³ of water.", "key": [["length", 3]], "gold": "volume"},
+  {"text": "The engine delivers 400 N m of torque at 2000 rpm.", "key": [["force", 1], ["length", 1]], "gold": "torque"},
+  {"text": "Tighten the wheel nuts to 120 N m with a torque wrench.", "key": [["force", 1], ["length", 1]], "gold": "torque"},
+  {"text": "Lifting the box onto the shelf required 50 N m of work.", "key": [["force", 1], ["length", 1]], "gold": "energy"},
+  {"text": "The density of aluminium is 2700 kg/m³.", "key": [["length", -3], ["mass", 1]], "gold": "density"},
+  {"text": "Seawater has a density of about 1025 kg/m³.", "key": [["length", -3], ["mass", 1]], "gold": "density"},
+  {"text": "The PM2.5 concentration in Delhi's air reached 150 µg/m³.", "key": [["length", -3], ["mass", 1]], "gold": "concentration"},
+  {"text": "Driving with a blood alcohol level above 0.5 g/L is illegal.", "key": [["mass", 1], ["volume", -1]], "gold": "concentration"},
+  {"text": "The kinematic viscosity of water at 20 °C is 0.000001 m²/s.", "key": [["length", 2], ["time", -1]], "gold": "kinematic viscosity"},
+  {"text": "The CPU clock ticks 3000000000 /s.", "key": [["time", -1]], "gold": "frequency"},
+  {"text": "The Geiger counter measured 400 /s decays from the radioactive sample.", "key": [["time", -1]], "gold": "radioactivity"},
+  {"text": "The magnetic field strength H inside the solenoid is 2000 A/m.", "key": [["current", 1], ["length", -1]], "gold": "magnetic field"},
+  {"text": "The conducting sheet carries a surface current density of 50 A/m along its width.", "key": [["current", 1], ["length", -1]], "gold": "linear current density"}
+]

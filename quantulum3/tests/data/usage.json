@@ -1,0 +1,8 @@
+[
+  {"text": "The ship cruised at 20 kt across the bay.", "unit": "knot", "surface": "kt", "quantity": "20 kt"},
+  {"text": "Winds gusting to 45 kt were reported at the airport.", "unit": "knot", "surface": "kt", "quantity": "45 kt"},
+  {"text": "The frigate reached 30 kt in calm seas.", "unit": "knot", "surface": "kt", "quantity": "30 kt"},
+  {"text": "The test device had a yield of 15 kt of TNT.", "unit": "kiloton", "surface": "kt", "quantity": "15 kt"},
+  {"text": "The warhead's explosive yield was estimated at 300 kt.", "unit": "kiloton", "surface": "kt", "quantity": "300 kt"},
+  {"text": "A 20 kt atomic bomb destroyed the city centre.", "unit": "kiloton", "surface": "kt", "quantity": "20 kt"}
+]

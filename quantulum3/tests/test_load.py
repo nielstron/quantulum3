@@ -4,9 +4,7 @@
 import os
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-from quantulum3 import classifier as clf
 from quantulum3 import load
 from quantulum3.load import (
     _CACHE_DICT,
@@ -25,7 +23,7 @@ from quantulum3.load import (
     units,
 )
 
-from .test_setup import get_classifier_path, multilang
+from .test_setup import multilang
 
 TOPDIR = os.path.dirname(__file__) or "."
 TEST_DATA_DIR = Path(TOPDIR) / "data"
@@ -110,23 +108,6 @@ class TestLoaders(unittest.TestCase):
         clear_cache()
         clear_units_cache()
         clear_entities_cache()
-
-    @multilang
-    def test_classifier_default_model(self, lang="en_US"):
-        """
-        Test that a classifier can be initialized with the default model
-        """
-        clf.Classifier(lang=lang)
-
-    @patch("quantulum3.language")
-    def test_classifier_custom_model(self, mock_language):
-        """
-        Test that a classifier can be initialized with a custom model
-        """
-
-        classifier_path = get_classifier_path("en_US")
-        clf.Classifier(classifier_path=classifier_path)
-        mock_language.topdir.assert_not_called()
 
     @multilang
     def test_load_units(self, lang="en_US"):

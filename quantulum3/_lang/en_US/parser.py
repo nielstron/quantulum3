@@ -422,7 +422,13 @@ def build_quantity(
     if dimension_change:
         if unit.original_dimensions:
             unit = parser.get_unit_from_dimensions(
-                unit.original_dimensions, orig_text, lang, classifier_path
+                unit.original_dimensions,
+                orig_text,
+                lang,
+                classifier_path,
+                context=dict(
+                    parser.disambiguation_context(item, text), raw=(orig_text, span)
+                ),
             )
         else:
             unit = units_.names["dimensionless"]

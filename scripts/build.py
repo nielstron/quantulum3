@@ -5,7 +5,7 @@ import json
 import os
 from io import open
 
-from quantulum3 import classifier
+from quantulum3 import model_disambiguation as md
 from quantulum3._lang.en_US import load
 
 """
@@ -15,7 +15,8 @@ Make sure to run this from the project root folder
 Currently this includes:
     - quantulum3/_lang/en_US/common-words.txt
     - quantulum3/_lang/en_US/common-words.json
-    - quantulum3/_lang/en_US/clf.joblib
+    - quantulum3/_lang/en_US/potion/ (needs quantulum3[train]): the int8 ONNX
+      potion attention disambiguation backend
 """
 
 if __name__ == "__main__":
@@ -25,5 +26,14 @@ if __name__ == "__main__":
     with open(build_file, "w", encoding="utf-8") as file:
         json.dump(words, file, sort_keys=True, separators=(",", ":"))
 
-    # Rebuild the packaged classifier artifact used for disambiguation.
-    classifier.train_classifier(store=True, lang="en_US")
+    try:
+        import numpy  # noqa: F401
+        import onnx  # noqa: F401
+        import onnxruntime  # noqa: F401
+        import tokenizers  # noqa: F401
+        import torch  # noqa: F401
+    except ImportError:
+        print("Skipping the potion backend (needs quantulum3[train])")
+    else:
+        backend = md.train_potion(md.model_dir("potion", "en_US"), "en_US")
+        print("Built potion backend ({} labels)".format(len(backend.labels)))

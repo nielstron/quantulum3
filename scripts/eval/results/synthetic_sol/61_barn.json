@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "b",
+  "quantity": "0.33 b",
+  "text": "At thermal energies, the neutron capture cross section of hydrogen is about 0.33 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "3,840 b",
+  "text": "A cross section near 3,840 b makes boron-10 an effective absorber of thermal neutrons.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "49,000 b",
+  "text": "Natural gadolinium has a thermal neutron absorption cross section of roughly 49,000 b, which explains its use in neutron shielding.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "2,450 b",
+  "text": "The worksheet uses 2,450 b for thermal neutron absorption in natural cadmium.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "2,600,000 b",
+  "text": "The tabulated value of about 2,600,000 b for thermal neutron absorption by xenon-135 explains why even a small buildup can affect reactor operation.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "585 b",
+  "text": "For uranium-235, the thermal fission cross section in the reference table is 585 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "2.7 b",
+  "text": "Use 2.7 b for the thermal capture cross section of uranium-238 in this calculation.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "7.4 b",
+  "text": "The revised fit puts the neutron capture cross section at 7.4 b near the resonance peak.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "4.6 b",
+  "text": "After background subtraction, the neutron transmission data gave a total cross section of 4.6 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.096 b",
+  "text": "The inferred total proton–proton cross section rose to 0.096 b at the highest collider energy in the study.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "7.7 b",
+  "text": "The lead–lead analysis used an inelastic hadronic cross section of 7.7 b to normalize the event sample.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.18 b",
+  "text": "One evaluation gives 0.18 b for the neutron-induced reaction just above threshold, where the published measurements are sparse.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.42 b",
+  "text": "With the target kept at 80 K, the team measured a neutron capture cross section of 0.42 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "3.2 b",
+  "text": "The first run lasted 45 minutes and yielded a neutron scattering cross section of 3.2 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "1.8 b",
+  "text": "The inferred neutron removal cross section was 1.8 b after correcting for attenuation in the 2 mm sample holder.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "6.1 b",
+  "text": "The detector sat 4 m downstream, where the transmission measurement gave a total neutron cross section of 6.1 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.27 b",
+  "text": "After drying the powder for 3 hours, the researchers packed it into a capsule and measured a thermal capture cross section of 0.27 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "12 b",
+  "text": "The data from the 8 g sample put the peak neutron capture cross section at 12 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.64 b",
+  "text": "Replacing the 5 m cable cleared up the timing problem, and the repeat run gave a fission cross section of 0.64 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "5.3 b",
+  "text": "The total neutron cross section was 5.3 b in the run with the detector cooled to 110 K.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.31 b",
+  "text": "The activation run was cut short by a 20 minute beam interruption, but the inferred capture cross section still came out at 0.31 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "2.4 b",
+  "text": "The measurement with the 6 mm foil gave a total neutron cross section of 2.4 b after correction for multiple scattering.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.75 b",
+  "text": "The fission cross section plateaued near 0.75 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "16 b",
+  "text": "Why does the neutron capture curve flatten at 16 b in your plot?",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "3.9 b",
+  "text": "The old handbook lists 3.9 b for the bound coherent neutron scattering cross section of carbon.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.09 b",
+  "text": "The reaction cross section drops below 0.09 b at the low end of the measured energy range.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "935 b",
+  "text": "In the thermal capture table, the entry for lithium-6 should be labeled neutron absorption because its roughly 935 b cross section is dominated by triton production.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.23 b",
+  "text": "Aluminium absorbs thermal neutrons relatively weakly, with a cross section of about 0.23 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "2.6 b",
+  "text": "I used a thermal neutron capture cross section of 2.6 b for natural iron in the spreadsheet.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "4.5 b",
+  "text": "The copper blank still contributes to the activation signal because natural copper has a thermal neutron capture cross section of roughly 4.5 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.17 b",
+  "text": "The evaluated neutron capture cross section of natural zirconium is about 0.17 b at thermal energies.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "13.3 b",
+  "text": "The table gives a thermal neutron absorption cross section of 13.3 b for manganese-55.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.0035 b",
+  "text": "Natural carbon has a thermal neutron absorption cross section of only about 0.0035 b, a useful property for a graphite moderator.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "170 b",
+  "text": "The thermal neutron capture cross section of gold-197 is close to 99 b, so check whether the 170 b entry belongs to a different energy bin.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.55 b",
+  "text": "The surrogate estimate of 0.55 b falls within the uncertainty of the direct fission measurement.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "1.15 b",
+  "text": "At the upper end of the scan, the proton–nucleus reaction cross section leveled off near 1.15 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.065 b",
+  "text": "An inelastic proton–proton cross section of 0.065 b was assumed in the pileup simulation.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.88 b",
+  "text": "Integrating the elastic angular distribution over solid angle gave a cross section of 0.88 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "6.8 b",
+  "text": "The atlas rounds the peak neutron scattering cross section to 6.8 b.",
+  "gold": "barn"
+ },
+ {
+  "surface": "b",
+  "quantity": "0.14 b",
+  "text": "The run summary quotes 0.14 b for the photonuclear cross section at the giant dipole resonance peak.",
+  "gold": "barn"
+ }
+]

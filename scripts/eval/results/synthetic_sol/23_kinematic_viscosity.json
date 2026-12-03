@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "m²/s",
+  "quantity": "1.00 × 10⁻⁶ m²/s",
+  "text": "For water at 20 °C, we used 1.00 × 10⁻⁶ m²/s in the denominator of the Reynolds number.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "1.5 × 10⁻⁵ m²/s",
+  "text": "The wind tunnel team used an air viscosity of 1.5 × 10⁻⁵ m²/s to match the Reynolds number of the full-scale wing.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.000046 m²/s",
+  "text": "The hydraulic fluid's data sheet lists a kinematic viscosity of 0.000046 m²/s at 40 °C.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "2.8 × 10⁻⁶ m²/s",
+  "text": "The capillary test put the diesel's kinematic viscosity at 2.8 × 10⁻⁶ m²/s.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.10 m²/s",
+  "text": "The thickest silicone oil we stock is rated at 0.10 m²/s by the manufacturer.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "8.9 × 10⁻⁷ m²/s",
+  "text": "The student's calculation gave 8.9 × 10⁻⁷ m²/s after she divided the water's dynamic viscosity by its density.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "2.2 × 10⁻⁵ m²/s",
+  "text": "For the heated air, setting ν to 2.2 × 10⁻⁵ m²/s brought the predicted boundary-layer thickness into line with the measurements.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "3.2e-5m²/s",
+  "text": "I entered 3.2e-5m²/s for the oil's viscosity in the pipe calculator, and now the Reynolds number matches the worked example.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "1.57 × 10⁻⁶ m²/s",
+  "text": "The model used a seawater viscosity of 1.57 × 10⁻⁶ m²/s to estimate skin friction on the 8 m hull.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.00015 m²/s",
+  "text": "At 0.00015 m²/s, the gear oil gave a much lower Reynolds number than water at the same flow rate.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "8.0 × 10⁻⁶ m²/s",
+  "text": "The coolant's viscosity rose to 8.0 × 10⁻⁶ m²/s during the cold soak, pushing the flow through the 12 mm return line into the laminar regime.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.001 m²/s",
+  "text": "With ν set to 0.001 m²/s, the simulation damped the small eddies almost as soon as they formed.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "6.8 × 10⁻⁷ m²/s",
+  "text": "In the water model, we estimated the viscous diffusion time by dividing the squared gap width by 6.8 × 10⁻⁷ m²/s.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "6.8 × 10⁻⁵ m²/s",
+  "text": "The supplier certified the compressor oil at 6.8 × 10⁻⁵ m²/s from the efflux time in a calibrated capillary.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.00022 m²/s",
+  "text": "The cold-start model used 0.00022 m²/s for the oil, which increased the predicted pressure drop across the filter.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "1.8e-5m²/s",
+  "text": "My CFD input has nu set to 1.8e-5m²/s for air in the duct.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "5.0 × 10⁻⁶ m²/s",
+  "text": "Using 5.0 × 10⁻⁶ m²/s for the silicone oil corrected the Reynolds number in the published plot.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "1.3 × 10⁻⁷ m²/s",
+  "text": "The liquid sodium's viscosity was about 1.3 × 10⁻⁷ m²/s, making its Reynolds number high even at modest flow speeds.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "8.4 × 10⁻⁶ m²/s",
+  "text": "From the bath oil's measured density and shear viscosity, the students calculated ν as 8.4 × 10⁻⁶ m²/s.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "m²/s",
+  "quantity": "0.00032 m²/s",
+  "text": "The gearbox model used an oil viscosity of 0.00032 m²/s and a shaft speed of 1,500 rpm to estimate churning losses.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.0100 cm²/s",
+  "text": "The old handbook gives 0.0100 cm²/s for water at 20 °C in its table of kinematic viscosities.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.15 cm²/s",
+  "text": "The textbook uses 0.15 cm²/s for air when estimating the Reynolds number of a falling raindrop.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.32 cm²/s",
+  "text": "The original pump manual specifies an oil viscosity of 0.32 cm²/s at 40 °C.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "1,200 cm²/s",
+  "text": "The damper uses a silicone oil with a kinematic viscosity of 1,200 cm²/s to slow the return stroke.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "2 cm²/s",
+  "text": "We filled the dashpot with silicone oil rated at 2 cm²/s, and the needle stopped overshooting.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.012 cm²/s",
+  "text": "The report used a seawater viscosity of 0.012 cm²/s to calculate drag on the 18 cm model hull.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.041 cm²/s",
+  "text": "The fuel sample came in at 0.041 cm²/s on the capillary test, near the upper end of the supplier's viscosity range.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.01cm²/s",
+  "text": "I used 0.01cm²/s for water in the Reynolds number calculation because the homework gives the pipe diameter in centimeters.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.029 cm²/s",
+  "text": "The lab notebook records 0.029 cm²/s for the sample, calculated by dividing its dynamic viscosity by its density.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "5 cm²/s",
+  "text": "The 5 cm²/s silicone oil gave the smoothest motion in the damper's 3 mm gap.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.084 cm²/s",
+  "text": "At 0.084 cm²/s, the glycerol mixture kept the flow laminar throughout the observation section.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.23 cm²/s",
+  "text": "In the heated wind tunnel, the air's viscosity reached 0.23 cm²/s, so the team increased the flow speed to recover the original Reynolds number.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.0066 cm²/s",
+  "text": "The researchers took ν to be 0.0066 cm²/s when estimating how quickly the warm water's wake would decay by viscous diffusion.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "10cm²/s",
+  "text": "The bottle says 10cm²/s, and the supplier confirmed that the figure came from a capillary flow test on the silicone oil.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "6.8 cm²/s",
+  "text": "The mill switched to a gear oil rated at 6.8 cm²/s for the slow, heavily loaded drive.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.0011 cm²/s",
+  "text": "The original paper used a mercury viscosity of 0.0011 cm²/s to compute the Reynolds number in the channel.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.47 cm²/s",
+  "text": "The blend reached 0.47 cm²/s in the capillary viscometer after the sample equilibrated at 25 °C.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.34 cm²/s",
+  "text": "The bubble-rise experiment used mineral oil with ν equal to 0.34 cm²/s to keep the wakes steady.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "15 cm²/s",
+  "text": "The cold gear oil measured 15 cm²/s, and the technician waited for it to warm before restarting the circulation pump.",
+  "gold": "kinematic viscosity"
+ },
+ {
+  "surface": "cm²/s",
+  "quantity": "0.013 cm²/s",
+  "text": "The flume study used 0.013 cm²/s as the water's momentum diffusivity in the boundary-layer calculation.",
+  "gold": "kinematic viscosity"
+ }
+]

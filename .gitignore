@@ -1,6 +1,7 @@
 # ignore pipfile.lock
 Pipfile.lock
 .DS_Store
+*.swp
 
 
 *.py[co]
@@ -9,6 +10,8 @@ deploy
 deploy.py
 .idea
 *.joblib
+# built disambiguation model (scripts/build.py)
+quantulum3/_lang/*/potion/
 *common-words.json
 
 # GloVe data files
