@@ -325,6 +325,8 @@ def get_unit(item, text, lang="en_US", classifier_path=None):
 
     if len(item_units) == 0:
         unit = load.units(lang).names["dimensionless"]
+        # An operator without a unit is outside the quantity.
+        unit_shortening = item.end() - item.end("value")
     else:
         derived, slash = [], False
         multiplication_operator = False
