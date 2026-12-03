@@ -494,19 +494,31 @@ def name_from_dimensions(dimensions):
 
 
 ###############################################################################
+# A short qualifier such as "just under" can introduce the first bound.
+# A clause such as "between shelves were" belongs to the preceding text.
+_BETWEEN_RANGE_PREFIX = re.compile(
+    r"(?<!\w[-\u2010\u2011])\bbetween\s+"
+    r"(?:(?!(?:is|are|was|were)\b)(?:[^\W\d_]+|approx\.|ca\.)\s+){0,2}\Z",
+    re.IGNORECASE,
+)
+
+
 def is_ranged(quantity1, quantity2, context):
     """
     returns a new span if it is a range, and None otherwise.
     """
     connective = context[quantity1.span[1] : quantity2.span[0]].strip().lower()
-    before = set(parser.words_before_span(context, quantity1.span, 3))
     if connective == "to":
         return (quantity1.span[0], quantity2.span[1])
-    elif connective == "and" and "between" in before:
-        start = context.rfind("between", 0, quantity1.span[0])
-        return (start, quantity2.span[1])
-    else:
-        return None
+    if connective == "and":
+        # The marker and its optional qualifier occupy at most three words.
+        end = quantity1.span[0]
+        words = context[:end].rsplit(None, 3)
+        start = len(words[0]) if len(words) == 4 else 0
+        prefix = _BETWEEN_RANGE_PREFIX.search(context, start, end)
+        if prefix:
+            return (prefix.start(), quantity2.span[1])
+    return None
 
 
 def is_coordinated(quantity1, quantity2, context) -> bool:
