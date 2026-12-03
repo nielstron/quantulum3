@@ -6,14 +6,17 @@
 
 import logging
 import re
+from fractions import Fraction
 
 from ... import classes as cls
 from ... import load, parser
 from ... import regex as reg
 from . import lang
 from .load import COMMON_WORDS
+from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
+_POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
 
 
 ###############################################################################
@@ -64,10 +67,9 @@ def split_spellout_sequence(text, span):
     start_offset = span[0]
     prev_word_rank = 0
     prev_scale = 0
-    last_word_end = last_span_start = 0
-    prev_word = ""
-    for word_span in re.finditer(r"\w+", text):
-        word = word_span.group(0)
+    last_number_end = last_span_start = 0
+    for word_span in re.finditer(rf"{_POINT_TOKEN}|\w+", text, re.I):
+        word = word_span.group(0).lower()
         rank = (
             1
             if word in units
@@ -90,26 +92,18 @@ def split_spellout_sequence(text, span):
         elif rank >= 3 and rank == prev_scale:
             should_split = True
             prev_scale = rank
-        if should_split and last_word_end > 0:
-            # yield up to here
-            adjust = 0
-            if prev_word.lower() in [
-                "and",
-                "&",
-            ]:  # don't include the conjunction in the yield
-                adjust = -(len(prev_word) + 1)
+        if should_split and last_number_end > last_span_start:
             yield (
-                text[last_span_start : last_word_end + adjust],
-                (last_span_start + start_offset, last_word_end + start_offset + adjust),
+                text[last_span_start:last_number_end],
+                (last_span_start + start_offset, last_number_end + start_offset),
             )
-            last_span_start = word_span.span()[0]
+            last_span_start = word_span.start()
         # update the state
         if rank >= 3:
             prev_scale = rank
-        if word.lower() not in ["and", "&"]:
-            prev_word_rank = rank
-        prev_word = word
-        last_word_end = word_span.span()[1]
+        if word not in ["and", "&"]:
+            prev_word_rank = 1 if word_span.lastgroup == "fraction" else rank
+            last_number_end = word_span.end()
     # yield the last item
     yield (
         text[last_span_start:],
@@ -145,8 +139,14 @@ def extract_spellout_values(text):
             surface, span = clean_surface(seq, span)
             if not surface:
                 continue
-            curr = result = 0.0
-            for word in surface.lower().split():
+            curr = result = 0
+            first_number = True
+            for token in re.finditer(rf"{_POINT_TOKEN}|\S+", surface.lower()):
+                word = token[0]
+                if token.lastgroup == "fraction":
+                    digits = "".join(DIGIT_WORDS[w] for w in word.split()[1:])
+                    curr += Fraction("0." + digits)
+                    continue
                 try:
                     scale, increment = (
                         1,
@@ -164,25 +164,21 @@ def extract_spellout_values(text):
                 if scale < 0:  # negative, must be the first word in the sequence
                     is_negative = True
                     continue
-                if (
-                    scale > 0
-                    and increment == 0
-                    and curr == 0.0
-                    and result == 0.0
-                    and word != "zero"
-                ):  # "million" in the beginning
+                if first_number and scale > 0 and scale != 1 and increment == 0:
+                    # A leading scale or fraction has an implicit one.
                     increment = scale
-                    scale = 0.0
+                    scale = 0
+                first_number = False
                 # one hundred and five million --> curr 5.0 result 100.0 scale 1M increment 0
                 # --> curr: 105, results: 0, scale 1M, increment 0
                 if scale > result > 0:
                     curr = curr + result
-                    result = 0.0
+                    result = 0
                 curr = curr * scale + increment
                 if scale > 100 or word == "and":
                     result += curr
-                    curr = 0.0
-            value = result + curr
+                    curr = 0
+            value = float(result + curr)
             if is_negative:
                 value = -value
             values.append(
