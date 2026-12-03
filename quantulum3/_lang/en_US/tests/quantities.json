@@ -1,5 +1,35 @@
 [
   {
+    "req": "18 1/4 x 4 1/4  Floor Edge",
+    "res": [
+      {
+        "value": 18.25,
+        "unit": "dimensionless",
+        "surface": "18 1/4"
+      },
+      {
+        "value": 4.25,
+        "unit": "dimensionless",
+        "surface": "4 1/4"
+      }
+    ]
+  },
+  {
+    "req": "3* 4",
+    "res": [
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      },
+      {
+        "value": 4,
+        "unit": "dimensionless",
+        "surface": "4"
+      }
+    ]
+  },
+  {
     "req": "The fuel line has a 2 mm2 cross section.",
     "res": [
       {
