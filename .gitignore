@@ -1,5 +1,6 @@
 # ignore pipfile.lock
 Pipfile.lock
+.DS_Store
 
 
 *.py[co]
