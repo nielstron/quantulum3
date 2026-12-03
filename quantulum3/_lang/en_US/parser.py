@@ -497,7 +497,7 @@ def name_from_dimensions(dimensions):
 # A short qualifier such as "just under" can introduce the first bound.
 # A clause such as "between shelves were" belongs to the preceding text.
 _BETWEEN_RANGE_PREFIX = re.compile(
-    r"\bbetween\s+"
+    r"(?<!\w[-\u2010\u2011])\bbetween\s+"
     r"(?:(?!(?:is|are|was|were)\b)(?:[^\W\d_]+|approx\.|ca\.)\s+){0,2}\Z",
     re.IGNORECASE,
 )

@@ -50,6 +50,8 @@ class RangeParse(unittest.TestCase):
         for text in (
             "The gaps between shelves were 5 and 6 cm, respectively.",
             "The gaps between shelves are 5 and 6 cm.",
+            "The in-between values 5 and 6 cm, respectively, were selected.",
+            "The in‑between values 5 and 6 cm, respectively, were selected.",
             "Put a book between them. 5 and 6 cm are the sizes.",
         ):
             with self.subTest(text=text):
@@ -70,3 +72,12 @@ class RangeParse(unittest.TestCase):
         first, second = p.parse(text)
         self.assertEqual((first.value, first.uncertainty), (1.5, 0.5))
         self.assertEqual((second.value, second.uncertainty), (3.5, 0.5))
+
+    def test_between_after_opening_punctuation(self):
+        for prefix in ("Notes (", "Notes—"):
+            with self.subTest(prefix=prefix):
+                phrase = "Between 5 and 6 kg"
+                (quantity,) = p.parse(prefix + phrase)
+                self.assertEqual((quantity.value, quantity.uncertainty), (5.5, 0.5))
+                self.assertEqual(quantity.surface, phrase)
+                self.assertEqual(quantity.span, (len(prefix), len(prefix + phrase)))
