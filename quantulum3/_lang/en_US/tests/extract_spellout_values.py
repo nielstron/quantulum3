@@ -23,6 +23,8 @@ TEST_CASES = [
     ("minus twenty one point zero five", ["-21.05"]),
     ("two point oh five million", ["2050000.0"]),
     ("one point five and two point six", ["1.5", "2.6"]),
+    ("ONE POINT FIVE AND TWO POINT SIX", ["1.5", "2.6"]),
+    ("One Point Five, Two Point Six", ["1.5", "2.6"]),
     ("at this point five people left", ["5.0"]),
     ("several hundred years", []),
     ("Zero is a small number.", ["0.0", "1.0"]),

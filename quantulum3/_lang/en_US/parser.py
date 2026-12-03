@@ -70,7 +70,7 @@ def split_spellout_sequence(text, span):
     last_word_end = last_span_start = 0
     prev_word = ""
     for word_span in re.finditer(rf"{_POINT_TOKEN}|\w+", text, re.I):
-        word = word_span.group(0)
+        word = word_span.group(0).lower()
         rank = (
             1
             if word in units
@@ -96,7 +96,7 @@ def split_spellout_sequence(text, span):
         if should_split and last_word_end > 0:
             # yield up to here
             adjust = 0
-            if prev_word.lower() in [
+            if prev_word in [
                 "and",
                 "&",
             ]:  # don't include the conjunction in the yield
@@ -109,7 +109,7 @@ def split_spellout_sequence(text, span):
         # update the state
         if rank >= 3:
             prev_scale = rank
-        if word.lower() not in ["and", "&"]:
+        if word not in ["and", "&"]:
             prev_word_rank = 1 if word_span.lastgroup == "fraction" else rank
         prev_word = word
         last_word_end = word_span.span()[1]
