@@ -282,6 +282,18 @@ def get_entity_from_dimensions(dimensions, text, lang="en_US", classifier_path=N
     final_derived = sorted(new_derived, key=lambda x: x["base"])
     key = load.get_key_from_dimensions(final_derived)
 
+    candidates = load.entities(lang).derived.get(key, ())
+    if len(candidates) > 1:
+        # Area is defined as length squared. Fuel consumption only shares
+        # those dimensions after expanding volume per length.
+        declared = [
+            entity
+            for entity in candidates
+            if tuple(sorted(load.get_key_from_dimensions(entity.dimensions))) == key
+        ]
+        if len(declared) == 1:
+            return declared[0]
+
     ent = dis.disambiguate_entity(key, text, lang, classifier_path)
     if ent is None:
         _LOGGER.debug("\tCould not find entity for: %s", key)
