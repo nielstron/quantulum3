@@ -57,6 +57,18 @@ TEST_CASES = [
 
 
 class ExtractSpellout(unittest.TestCase):
+    def test_spoken_decimal_list(self):
+        text = "Measurement values were one point five, two point six, and three point seven volts."
+        quantities = parser.parse(text)
+        self.assertEqual(
+            [(q.value, q.surface, q.span) for q in quantities],
+            [
+                (1.5, "one point five", (24, 38)),
+                (2.6, "two point six", (40, 53)),
+                (3.7, "three point seven volts", (59, 82)),
+            ],
+        )
+
     def test_spoken_decimal_with_unit(self):
         text = "The jar holds zero point five litres."
         (quantity,) = parser.parse(text)
