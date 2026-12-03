@@ -1,5 +1,23 @@
 [
   {
+    "req": "I want 2 mm2 of gold leaf",
+    "res": [
+      {
+        "value": 2,
+        "unit": "square millimetre",
+        "surface": "2 mm2",
+        "entity": "area",
+        "dimensions": [
+          {
+            "base": "millimetre",
+            "power": 2,
+            "surface": "mm"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "req": "I want two meters of cotton for £2,000",
     "res": [
       {

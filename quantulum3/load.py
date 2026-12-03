@@ -310,14 +310,20 @@ class Entities(object):
 
         # Generate derived units
         derived_ent = defaultdict(set)
+        declared = defaultdict(set)
         for entity in self.names.values():
             if not entity.dimensions:
                 continue
+            key = tuple(sorted(get_key_from_dimensions(entity.dimensions)))
+            declared[key].add(entity)
             perms = self.get_dimension_permutations(entity.dimensions)
             for perm in perms:
                 key = get_key_from_dimensions(perm)
                 derived_ent[key].add(entity)
 
+        # Prefer the written dimensions (e.g. length squared) over an expansion
+        # of a different quantity (e.g. volume per length).
+        derived_ent.update(declared)
         self.derived = derived_ent
 
     def __getitem__(self, item):
