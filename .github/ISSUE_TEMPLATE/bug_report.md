@@ -21,7 +21,7 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Additional information:**
- - Python Version: [e.g. 3.2, 2.7]
+ - Python Version: [e.g. 3.14]
  - Classifier activated/ sklearn installed: [yes/no]
  - OS: [e.g. iOS]
  - Version [e.g. 22]

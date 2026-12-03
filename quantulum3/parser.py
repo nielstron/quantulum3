@@ -115,7 +115,7 @@ def get_values(item, lang="en_US"):
     value, factors = resolve_exponents(value)
     _LOGGER.debug("After exponent resolution: {}".format(value))
 
-    value = re.sub(fracs, callback, value, re.IGNORECASE)
+    value = re.sub(fracs, callback, value)
 
     range_separator = re.findall(
         r"\d+ ?((?:-\ )?(?:%s)) ?\d" % "|".join(reg.ranges(lang)), value
