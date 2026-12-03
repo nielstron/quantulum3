@@ -494,19 +494,33 @@ def name_from_dimensions(dimensions):
 
 
 ###############################################################################
+# A range may include a short qualifier, as in "between just under 5 and 6".
+_BETWEEN_RANGE_PREFIX = re.compile(
+    r"\bbetween\s+(?P<qualifier>(?:(?:[^\W\d_]+|approx\.|ca\.)\s+){0,2})\Z",
+    re.IGNORECASE,
+)
+_RESPECTIVELY = re.compile(r"\s*,?\s*respectively\b", re.IGNORECASE)
+
+
 def is_ranged(quantity1, quantity2, context):
     """
     returns a new span if it is a range, and None otherwise.
     """
     connective = context[quantity1.span[1] : quantity2.span[0]].strip().lower()
-    before = set(parser.words_before_span(context, quantity1.span, 3))
     if connective == "to":
         return (quantity1.span[0], quantity2.span[1])
-    elif connective == "and" and "between" in before:
-        start = context.rfind("between", 0, quantity1.span[0])
-        return (start, quantity2.span[1])
-    else:
-        return None
+    if connective == "and":
+        # The marker and its optional qualifier occupy at most three words.
+        end = quantity1.span[0]
+        words = context[:end].rsplit(None, 3)
+        start = len(words[0]) if len(words) == 4 else 0
+        prefix = _BETWEEN_RANGE_PREFIX.search(context, start, end)
+        if prefix and not (
+            prefix.group("qualifier")
+            and _RESPECTIVELY.match(context, quantity2.span[1])
+        ):
+            return (prefix.start(), quantity2.span[1])
+    return None
 
 
 def is_coordinated(quantity1, quantity2, context) -> bool:

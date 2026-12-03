@@ -595,7 +595,7 @@ def parse(
     if verbose:  # pragma: no cover
         logging.root.setLevel(prev_level)
 
-    quantities = handle_consecutive_quantities(quantities, text)
+    quantities = handle_consecutive_quantities(quantities, orig_text)
     return quantities
 
 
