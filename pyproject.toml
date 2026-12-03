@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +11,7 @@ license = "MIT"
 authors = [
   { name = "Marco Lagi, nielstron, sohrabtowfighi, grhawk and Rodrigo Castro", email = "n.muendler@web.de" },
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
   "inflect",
   "num2words",
@@ -36,11 +36,12 @@ classifiers = [
   "Operating System :: POSIX",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
-  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering",
   "Topic :: Text Processing :: Linguistic",
 ]
@@ -87,6 +88,10 @@ quantulum3 = ["*.json", "*.joblib", "_lang/**/*.json", "_lang/**/*.txt", "_lang/
 testpaths = [
   "quantulum3/tests",
   "quantulum3/_lang/en_US/tests",
+]
+# Fail on deprecated stdlib/dependency APIs used by quantulum3's own code.
+filterwarnings = [
+  "error::DeprecationWarning:quantulum3",
 ]
 
 [tool.uv]

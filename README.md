@@ -22,6 +22,8 @@ the fork of [sohrabtowfighi](https://github.com/sohrabtowfighi/quantulum).
 
 ### Installation
 
+quantulum3 requires Python 3.11 or newer.
+
 ```bash
 pip install quantulum3
 ```
