@@ -7,9 +7,12 @@ import re
 import string
 
 try:
-    from stemming.porter2 import stem
+    import snowballstemmer
 except ImportError:
-    stem = None
+    _STEMMER = None
+else:
+    # Snowball's "english" stemmer is the Porter2 algorithm
+    _STEMMER = snowballstemmer.stemmer("english")
 
 _WORD_DIV = re.compile(r"[%s]" % re.escape(string.punctuation))
 _NUMBERS = re.compile(r"[0-9]")
@@ -20,12 +23,14 @@ def clean_text(text):
     """
     Clean text for TFIDF
     """
-    if not stem:
-        raise ImportError("Module stemming is not installed.")
+    if _STEMMER is None:
+        raise ImportError("Module snowballstemmer is not installed.")
 
     new_text = _WORD_DIV.sub(" ", text.lower())
 
-    new_text = [stem(i) for i in new_text.split() if not _NUMBERS.search(i)]
+    new_text = _STEMMER.stemWords(
+        [i for i in new_text.split() if not _NUMBERS.search(i)]
+    )
 
     new_text = " ".join(new_text)
 
