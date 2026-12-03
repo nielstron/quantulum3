@@ -952,7 +952,7 @@ classifier = [
     { name = "scikit-learn" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "stemming" },
+    { name = "snowballstemmer" },
     { name = "wikipedia" },
 ]
 
@@ -974,7 +974,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'classifier'" },
     { name = "scikit-learn", marker = "extra == 'classifier'" },
     { name = "scipy", marker = "extra == 'classifier'" },
-    { name = "stemming", marker = "extra == 'classifier'" },
+    { name = "snowballstemmer", marker = "extra == 'classifier'" },
     { name = "wikipedia", marker = "extra == 'classifier'" },
 ]
 provides-extras = ["classifier"]
@@ -1213,6 +1213,15 @@ wheels = [
 ]
 
 [[package]]
+name = "snowballstemmer"
+version = "3.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d3/f5/04e7d0d3e5a8c4cb340e79379b84660ef9e68d080d786e56bbfe8a4a9eac/snowballstemmer-3.2.1.tar.gz", hash = "sha256:9fb598dd17dafe7b3679605b40aa54452dc5fad2fb67c860fffef05f67867fe7", size = 138165, upload-time = "2026-12-02T04:32:16.283Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c6/1b/9a7e232c5b4b9bfb260c9967c6439417cc7ce34e1b2fd5220ae54d4f63c1/snowballstemmer-3.2.1-py3-none-any.whl", hash = "sha256:694eb9753e14fb8ad77297fe440605711166191bdffe332027a36c58b5085d78", size = 115895, upload-time = "2026-12-02T04:32:14.627Z" },
+]
+
+[[package]]
 name = "sortedcontainers"
 version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1245,12 +1254,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/0c/68/ea74670eae744f7da
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e6/50/3ff53ec2d16bac3a7b21def7c2773a32a5aebe45d01c6adf96b685cb6504/soupsieve-4.1.4-py3-none-any.whl", hash = "sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef", size = 62119, upload-time = "2026-12-01T16:02:49.801Z" },
 ]
-
-[[package]]
-name = "stemming"
-version = "1.0.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d1/eb/fd53fb51b83a4e3b8e98cfec2fa9e4b99401fce5177ec346e4a5c61df71e/stemming-1.0.1.tar.gz", hash = "sha256:59678702e1d06caffecee82910f048edf12ad89dcf430776b4b05bfb8850bc51", size = 10954, upload-time = "2010-12-20T18:07:34.972Z" }
 
 [[package]]
 name = "threadpoolctl"

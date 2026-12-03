@@ -52,7 +52,7 @@ classifier = [
   "numpy",
   "scikit-learn",
   "scipy",
-  "stemming",
+  "snowballstemmer",
   "wikipedia",
 ]
 
