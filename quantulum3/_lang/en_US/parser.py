@@ -6,7 +6,7 @@
 
 import logging
 import re
-from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 
 from ... import classes as cls
 from ... import load, parser
@@ -16,6 +16,7 @@ from .load import COMMON_WORDS
 from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
+_POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
 
 
 ###############################################################################
@@ -68,7 +69,7 @@ def split_spellout_sequence(text, span):
     prev_scale = 0
     last_word_end = last_span_start = 0
     prev_word = ""
-    for word_span in re.finditer(rf"(?P<fraction>{POINT_FRACTION})|\w+", text, re.I):
+    for word_span in re.finditer(rf"{_POINT_TOKEN}|\w+", text, re.I):
         word = word_span.group(0)
         rank = (
             1
@@ -149,16 +150,16 @@ def extract_spellout_values(text):
                 continue
             curr = result = 0
             first_number = True
-            numeric_surface = re.sub(
-                POINT_FRACTION,
-                lambda m: "0." + "".join(DIGIT_WORDS[w] for w in m[0].split()[1:]),
-                surface.lower(),
-            )
-            for word in numeric_surface.split():
+            for token in re.finditer(rf"{_POINT_TOKEN}|\S+", surface.lower()):
+                word = token[0]
+                if token.lastgroup == "fraction":
+                    digits = "".join(DIGIT_WORDS[w] for w in word.split()[1:])
+                    curr += Fraction("0." + digits)
+                    continue
                 try:
                     scale, increment = (
                         1,
-                        Decimal(
+                        float(
                             re.sub(
                                 r"(-$|[%s])" % reg.grouping_operators_regex(lang),
                                 "",
@@ -166,11 +167,9 @@ def extract_spellout_values(text):
                             )
                         ),
                     )
-                except InvalidOperation:
+                except ValueError:
                     match = re.search(reg.numberwords_regex(), word)
                     scale, increment = reg.numberwords(lang)[match.group(0)]
-                    if isinstance(scale, float):
-                        scale = Decimal(str(scale))
                 if scale < 0:  # negative, must be the first word in the sequence
                     is_negative = True
                     continue
