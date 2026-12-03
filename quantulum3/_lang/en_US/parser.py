@@ -6,12 +6,14 @@
 
 import logging
 import re
+from decimal import Decimal, InvalidOperation
 
 from ... import classes as cls
 from ... import load, parser
 from ... import regex as reg
 from . import lang
 from .load import COMMON_WORDS
+from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,7 +68,7 @@ def split_spellout_sequence(text, span):
     prev_scale = 0
     last_word_end = last_span_start = 0
     prev_word = ""
-    for word_span in re.finditer(r"\w+", text):
+    for word_span in re.finditer(rf"(?P<fraction>{POINT_FRACTION})|\w+", text, re.I):
         word = word_span.group(0)
         rank = (
             1
@@ -107,7 +109,7 @@ def split_spellout_sequence(text, span):
         if rank >= 3:
             prev_scale = rank
         if word.lower() not in ["and", "&"]:
-            prev_word_rank = rank
+            prev_word_rank = 1 if word_span.lastgroup == "fraction" else rank
         prev_word = word
         last_word_end = word_span.span()[1]
     # yield the last item
@@ -145,12 +147,18 @@ def extract_spellout_values(text):
             surface, span = clean_surface(seq, span)
             if not surface:
                 continue
-            curr = result = 0.0
-            for word in surface.lower().split():
+            curr = result = 0
+            first_number = True
+            numeric_surface = re.sub(
+                POINT_FRACTION,
+                lambda m: "0." + "".join(DIGIT_WORDS[w] for w in m[0].split()[1:]),
+                surface.lower(),
+            )
+            for word in numeric_surface.split():
                 try:
                     scale, increment = (
                         1,
-                        float(
+                        Decimal(
                             re.sub(
                                 r"(-$|[%s])" % reg.grouping_operators_regex(lang),
                                 "",
@@ -158,31 +166,29 @@ def extract_spellout_values(text):
                             )
                         ),
                     )
-                except ValueError:
+                except InvalidOperation:
                     match = re.search(reg.numberwords_regex(), word)
                     scale, increment = reg.numberwords(lang)[match.group(0)]
+                    if isinstance(scale, float):
+                        scale = Decimal(str(scale))
                 if scale < 0:  # negative, must be the first word in the sequence
                     is_negative = True
                     continue
-                if (
-                    scale > 0
-                    and increment == 0
-                    and curr == 0.0
-                    and result == 0.0
-                    and word != "zero"
-                ):  # "million" in the beginning
+                if first_number and scale > 0 and scale != 1 and increment == 0:
+                    # A leading scale or fraction has an implicit one.
                     increment = scale
-                    scale = 0.0
+                    scale = 0
+                first_number = False
                 # one hundred and five million --> curr 5.0 result 100.0 scale 1M increment 0
                 # --> curr: 105, results: 0, scale 1M, increment 0
                 if scale > result > 0:
                     curr = curr + result
-                    result = 0.0
+                    result = 0
                 curr = curr * scale + increment
                 if scale > 100 or word == "and":
                     result += curr
-                    curr = 0.0
-            value = result + curr
+                    curr = 0
+            value = float(result + curr)
             if is_negative:
                 value = -value
             values.append(

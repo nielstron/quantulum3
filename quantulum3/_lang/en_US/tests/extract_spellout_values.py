@@ -1,5 +1,7 @@
 import unittest
 
+from quantulum3 import parser
+
 from ..parser import extract_spellout_values
 
 TEST_CASES = [
@@ -16,6 +18,12 @@ TEST_CASES = [
     ("twenty six million and seventy two hundred", ["26007200.0"]),
     ("twenty", ["20.0"]),
     ("zero", ["0.0"]),
+    ("zero point five", ["0.5"]),
+    ("zero point zero million", ["0.0"]),
+    ("minus twenty one point zero five", ["-21.05"]),
+    ("two point oh five million", ["2050000.0"]),
+    ("one point five and two point six", ["1.5", "2.6"]),
+    ("at this point five people left", ["5.0"]),
     ("several hundred years", []),
     ("Zero is a small number.", ["0.0", "1.0"]),
     ("a million and a half", ["1000000.5"]),
@@ -47,6 +55,14 @@ TEST_CASES = [
 
 
 class ExtractSpellout(unittest.TestCase):
+    def test_spoken_decimal_with_unit(self):
+        text = "The jar holds zero point five litres."
+        (quantity,) = parser.parse(text)
+        self.assertEqual(quantity.value, 0.5)
+        self.assertEqual(quantity.unit.name, "litre")
+        self.assertEqual(quantity.surface, "zero point five litres")
+        self.assertEqual(quantity.span, (14, 36))
+
     def test_spellout_values(self, lang="en_US"):
         """Test extraction and conversion of spellout numbers from text"""
         self.assertEqual(lang, "en_US")
