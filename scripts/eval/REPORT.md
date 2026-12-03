@@ -133,10 +133,10 @@ natural sentences through `parse()`, 3 repeats; 4 CPU threads, M3 Max):
 
 | backend | `parse()` ms per text | ms per ambiguous unit (median / p95) |
 |---|---|---|
-| TF-IDF (dev, removed) | 3.7 | 1.4 / 1.6 |
+| TF-IDF (dev, removed) | 3.7 | 1.6 / 2.5 |
 | heuristic (no model) | 5.1 | 2.4 / 4.4 |
-| potion | **1.6** | 0.07 / 0.11 |
-| bge (default) | <!-- BGE_TIMING --> |
+| potion | **1.7** | 0.07 / 0.11 |
+| bge, raw text (default) | 11.8 | 6.7 / 37.6 |
 
 What the tables say:
 
