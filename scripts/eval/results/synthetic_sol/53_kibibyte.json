@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "K",
+  "quantity": "64 K",
+  "text": "The base model shipped with 64 K of RAM.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "16K",
+  "text": "Will this game run on my 16K Spectrum?",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "8 K",
+  "text": "The controller has 8 K of SRAM for its stack and working buffers.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "32K",
+  "text": "With the expansion plugged in, BASIC reports 32K free after a cold boot.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "4 K",
+  "text": "The bootloader reserves 4 K of RAM for the crash log.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "128 K",
+  "text": "At 8 MHz, the prototype ran the editor comfortably with just 128 K of RAM.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "512K",
+  "text": "I pulled the expansion card and the machine went back to recognizing only 512K of system memory.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "1.5 K",
+  "text": "The new lookup table cost us another 1.5 K of SRAM.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "1,024 K",
+  "text": "The startup screen counts up to 1,024 K before handing control to the disk loader.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "2 K",
+  "text": "Each worker gets a 2 K stack and wakes every 50 ms to check the queue.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "48K",
+  "text": "On a 48K machine, the loader leaves just enough RAM for a second screen buffer.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "256 K",
+  "text": "The diagnostics passed once we replaced the faulty 256 K memory board.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "3 K",
+  "text": "Turning off the debug console frees about 3 K of heap.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "96 K",
+  "text": "Of the 96 K of RAM on the board, the radio firmware claims an entire bank.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "16 K",
+  "text": "The 3.3 V module has 16 K of SRAM, enough to buffer a burst of samples.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "640K",
+  "text": "The DOS utility reports 640K of conventional memory on this machine.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "12 K",
+  "text": "The parser's peak heap use fell to 12 K after we stopped copying token strings.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "384 K",
+  "text": "The first units shipped with 384 K of RAM soldered to the motherboard.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "6 K",
+  "text": "The receive ring occupies 6 K of RAM and handles short bursts at 115,200 baud.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "2,048 K",
+  "text": "The service manual lists 2,048 K as the largest RAM configuration that the board supports.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "24K",
+  "text": "We've got 24K of usable RAM once the monitor has installed its workspace.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "0.5 K",
+  "text": "The smallest build needs only 0.5 K of RAM for its scratch buffer.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "32 K",
+  "text": "The printer's optional memory card adds 32 K of RAM for downloaded fonts.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "192 K",
+  "text": "With 192 K of working memory, the logger can buffer samples for 30 s while the link reconnects.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "40 K",
+  "text": "BASIC leaves roughly 40 K available for programs and variables on that configuration.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "256K",
+  "text": "Does anyone remember which games actually used the 256K RAM upgrade?",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "5 K",
+  "text": "After the splash screen disappears, the interface gives back about 5 K of heap.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "80 K",
+  "text": "The card carries 80 K of dual-port RAM and draws 120 mA from the backplane.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "768 K",
+  "text": "By the time the terminal emulator starts, it has 768 K of extended memory available.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "1K",
+  "text": "The original board had just 1K of RAM, so the programmer kept the whole cursor state in a single byte.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "7.5 K",
+  "text": "The allocator's high-water mark was 7.5 K during the longest test run.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "64K",
+  "text": "The expansion provides 64K of bank-switched RAM and fits inside a case only 22 mm deep.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "320 K",
+  "text": "Even with 320 K of video RAM, the adapter still has to switch banks when it redraws the screen.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "4K",
+  "text": "The ROM monitor needs 4K of RAM at the top of the address space.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "128 K",
+  "text": "A copy of the font cache takes up 128 K of RAM and saves about 20 ms on the first redraw.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "1,536 K",
+  "text": "The emulator reports 1,536 K free on its virtual RAM disk immediately after formatting.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "56 K",
+  "text": "Once the resident drivers are loaded, the application has just 56 K left to work with.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "512 K",
+  "text": "The handheld runs for roughly 18 h on a charge and has 512 K of battery-backed SRAM.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "11 K",
+  "text": "A heap snapshot showed that the menu retained 11 K after it closed.",
+  "gold": "kibibyte"
+ },
+ {
+  "surface": "K",
+  "quantity": "32 K",
+  "text": "The scope uses 32 K of acquisition RAM to hold the trace, and its analog front end is rated at 20 MHz.",
+  "gold": "kibibyte"
+ }
+]

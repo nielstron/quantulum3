@@ -1,26 +1,21 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-:mod:`Quantulum` tests.
+:mod:`Quantulum` tests of parsing with the disambiguation model (bge by
+default, see quantulum3.model_disambiguation).
 """
 
 from __future__ import division
 
 import json
 import os
-import sys
 import unittest
-import urllib.request
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import joblib
-import wikipedia
-
-from .. import classifier as clf
-from .. import language, load
+from .. import load
+from .. import model_disambiguation as md
 from .. import parser as p
 from .test_setup import (
     add_type_equalities,
@@ -33,35 +28,32 @@ from .test_setup import (
     multilang,
 )
 
-COLOR1 = "\033[94m%s\033[0m"
-COLOR2 = "\033[91m%s\033[0m"
 TOPDIR = os.path.dirname(__file__) or "."
 TEST_DATA_DIR = Path(TOPDIR) / "data"
 
+try:
+    import sklearn  # noqa: F401
 
-###############################################################################
-class ClassifierBuild(unittest.TestCase):
-    @multilang
-    def test_training(self, lang="en_US"):
-        """Test that classifier training works"""
-        # Test that no errors are thrown during training
-        # Also stores result, to be included in package
-        self.assertIsNotNone(clf.train_classifier(store=True, lang=lang))
+    HAS_TRAIN_DEPS = md.PotionBackend.available()
+except ImportError:
+    HAS_TRAIN_DEPS = False
 
 
 ###############################################################################
-# pylint: disable=no-self-use
+@unittest.skipUnless(md.BgeBackend.available(), "bge model or dependencies missing")
 class ClassifierTest(unittest.TestCase):
-    """Test suite for the quantulum3 project."""
+    """Parsing with the default disambiguation model."""
 
     def setUp(self):
         load.clear_caches()
         load.reset_quantities()
+        md.set_backend("auto")
         add_type_equalities(self)
 
-    def _test_parse_classifier(self, lang="en_US", classifier_path=None):
-        clf.USE_CLF = True
+    def tearDown(self):
+        md.set_backend("auto")
 
+    def _test_parse_classifier(self, lang="en_US", classifier_path=None):
         parse_kwargs = {"lang": lang, "classifier_path": classifier_path}
 
         all_tests = load_quantity_tests(False, lang=lang)
@@ -91,11 +83,11 @@ class ClassifierTest(unittest.TestCase):
             else:
                 error.append((test, quants))
         success_rate = correct / total
-        print("Classifier success rate at {:.2f}%".format(success_rate * 100))
+        print("Disambiguation success rate at {:.2f}%".format(success_rate * 100))
         self.assertGreaterEqual(
             success_rate,
             0.8,
-            "Classifier success rate was at {}%, below 80%.\nFailure at\n{}".format(
+            "Disambiguation success rate was at {}%, below 80%.\nFailure at\n{}".format(
                 success_rate * 100,
                 "\n".join("{}: {}".format(test[0]["req"], test[1]) for test in error),
             ),
@@ -103,45 +95,17 @@ class ClassifierTest(unittest.TestCase):
 
     @multilang
     def test_parse_classifier(self, lang="en_US"):
-        """Test that parsing works with classifier usage"""
+        """Test that parsing works with the default disambiguation model"""
         self._test_parse_classifier(lang=lang)
 
-    # @multilang
-    # this was causing the test to fail, `en_US` got convereted to lowercase
-    # and the path was not found
     def test_parse_classifier_custom_classifier(self):
-        """Test parsing with a custom classifier model. Use the same model as
-        the default one, but load it via the classifier_path argument, and ensure
-        that the results are the same."""
-
+        """Parsing with a model directory given as classifier_path (the same
+        model as the default one) gives the same results and uses that model."""
         lang = "en_US"
         classifier_path = get_classifier_path(lang)
-        self.assertTrue(
-            classifier_path.exists(),
-            f"Classifier path does not exist: {classifier_path}",
-        )
-
-        classifier = clf.classifier(
-            lang=lang,
-            classifier_path=classifier_path,
-        )
-
-        # call.args and call.kwargs have different behavior pre-3.8
-        # not interested in working this out for 3.6/3.7 which are EOL or soon to be
-        if sys.version_info >= (3, 8):  # pragma: no cover
-            with patch(
-                "quantulum3.classifier.classifier", return_value=classifier
-            ) as mock_clf_classifier:
-                self._test_parse_classifier(classifier_path=classifier_path)
-
-                self.mock_assert_arg_in_all_calls(
-                    mock_clf_classifier,
-                    "classifier_path",
-                    1,
-                    classifier_path,
-                )
-        else:  # pragma: no cover
-            self._test_parse_classifier(classifier_path=classifier_path)
+        self.assertTrue(classifier_path.exists(), classifier_path)
+        with patch.object(md, "get_backend", side_effect=AssertionError("default backend used")):
+            self._test_parse_classifier(lang=lang, classifier_path=classifier_path)
 
     def test_parse_classifier_custom_units(self):
         """Test parsing with custom units. Use the same unit files as the default ones,
@@ -187,74 +151,37 @@ class ClassifierTest(unittest.TestCase):
                 # pylint: disable=broad-except
                 p.parse(test, lang=lang)
 
-    @unittest.skip("Not necessary, as classifier is live built")
-    @multilang
-    def test_classifier_up_to_date(self, lang="en_US"):
-        """
-        Test that the classifier has been built with the latest version of
-        scikit-learn
-        """
-        path = language.topdir(lang).joinpath("clf.joblib")
-        with path.open("rb") as clf_file:
-            obj = joblib.load(clf_file)
-        clf_version = obj["scikit-learn_version"]
-        with urllib.request.urlopen(
-            "https://pypi.org/pypi/scikit-learn/json"
-        ) as response:
-            cur_version = json.loads(response.read().decode("utf-8"))["info"]["version"]
-        self.assertEqual(
-            clf_version,
-            cur_version,
-            "Classifier has been built with scikit-learn version {}, while the"
-            " newest version is {}. Please update scikit-learn.".format(
-                clf_version, cur_version
-            ),
-        )
 
-    @multilang
-    def test_training(self, lang="en_US"):
-        """Test that classifier training works"""
-        # Test that no errors are thrown during training
-        obj = clf.train_classifier(store=False, lang=lang)
-        # Test that the classifier works with the currently downloaded data
-        load._CACHE_DICT[id(clf.classifier)] = {
-            lang: clf.Classifier(classifier_object=obj, lang=lang)
-        }
-        self.test_parse_classifier(lang=lang)
+###############################################################################
+@unittest.skipUnless(HAS_TRAIN_DEPS, "needs quantulum3[train] and the packaged potion model")
+class TrainingTest(unittest.TestCase):
+    """Training the potion disambiguator (quantulum3-training)."""
 
-    @patch("quantulum3.load.training_set")
-    def test_training_custom_data(self, mock_load_training_set):
-        """Test the classifier training works with custom data"""
-
-        with (TEST_DATA_DIR / "train.json").open() as f:
-            self.custom_training_data = json.load(f)
-
-        clf.train_classifier(
-            store=False,
-            training_set=self.custom_training_data,
-        )
-        mock_load_training_set.assert_not_called()
-
-    def test_training_custom_out_path(self):
-        """Test the classifier training works with custom out path"""
-
+    def test_training_custom_data(self):
+        """Training on custom usage sentences writes a usable model directory"""
+        with (TEST_DATA_DIR / "usage.json").open() as f:
+            usage = json.load(f)
         with TemporaryDirectory() as tmpdir:
-            out_path = Path(tmpdir) / "clf.joblib"
-            clf.train_classifier(
-                output_path=out_path,
-            )
+            backend = md.train_potion(tmpdir, usage=usage)
+            self.assertIn("knot", backend.labels)
+            self.assertTrue((Path(tmpdir) / "head.npz").exists())
+            quants = p.parse("The ship cruised at 20 kt across the bay.", classifier_path=tmpdir)
+            self.assertEqual(quants[0].unit.name, "knot")
+        md.clear_cache()
 
-            self.assertTrue(out_path.exists())
 
+###############################################################################
+class WikipediaTest(unittest.TestCase):
     @multilang(["en_US"])
     def test_wikipedia_pages(self, lang):
+        import wikipedia
+
         wikipedia.set_lang(lang[:2])
         err = []
         units = dict(sorted(load.units(lang).names.items()))
         for unit in units.values():
             try:
                 wikipedia.page(unit.uri.replace("_", " "), auto_suggest=False)
-                pass
             except (
                 wikipedia.PageError,
                 wikipedia.DisambiguationError,
@@ -262,37 +189,6 @@ class ClassifierTest(unittest.TestCase):
                 err.append((unit, e))
         if err:  # pragma: no cover
             self.fail("Problematic pages:\n{}".format("\n".join(str(e) for e in err)))
-
-    def mock_assert_arg_in_all_calls(
-        self, mock: MagicMock, arg_name: str, arg_position: int, arg_value: Any
-    ):
-        """
-        Checks that the given arg_name/arg_value is in every call to the given mock,
-        either as a kwarg or as a positional argument.
-        """
-        trues = []
-
-        self.assertGreater(
-            len(mock.call_args_list),
-            0,
-            msg=f"Expected {arg_name}={arg_value} in all calls to {mock}, but there were no calls.",
-        )
-
-        for call in mock.call_args_list:
-            try:
-                if arg_name in call.kwargs:
-                    if call.kwargs[arg_name] == arg_value:  # pragma: no cover
-                        trues.append(call)
-                elif arg_value == call.args[arg_position]:
-                    trues.append(call)
-            except IndexError:  # pragma: no cover
-                pass
-
-        self.assertEqual(
-            len(trues),
-            len(mock.call_args_list),
-            msg=f"Expected {arg_name}={arg_value} in all calls to {mock}, but it was not in {len(mock.call_args_list) - len(trues)} calls.",
-        )
 
 
 ###############################################################################

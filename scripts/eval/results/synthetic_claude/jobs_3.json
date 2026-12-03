@@ -1,0 +1,181 @@
+[
+ {
+  "gold": "pound-mass",
+  "meaning": "pound-mass (unit of mass)",
+  "surfaces": [
+   "pound",
+   "pounds"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "pound sterling",
+   "pound-mass"
+  ],
+  "key": null
+ },
+ {
+  "gold": "base pair",
+  "meaning": "base pair (length of DNA/RNA sequences)",
+  "surfaces": [
+   "bp"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "base pair",
+   "basis point"
+  ],
+  "key": null
+ },
+ {
+  "gold": "kilobit",
+  "meaning": "kilobit (unit of data storage)",
+  "surfaces": [
+   "kb"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "kilo base pair",
+   "kilobarn",
+   "kilobit"
+  ],
+  "key": null
+ },
+ {
+  "gold": "minute of arc",
+  "meaning": "minute of arc (unit of angle)",
+  "surfaces": [
+   "'",
+   "′"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "foot",
+   "minute",
+   "minute of arc"
+  ],
+  "key": null
+ },
+ {
+  "gold": "chinese yuan",
+  "meaning": "chinese yuan (unit of currency)",
+  "surfaces": [
+   "¥"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "chinese yuan",
+   "japanese yen"
+  ],
+  "key": null
+ },
+ {
+  "gold": "pint",
+  "meaning": "pint (unit of volume)",
+  "surfaces": [
+   "p"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "penny",
+   "pint"
+  ],
+  "key": null
+ },
+ {
+  "gold": "degree fahrenheit",
+  "meaning": "degree fahrenheit (unit of temperature)",
+  "surfaces": [
+   "F"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "degree fahrenheit",
+   "farad"
+  ],
+  "key": null
+ },
+ {
+  "gold": "dime",
+  "meaning": "dime (unit of currency)",
+  "surfaces": [
+   "d"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "day",
+   "dime"
+  ],
+  "key": null
+ },
+ {
+  "gold": "speed of light",
+  "meaning": "multiples of the speed of light c",
+  "surfaces": [
+   "c"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "cent",
+   "centavo",
+   "speed of light"
+  ],
+  "key": null
+ },
+ {
+  "gold": "cent",
+  "meaning": "cent (unit of currency)",
+  "surfaces": [
+   "¢",
+   "cts"
+  ],
+  "is_entity": false,
+  "candidates": [
+   "cent",
+   "centavo"
+  ],
+  "key": null
+ },
+ {
+  "gold": "energy",
+  "meaning": "the physical quantity energy",
+  "surfaces": [
+   "N m",
+   "N·m",
+   "kN m"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "energy",
+   "torque"
+  ],
+  "key": [
+   [
+    "force",
+    1
+   ],
+   [
+    "length",
+    1
+   ]
+  ]
+ },
+ {
+  "gold": "frequency",
+  "meaning": "the physical quantity frequency",
+  "surfaces": [
+   "/s",
+   "per second"
+  ],
+  "is_entity": true,
+  "candidates": [
+   "frequency",
+   "radioactivity"
+  ],
+  "key": [
+   [
+    "time",
+    -1
+   ]
+  ]
+ }
+]

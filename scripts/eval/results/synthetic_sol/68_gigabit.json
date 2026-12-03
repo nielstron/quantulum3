@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "Gb",
+  "quantity": "16 Gb",
+  "text": "The board uses 16 Gb DDR5 dies from two suppliers.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "8 Gb",
+  "text": "An 8 Gb DRAM chip can be organized as one billion addressable locations, each eight bits wide.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "4 Gb",
+  "text": "We swapped the 4 Gb LPDDR4 chip for a higher-density part without changing the board layout.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2 Gb",
+  "text": "The 2 Gb serial NAND chip operates from a 1.8 V supply.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1 Gb",
+  "text": "The bootloader and recovery image both fit in 1 Gb of SPI NOR flash.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "512 Gb",
+  "text": "Each 512 Gb NAND die stores three bits per cell.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1,024 Gb",
+  "text": "The prototype packs 1,024 Gb of raw NAND capacity into a single die.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "256 Gb",
+  "text": "The vendor qualified its 256 Gb NAND die for operation at 85 °C.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "128 Gb",
+  "text": "The scanner uses an older 128 Gb flash die to hold job data when the network is down.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "64 Gb",
+  "text": "To reach 64 Gb of raw capacity, the prototype stacks several NAND dies in one package.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "32 Gb",
+  "text": "The teardown revealed 32 Gb of LPDDR memory beneath the processor package.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "24Gb",
+  "text": "Has anyone tried the 24Gb GDDR7 chips on this board?",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "16Gb",
+  "text": "The datasheet lists a 16Gb density and a package height of 0.8 mm.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "8Gb",
+  "text": "Check the part number before ordering because the 8Gb DDR4 chip looks identical to the denser one.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "4Gb",
+  "text": "The repair shop still stocks the 4Gb NAND part used in that old navigation unit.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.5 Gb",
+  "text": "The instrument can keep 0.5 Gb of packed sensor readings in its ring buffer.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.5 Gb",
+  "text": "During a 20-minute outage, the gateway queued 1.5 Gb of telemetry in local flash.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.75 Gb",
+  "text": "The compressed archive occupies 2.75 Gb on the recorder's solid-state drive.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "3.2 Gb",
+  "text": "The raw capture occupies 3.2 Gb, and the file contains only the packed sample bits.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.8 Gb",
+  "text": "At a water depth of 60 m, the logger saved 0.8 Gb of acoustic samples to flash.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "12 Gb",
+  "text": "The receiver buffered 12 Gb of undecoded data before it began dropping frames.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "6.4 Gb",
+  "text": "The backup image contains 6.4 Gb of data, or 800 MB.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "48 Gb",
+  "text": "A 48 Gb DRAM stack gives the accelerator enough memory for the lookup tables.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "96 Gb",
+  "text": "The package contains 96 Gb of stacked memory and draws 3 W during the test.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.25 Gb",
+  "text": "The camera reserves 1.25 Gb of its internal memory for the pretrigger buffer.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "10 Gb",
+  "text": "Of the 10 Gb reserved for temporary packet storage, almost half was occupied when the link came back.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.25 Gb",
+  "text": "The upgrade leaves 0.25 Gb of flash free for diagnostic logs.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "6 Gb",
+  "text": "The logger retained 6 Gb of digitized vibration data while the machine ran at 3,600 rpm.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "15.6 Gb",
+  "text": "After error-correction overhead, the array provides 15.6 Gb of usable storage.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "4,096 Gb",
+  "text": "The flash package reaches 4,096 Gb of raw capacity by stacking NAND dies.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "192 Gb",
+  "text": "The card's 192 Gb of GDDR memory is spread across the chips surrounding the GPU.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "16 Gb",
+  "text": "The 16 Gb DDR4 chip continued to refresh normally at −20 °C.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "512Gb",
+  "text": "The supplier moved the 512Gb TLC die to a new fabrication line.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.64 Gb",
+  "text": "The instrument stores at most 0.64 Gb of uncompressed measurements between downloads.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "7.5 Gb",
+  "text": "The recording used 7.5 Gb of buffer space before compression kicked in.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2 Gb",
+  "text": "With the temperature chamber set to 70 °C, we wrote the same pattern across the entire 2 Gb flash chip.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "80 Gb",
+  "text": "The new memory package provides 80 Gb of DRAM capacity on a single interposer.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.2 Gb",
+  "text": "The drone saved 1.2 Gb of scan data to its onboard flash while flying at 120 m.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2,048 Gb",
+  "text": "The recorder's 2,048 Gb of raw flash capacity includes blocks set aside for wear leveling.",
+  "gold": "gigabit"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "3 Gb",
+  "text": "The prototype stores 3 Gb of sampled waveforms before it starts overwriting the oldest records.",
+  "gold": "gigabit"
+ }
+]

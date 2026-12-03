@@ -1,0 +1,13 @@
+# large or regenerable artifacts (rerun the scripts in scripts/eval to recreate)
+emb-cache-*.json
+ft-bge-small/
+ft-bge-small-int8/
+*.npz
+*.onnx
+# per-item predictions (eval_disambiguation.py, eval_final.py); summaries (*.md) are committed
+/*.json
+!/natural_raw.json
+/llm/*.json
+/round2/*.json
+/final/*.json
+/final/*/

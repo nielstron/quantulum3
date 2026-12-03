@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "Gb",
+  "quantity": "3.1 Gb",
+  "text": "The human reference assembly spans about 3.1 Gb.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.7 Gb",
+  "text": "At 2.7 Gb, the mouse genome is slightly smaller than the human genome.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.43 Gb",
+  "text": "The rice assembly spans 0.43 Gb and was generated from a single inbred line.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.3 Gb",
+  "text": "Much of the maize genome's 2.3 Gb consists of repetitive DNA.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "17 Gb",
+  "text": "The wheat genome was estimated at 17 Gb, which helps explain why assembling it took so long.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "12 Gb",
+  "text": "Nearly 12 Gb of onion DNA had to be placed in order across the chromosomes.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.4 Gb",
+  "text": "Before sequencing, the team used flow cytometry to estimate the fern's haploid genome size at 1.4 Gb.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.95 Gb",
+  "text": "The new frog assembly covers 0.95 Gb, and the smallest adult in the survey measured just 18 mm.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.8 Gb",
+  "text": "The genome of the captive-bred tortoise assembled to 2.8 Gb, with most of the sequence anchored to chromosomes.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.05 Gb",
+  "text": "From a feather collected at 1,800 m above sea level, the team produced a 1.05 Gb genome assembly.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "31 Gb",
+  "text": "The axolotl genome stretches to roughly 31 Gb, much of it made up of long stretches of repetitive sequence.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "4.8 Gb",
+  "text": "When we switched to a different assembler, the total length dropped to 4.8 Gb.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.91 Gb",
+  "text": "The salmon assembly totaled 2.91 Gb, and the specimen weighed 3.4 kg when it was collected.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "3.0 Gb",
+  "text": "The museum's exhibit shows how the roughly 3.0 Gb of DNA in a haploid human genome is distributed across chromosomes.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.62 Gb",
+  "text": "The draft oak genome stopped at 0.62 Gb, leaving some repetitive regions unresolved.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.6 Gb",
+  "text": "Of the 1.6 Gb in the moth genome, almost half was annotated as repetitive sequence.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.05 Gb",
+  "text": "The wild sunflower genome came in at 2.05 Gb in the first assembly.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.84 Gb",
+  "text": "The team germinated the seeds at 22 °C and assembled the resulting plant's nuclear genome to 0.84 Gb.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "26 Gb",
+  "text": "The spruce genome spans about 26 Gb, with repetitive sequence accounting for most of the length.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.6Gb",
+  "text": "My assembly is 2.6Gb after removing duplicate contigs, which is close to the published genome size.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "5.7 Gb",
+  "text": "The two haplotypes together span 5.7 Gb in the phased assembly.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.38 Gb",
+  "text": "The reference genome covers 0.38 Gb and comes from a fish caught 6 km upstream of the dam.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.2 Gb",
+  "text": "A genome size of 2.2 Gb put this grass near the upper end of the range observed in the survey.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.47 Gb",
+  "text": "The fungal genome was unusually large, reaching 0.47 Gb after the longest repeats were resolved.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "3.24 Gb",
+  "text": "The masked repeats account for just over half of the 3.24 Gb in the draft genome.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.74 Gb",
+  "text": "The seal's 2.74 Gb genome assembly came from tissue that had been stored at −80 °C.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.2 Gb",
+  "text": "The assembly spans 1.2 Gb, about what we expected from the k-mer estimate.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.18 Gb",
+  "text": "The fly's genome assembly grew to 0.18 Gb once the missing chromosome segments were incorporated.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "18.5 Gb",
+  "text": "In this pine, the 18.5 Gb haploid genome contains long tracts of sequence derived from mobile genetic elements.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.08 Gb",
+  "text": "The owl genome assembly spans 1.08 Gb, and the specimen had a wingspan of 92 cm.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.73 Gb",
+  "text": "The reference panel includes a 0.73 Gb assembly for the cultivated variety.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "4.1 Gb",
+  "text": "At 4.1 Gb, the new assembly is close in length to the genome size estimated from the sequencing reads.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "3.02 Gb",
+  "text": "We downloaded the 3.02 Gb reference genome and aligned the ancient horse DNA to it.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.56 Gb",
+  "text": "The paper reports a 0.56 Gb nuclear genome from an orchid collected at an elevation of 940 m.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.4Gb",
+  "text": "Does a 2.4Gb assembly sound right for this beetle, or could it still contain duplicate haplotypes?",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.29 Gb",
+  "text": "Most of the 0.29 Gb in the insect genome assembly was assigned to chromosomes.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "2.83 Gb",
+  "text": "The team obtained a 2.83 Gb genome assembly from a bat whose forearm measured 41 mm.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "7.25 Gb",
+  "text": "After gap filling, the barley relative's genome assembly reached 7.25 Gb.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "0.91 Gb",
+  "text": "The lizard genome assembly reached 0.91 Gb after the team sequenced DNA from a tissue sample weighing 35 mg.",
+  "gold": "giga base pair"
+ },
+ {
+  "surface": "Gb",
+  "quantity": "1.35 Gb",
+  "text": "Scaffolds totaling 1.35 Gb were assigned to chromosomes in the final genome assembly.",
+  "gold": "giga base pair"
+ }
+]

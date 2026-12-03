@@ -7,8 +7,11 @@
 import os
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from .. import classifier as clf
+from .. import disambiguate
+from .. import model_disambiguation as md
 from .. import parser as p
 from .test_setup import add_type_equalities, load_quantity_tests, multilang
 
@@ -24,12 +27,15 @@ class ParsingTest(unittest.TestCase):
     def setUp(self):
         add_type_equalities(self)
 
+    def tearDown(self):
+        md.set_backend("auto")
+
     @multilang
     def test_parse_no_classifier(self, lang="en_US"):
-        """Test that parsing works without classifier usage"""
+        """Test that parsing works without a disambiguation model (heuristic)"""
         all_tests = load_quantity_tests(False, lang)
-        # Disable classifier usage
-        clf.USE_CLF = False
+        # Disable the model backends
+        md.set_backend(None)
         for test in sorted(all_tests, key=lambda x: len(x["req"])):
             with self.subTest(input=test["req"]):
                 quants = p.parse(test["req"], lang=lang)
@@ -72,13 +78,22 @@ class ParsingTest(unittest.TestCase):
             ),
         )
 
-    def test_missing_classifier_file_falls_back(self):
-        """Missing classifier artifacts should not crash parsing."""
-        clf.USE_CLF = True
-        result = clf.disambiguate_unit(
-            "C", "0C", lang="en_us", classifier_path=Path("missing-clf.joblib")
-        )
-        self.assertIsNotNone(result)
+    def test_missing_model_files_fall_back(self):
+        """Without packaged model files, "auto" falls back to the heuristic."""
+        md.set_backend("auto")
+        with TemporaryDirectory() as empty:
+            with patch.object(md, "model_dir", lambda name, lang="en_US": Path(empty)):
+                md.clear_cache()
+                self.assertIsNone(md.get_backend())
+                result = disambiguate.disambiguate_unit("C", "0C", lang="en_US")
+        md.clear_cache()
+        self.assertIn(result, ["centavo", "coulomb", "degree Celsius"])
+
+    def test_missing_custom_model_raises(self):
+        """An explicit classifier_path without a model is an error."""
+        with TemporaryDirectory() as empty:
+            with self.assertRaises(FileNotFoundError):
+                disambiguate.disambiguate_unit("C", "0C", classifier_path=Path(empty))
 
 
 ###############################################################################

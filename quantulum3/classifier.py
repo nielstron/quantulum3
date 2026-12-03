@@ -1,34 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-:mod:`Quantulum` classifier functions.
+:mod:`Quantulum` training-data utilities for unit/entity disambiguation.
+
+The TF-IDF classifier that used to live here was replaced by the model
+backends in :mod:`quantulum3.model_disambiguation` (bge, potion); what
+remains are the helpers to find ambiguous units and to download and clean
+the Wikipedia training pages.
 """
 
 import json
 import logging
-import multiprocessing
-import os
-import warnings
-from importlib.metadata import version
+import re
 
-from . import language, load, no_classifier
-from .load import cached
-
-# Semi-dependencies
-try:
-    import joblib
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.linear_model import SGDClassifier
-
-    USE_CLF = True
-except ImportError:
-    SGDClassifier, TfidfVectorizer = None, None
-    USE_CLF = False
-
-    warnings.warn(
-        "Classifier dependencies not installed. Run `uv sync --extra classifier` or "
-        "`pip install quantulum3[classifier]` "
-        "to install them. The classifer helps to dissambiguate units."
-    )
+from . import language, load
 
 try:
     import wikipedia
@@ -37,11 +21,6 @@ except ImportError:
 
 
 _LOGGER = logging.getLogger(__name__)
-
-
-@cached
-def _get_classifier(lang="en_US"):
-    return language.get("classifier", lang)
 
 
 ###############################################################################
@@ -88,6 +67,7 @@ def download_wiki(store=True, lang="en_US"):  # pragma: no cover
         obj["unit"] = page[0]
         objs.append(obj)
 
+    objs = clean_wiki_pages(objs, lang)
     path = language.topdir(lang).joinpath("train/wiki.json")
     if store:
         with path.open("w") as wiki_file:
@@ -98,258 +78,136 @@ def download_wiki(store=True, lang="en_US"):  # pragma: no cover
 
 
 ###############################################################################
-def clean_text(text, lang="en_US"):
+_DISPLAYSTYLE = "{\\displaystyle"
+_BOILERPLATE = re.compile(
+    r"^==+\s*(See also|References|External links|Notes|Further reading|Bibliography"
+    r"|Sources|Citations|Footnotes|Notes and references)\s*==+\s*$",
+    re.M,
+)
+_HEADING = re.compile(r"^=+.*=+$")
+
+
+def _strip_displaystyle(text):
     """
-    Clean text for TFIDF
+    Remove `{\\displaystyle ...}` LaTeX fragments (balanced braces, escaped
+    braces \\{ \\} ignored). An unbalanced fragment is removed up to the end
+    of its line only, never the rest of the page.
     """
-    return _get_classifier(lang).clean_text(text)
+    out, i = [], 0
+    while True:
+        j = text.find(_DISPLAYSTYLE, i)
+        if j < 0:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:j])
+        depth, k = 0, j
+        line_end = text.find("\n", j)
+        line_end = len(text) if line_end < 0 else line_end
+        while k < line_end:
+            if text[k] == "\\" and k + 1 < line_end and text[k + 1] in "{}":
+                k += 2
+                continue
+            depth += {"{": 1, "}": -1}.get(text[k], 0)
+            k += 1
+            if depth == 0:
+                break
+        i = k
 
 
-def _clean_text_lang(lang):
-    return _get_classifier(lang).clean_text
-
-
-###############################################################################
-def train_classifier(
-    parameters=None,
-    ngram_range=(1, 1),
-    store=True,
-    lang="en_US",
-    n_jobs=None,
-    training_set=None,
-    output_path=None,
-):
+def _label_terms(label, lang):
     """
-    Train the intent classifier
-    TODO auto invoke if sklearn version is new or first install or sth
-    @:param store (bool) store classifier in clf.joblib
-
-    Parameters
-    ----------
-    parameters : dict
-        Parameters for the SGDClassifier (see sklearn.linear_model.SGDClassifier)
-    ngram_range : tuple
-        Range of ngrams to use (see sklearn.feature_extraction.text.TfidfVectorizer)
-    store : bool
-        Save the classifier as a joblib file
-    lang : str
-        Language to use
-    n_jobs : int
-        Number of CPU jobs to use for training
-    training_set : list
-        Training data as a list of dicts with keys "text" and "unit". If None,
-        the training set will be loaded from the training set file. See
-        quantulum3._lang.en_US.train for examples.
-    output_path : str
-        Path to save the classifier to. If None, the classifier will be saved
-        to the default location for the given language.
+    Words (names and surfaces incl. plurals, e.g. "feet", "minutes of arc")
+    and symbols of a unit/entity label.
     """
-    _LOGGER.info("Started training, parallelized with {} jobs".format(n_jobs))
-    _LOGGER.info("Loading training set")
-    if training_set is None:
-        training_set = load.training_set(lang)
-
-    target_names = list(frozenset([i["unit"] for i in training_set]))
-
-    _LOGGER.info("Preparing training set")
-
-    if n_jobs is None:
-        try:
-            # Retreive the number of cpus that can be used
-            n_jobs = len(os.sched_getaffinity(0))
-        except AttributeError:
-            # n_jobs stays None such that Pool will try to
-            # automatically set the number of processes appropriately
-            pass
-    with multiprocessing.Pool(processes=n_jobs) as p:
-        train_data = p.map(_clean_text_lang(lang), [ex["text"] for ex in training_set])
-
-    train_target = [target_names.index(example["unit"]) for example in training_set]
-
-    tfidf_model = TfidfVectorizer(
-        sublinear_tf=True,
-        ngram_range=ngram_range,
-        stop_words=_get_classifier(lang).stop_words(),
-    )
-
-    _LOGGER.info("Fit TFIDF Model")
-    matrix = tfidf_model.fit_transform(train_data)
-
-    if parameters is None:
-        parameters = {
-            "loss": "log_loss",
-            "penalty": "l2",
-            "tol": 1e-3,
-            "n_jobs": n_jobs,
-            "alpha": 0.0001,
-            "fit_intercept": True,
-            "random_state": 0,
-        }
-
-    _LOGGER.info("Fit SGD Classifier")
-    clf = SGDClassifier(**parameters).fit(matrix, train_target)
-    obj = {
-        "scikit-learn_version": version("scikit-learn"),
-        "tfidf_model": tfidf_model,
-        "clf": clf,
-        "target_names": target_names,
-    }
-    if store:  # pragma: no cover
-        if output_path is not None:
-            path = output_path
-        else:
-            # legacy behavior
-            path = language.topdir(lang).joinpath("clf.joblib")
-
-        _LOGGER.info("Store classifier at {}".format(path))
-        with open(path, "wb") as file:
-            joblib.dump(obj, file)
-    return obj
-
-
-###############################################################################
-class Classifier(object):
-    def __init__(self, classifier_object=None, lang="en_US", classifier_path=None):
-        """
-        Load the intent classifier
-
-        Parameters
-        ----------
-        obj : dict
-            Classifier object as returned by train_classifier
-        lang : str
-            Language to use (ignored if a classifier object or path is given)
-        classifier_path : str
-            Path a joblib file containing the classifier. If None, the
-            classifier will be loaded from the default location for the given
-            language.
-        """
-        self.tfidf_model = None
-        self.classifier = None
-        self.target_names = None
-
-        if not USE_CLF:
-            return
-
-        if not classifier_object:
-            if classifier_path is None:
-                classifier_path = language.topdir(lang).joinpath("clf.joblib")
-            try:
-                with open(classifier_path, "rb") as file:
-                    classifier_object = joblib.load(file)
-            except FileNotFoundError:
-                warnings.warn(
-                    "Classifier model not found at {}. Falling back to heuristic "
-                    "disambiguation.".format(classifier_path)
-                )
-                return
-
-        cur_scikit_learn_version = version("scikit-learn")
-        if cur_scikit_learn_version != classifier_object.get(
-            "scikit-learn_version"
-        ):  # pragma: no cover
-            _LOGGER.warning(
-                "The classifier was built using a different scikit-learn "
-                "version (={}, !={}). The disambiguation tool could behave "
-                "unexpectedly. Consider running classifier.train_classfier()".format(
-                    classifier_object.get("scikit-learn_version"),
-                    cur_scikit_learn_version,
-                )
-            )
-
-        self.tfidf_model = classifier_object["tfidf_model"]
-        self.classifier = classifier_object["clf"]
-        self.target_names = classifier_object["target_names"]
-
-    @property
-    def loaded(self):
-        return self.tfidf_model is not None and self.classifier is not None
-
-
-@cached
-def classifier(lang: str = "en_US", classifier_path: str = None) -> Classifier:
-    """
-    Cached classifier object
-    :param lang: language
-    :param classifier_path: path to a joblib file containing the classifier
-    :return: Classifier object
-    """
-    return Classifier(lang=lang, classifier_path=classifier_path)
-
-
-###############################################################################
-def disambiguate_entity(key, text, lang="en_US", classifier_path=None):
-    """
-    Resolve ambiguity between entities with same dimensionality.
-    """
-
-    entities_ = load.entities(lang)
-
-    new_ent = next(iter(entities_.derived[key]))
-    if len(entities_.derived[key]) > 1:
-        classifier_: Classifier = classifier(lang, classifier_path)
-        if not classifier_.loaded:
-            return no_classifier.disambiguate_no_classifier(
-                entities_.derived[key], text, lang
-            )
-
-        transformed = classifier_.tfidf_model.transform([clean_text(text, lang)])
-        scores = classifier_.classifier.predict_proba(transformed).tolist()[0]
-        scores = zip(scores, classifier_.target_names)
-
-        # Filter for possible names
-        names = [i.name for i in entities_.derived[key]]
-        scores = [i for i in scores if i[1] in names]
-
-        # Sort by rank
-        scores = sorted(scores, key=lambda x: x[0], reverse=True)
-        try:
-            new_ent = entities_.names[scores[0][1]]
-        except IndexError:
-            _LOGGER.debug('\tAmbiguity not resolved for "%s"', str(key))
-
-    return new_ent
-
-
-###############################################################################
-def disambiguate_unit(unit, text, lang="en_US", classifier_path=None):
-    """
-    Resolve ambiguity between units with same names, symbols or abbreviations.
-    """
-
     units_ = load.units(lang)
+    words, symbols = {label.lower()}, set()
+    # "volume (lumber)" is also mentioned as "lumber"
+    words |= {w.lower() for w in re.findall(r"\((.+?)\)", label)}
+    unit = units_.names.get(label)
+    if unit is not None:
+        words |= {s.lower() for s in unit.surfaces}
+        words |= {surf.lower() for surf, us in units_.surfaces.items() if unit in us}
+        symbols |= set(unit.symbols)
+    return words, symbols
 
-    new_unit = (
-        units_.symbols.get(unit)
-        or units_.surfaces.get(unit)
-        or units_.surfaces_lower.get(unit.lower())
-        or units_.symbols_lower.get(unit.lower())
-    )
-    if not new_unit:
-        return units_.names.get("unk")
 
-    if len(new_unit) > 1:
-        classifier_: Classifier = classifier(lang, classifier_path)
-        if not classifier_.loaded:
-            return no_classifier.disambiguate_no_classifier(new_unit, text, lang)
+def _count_mentions(text, words, symbols, exclude=()):
+    """
+    Mentions of `words` (case-insensitive, whole words) and of `symbols`
+    after a number ("3 kb", "9'"), so that symbols such as inch's "in" do not
+    match ordinary words. Phrases in `exclude` (e.g. a competitor's
+    "short ton" when counting "ton") are removed first.
+    """
+    lower = text.lower()
+    for phrase in sorted(exclude, key=len, reverse=True):
+        lower = re.sub(r"\b" + re.escape(phrase) + r"\b", " ", lower)
+        text = re.sub(r"(?i)\b" + re.escape(phrase) + r"\b", " ", text)
+    n = sum(len(re.findall(r"\b" + re.escape(w) + r"\b", lower)) for w in words)
+    n += sum(len(re.findall(r"\d\s?" + re.escape(s) + r"(?![\w])", text)) for s in symbols)
+    return n
 
-        transformed = classifier_.tfidf_model.transform([clean_text(text, lang)])
-        scores = classifier_.classifier.predict_proba(transformed).tolist()[0]
-        scores = zip(scores, classifier_.target_names)
 
-        # Filter for possible names
-        names = [i.name for i in new_unit]
-        scores = [i for i in scores if i[1] in names]
-
-        # Sort by rank
-        scores = sorted(scores, key=lambda x: x[0], reverse=True)
-        try:
-            final = units_.names[scores[0][1]]
-            _LOGGER.debug('\tAmbiguity resolved for "%s" (%s)' % (unit, scores))
-        except IndexError:
-            _LOGGER.debug('\tAmbiguity not resolved for "%s"' % unit)
-            final = next(iter(new_unit))
-    else:
-        final = next(iter(new_unit))
-
-    return final
+def clean_wiki_pages(objs, lang="en_US", min_chars=80, min_page_chars=300):
+    """
+    Clean downloaded Wikipedia pages (see scripts/clean_wiki.py):
+    - remove `{\\displaystyle ...}` LaTeX fragments and headings,
+    - cut boilerplate sections (See also, References, External links, ...),
+    - keep only paragraphs that mention the label itself at least as often as
+      any competing unit of the same ambiguous surface, so that each paragraph
+      is actually about its label (pages are labelled per page, and several
+      labels share one page, e.g. fluidity and kinematic viscosity). Only
+      names, surfaces and symbols (after a number) that no competitor shares count,
+      except on a page that no competitor uses (e.g. "Second" for second vs.
+      second of arc), where the shared name counts too,
+    - drop pages with less than `min_page_chars` of text left.
+    """
+    # competitors: labels sharing an ambiguous surface/symbol/dimension key
+    competitors = {}
+    for _, cands in ambiguous_units(lang):
+        names = {c.name for c in cands}
+        for n in names:
+            competitors.setdefault(n, set()).update(names - {n})
+    terms = {}
+    for obj in objs:
+        for name in {obj["unit"]} | competitors.get(obj["unit"], set()):
+            if name not in terms:
+                terms[name] = _label_terms(name, lang)
+    page_labels = {}
+    for obj in objs:
+        page_labels.setdefault(obj["_id"], set()).add(obj["unit"])
+    cleaned = []
+    for obj in objs:
+        label = obj["unit"]
+        others = competitors.get(label, set())
+        dedicated = not (page_labels[obj["_id"]] & others)
+        # terms shared with a competitor do not tell the readings apart
+        shared_w = set().union(*[terms[o][0] for o in others]) if others else set()
+        shared_s = set().union(*[terms[o][1] for o in others]) if others else set()
+        own_w, own_s = terms[label][0] - shared_w, terms[label][1] - shared_s
+        if dedicated:
+            own_w, own_s = terms[label]
+        text = _strip_displaystyle(obj["text"])
+        match = _BOILERPLATE.search(text)
+        if match:
+            text = text[: match.start()]
+        kept = []
+        for par in (p.strip() for p in text.split("\n")):
+            if len(par) < min_chars or _HEADING.match(par):
+                continue
+            # a competitor's longer name containing one of our words ("short
+            # ton" for "ton", "minutes of arc" for "minute") is not our mention
+            longer = {w for o in others for w in terms[o][0] - terms[label][0] if any(
+                re.search(r"\b" + re.escape(x) + r"\b", w) for x in own_w)}
+            own = _count_mentions(par, own_w, own_s, exclude=longer)
+            rival = max(
+                [
+                    _count_mentions(par, terms[o][0] - terms[label][0], terms[o][1] - terms[label][1])
+                    for o in others
+                ]
+                or [0]
+            )
+            if own > 0 and own >= rival:
+                kept.append(re.sub(r"[ \t]+", " ", par))
+        if sum(len(p) for p in kept) >= min_page_chars:
+            cleaned.append(dict(obj, text="\n".join(kept)))
+    return cleaned

@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "¢",
+  "quantity": "50¢",
+  "text": "The tortilla shop in Puebla knocked 50¢ off each kilo when I paid in Mexican pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "25¢",
+  "text": "The old Manila bus ticket has 25¢ printed on the back beside a fare table headed Philippine pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "5¢",
+  "text": "At the Recife bakery, the cashier was 5¢ short of giving me a full Brazilian real in change.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "10¢",
+  "text": "The Honduran specimen marked 10¢ belongs in the lempira display, next to the one-lempira coin.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "35¢",
+  "text": "In Guatemala City, the bakery charged 35¢ for a 20 g roll when a quetzal still covered breakfast.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "75¢",
+  "text": "The receipt shows a rounding adjustment of 75¢ below the total in Argentine pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "1¢",
+  "text": "The till in Santo Domingo was off by 1¢ when I reconciled the day's receipts in Dominican pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "12.5¢",
+  "text": "On the Mexican peso tariff sheet, the proposed increase is 12.5¢ per kilowatt-hour for the first 150 kWh.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "20¢",
+  "text": "A 20¢ stamp from that Cuban peso series was still stuck to the envelope.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "15¢",
+  "text": "The archived Bogotá newspaper lists the afternoon edition at 15¢ and the monthly subscription in Colombian pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "1,250¢",
+  "text": "The vending machine's audit display showed 1,250¢ in refunds, with all amounts recorded as hundredths of a Mexican peso.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "30¢",
+  "text": "The Manila canteen's old ledger lists a 250 mL bottle of soda at 30¢ under Philippine pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "5¢",
+  "text": "I found a Brazilian coin marked 5¢ at the bottom of the jar where we keep our reais.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "40¢",
+  "text": "The old market ordinance from Managua capped the stall fee at 40¢, with the rest of the schedule also denominated in córdobas.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "60¢",
+  "text": "On the Havana menu, a 150 mL glass of juice cost 60¢, payable in Cuban pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "90¢",
+  "text": "The shopkeeper in La Paz read the faded price as 90¢ and said a whole boliviano would have been marked differently.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "99¢",
+  "text": "The Guadalajara grocer advertised loose limes at 99¢ apiece on a flyer priced entirely in Mexican pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "2.5¢",
+  "text": "The São Paulo wholesaler reported an average rise of 2.5¢ per carton in its price bulletin denominated in Brazilian reais.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "50¢",
+  "text": "The ticket in the Cebu museum is marked 50¢ for a 7 km ride, and the caption confirms the fare was in Philippine currency.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "¢",
+  "quantity": "25¢",
+  "text": "The pawnshop owner counted out the change in Guatemalan quetzales and found he was still short 25¢.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "50 cts",
+  "text": "There was a loose Mexican coin marked 50 cts in the bag with the peso coins.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "25 cts",
+  "text": "The handwritten price for a 200 g bag of peanuts was 25 cts on the old Philippine peso price list.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "10 cts",
+  "text": "The receipt from the São Paulo market shows a discount of 10 cts on a total billed in Brazilian reais.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "5 cts",
+  "text": "At the Tegucigalpa kiosk, the clerk was short 5 cts when she gave me my change in lempiras.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "75 cts",
+  "text": "On the Buenos Aires tram ticket, 75 cts bought a ride of up to 8 km, according to the museum's Argentine peso fare chart.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "20 cts",
+  "text": "The Nicaraguan stamp marked 20 cts fills the gap between the lower values and the stamps denominated in whole córdobas.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "1 ct",
+  "text": "The ledger valued the smallest coin at 1 ct in Mexican currency.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "3.5 cts",
+  "text": "The Philippine utility's tariff table shows an increase of 3.5 cts per kilowatt-hour, billed in Philippine pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "50 cts",
+  "text": "The Guatemalan market photo shows a price tag of 50 cts for a 250 mL cup, with the larger amounts written in quetzales.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "40 cts",
+  "text": "An old Havana cinema handbill lists the matinee at 40 cts and gives the evening price as one Cuban peso.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "2,450 cts",
+  "text": "The cash ledger from San Pedro Sula lists 2,450 cts in loose change beneath a separate column for whole lempiras.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "15 cts",
+  "text": "At the archive in Bogotá, I found a streetcar ticket priced at 15 cts on a page of fares in Colombian pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "80 cts",
+  "text": "The souvenir shop in Santo Domingo priced the old postcard at 80 cts, according to a handwritten inventory in Dominican pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "25 cts",
+  "text": "Someone pencilled 25 cts beside the 30-minute ferry crossing on the timetable, which lists all fares in Philippine pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "95 cts",
+  "text": "The shelf label in Monterrey still showed 95 cts, but at the register the clerk rang it up as one Mexican peso.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "5 cts",
+  "text": "The Brazilian coin album has an empty slot for 5 cts on the page for the first real series.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "60 cts",
+  "text": "On the old La Paz price board, 60 cts bought a 30 g packet of sweets, and a larger bag cost a boliviano.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "35 cts",
+  "text": "The bill from the Montevideo shop shows that the owner carried forward a balance of 35 cts in Uruguayan pesos.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "12.5 cts",
+  "text": "The Guatemala cooperative's accounts put the average commission at 12.5 cts per sale, with the figures reported in quetzales.",
+  "gold": "centavo"
+ },
+ {
+  "surface": "cts",
+  "quantity": "10 cts",
+  "text": "The change machine in Managua returned 10 cts after I fed it a córdoba coin.",
+  "gold": "centavo"
+ }
+]

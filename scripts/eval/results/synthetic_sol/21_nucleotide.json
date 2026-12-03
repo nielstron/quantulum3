@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "nt",
+  "quantity": "22 nt",
+  "text": "The most abundant microRNA in the leaf sample was 22 nt long.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "1,842 nt",
+  "text": "The longest transcript recovered from the yeast sample measured 1,842 nt from end to end.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "7 nt",
+  "text": "A stretch of 7 nt at the end of the read matched the adapter sequence.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "28 nt",
+  "text": "Most ribosome footprints were 28 nt long in samples collected after 15 min of recovery.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "76 nt",
+  "text": "At 76 nt, the mature tRNA was considerably shorter than its precursor.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "143.6 nt",
+  "text": "After trimming, the mean read length across the run was 143.6 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "2,106 nt",
+  "text": "The oak transcript spans 2,106 nt and was detected in 40 mg of leaf tissue.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "35 nt",
+  "text": "I trimmed 35 nt from the start of each read and reran the alignment.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "9 nt",
+  "text": "The deletion removed 9 nt without shifting the reading frame.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "60 nt",
+  "text": "The synthetic RNA was 60 nt long and arrived as a dried pellet containing 5 nmol.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "100 nt",
+  "text": "Reads shorter than 100 nt were excluded from the assembly.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "318 nt",
+  "text": "An alternatively spliced exon accounts for the extra 318 nt in the longer isoform.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "42 nt",
+  "text": "The band at 42 nt was still visible after the gel had been running for 25 min.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "24 nt",
+  "text": "In the pollen libraries, small RNAs peaked sharply at 24 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "512 nt",
+  "text": "The catalog lists an RNA standard of 512 nt with a stock concentration of 50 ng/µL.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "3 nt",
+  "text": "The two annotations put the splice junction 3 nt apart.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "18 nt",
+  "text": "Only the first 18 nt of the DNA barcode were recovered in the read.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "247.5 nt",
+  "text": "The median cDNA read length was 247.5 nt after quality filtering.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "30 nt",
+  "text": "The RNA ladder includes a 30 nt band that becomes faint after a week at 4 °C.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "1,027 nt",
+  "text": "The public record gives the partial fern transcript a length of 1,027 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "12 nt",
+  "text": "We found an insertion of 12 nt in the DNA sequence from the striped cultivar.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "64 nt",
+  "text": "Both samples yielded a 64 nt RNA fragment, although one lane contained only 10 ng of total RNA.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "91 nt",
+  "text": "The predicted RNA folds into a hairpin spanning 91 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "150nt",
+  "text": "The filenames say 150nt, but the FASTQ reads vary in length.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "1 nt",
+  "text": "The RNA ends 1 nt upstream of the annotated cleavage site.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "204 nt",
+  "text": "With 2 µL of sample in the well, the 204 nt RNA band was easy to see.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "450 nt",
+  "text": "The illustrator drew the first 450 nt of the transcript above the exon diagram.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "33 nt",
+  "text": "Each yeast transcript carried the same 33 nt sequence at its 5′ end.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "5,284 nt",
+  "text": "The assembled maize transcript is 5,284 nt long and contains several unusually large exons.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "80 nt",
+  "text": "The product sheet lists a maximum oligo length of 80 nt and a standard yield of 25 nmol.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "20nt",
+  "text": "The 20nt peak in my read-length plot disappeared after adapter trimming.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "116 nt",
+  "text": "The longer transcript retains an intron of 116 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "23.4 nt",
+  "text": "Across the moss libraries, the mean length of the mapped small RNAs was 23.4 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "17 nt",
+  "text": "After 8 min, most of the labeled RNA had been shortened to 17 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "604 nt",
+  "text": "The clone captured 604 nt of the untranslated region.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "11 nt",
+  "text": "The sequence at the join is ambiguous over a span of 11 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "48 nt",
+  "text": "Each scrambled RNA control is 48 nt long and ships in a 0.5 mL tube.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "2,340 nt",
+  "text": "The new assembly extends the sunflower transcript to 2,340 nt.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "27 nt",
+  "text": "Between the two splice sites are 27 nt of sequence shared by both cultivars.",
+  "gold": "nucleotide"
+ },
+ {
+  "surface": "nt",
+  "quantity": "402 nt",
+  "text": "Sequencing confirmed that the cDNA insert was 402 nt long.",
+  "gold": "nucleotide"
+ }
+]

@@ -1,0 +1,242 @@
+[
+ {
+  "surface": "A/m",
+  "quantity": "38.6 A/m",
+  "text": "After the calibration coil was switched off, the probe settled at 38.6 A/m, in line with the local geomagnetic reading.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "2.4 A/m",
+  "text": "The annealed permalloy strip had a coercivity of just 2.4 A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "75 A/m",
+  "text": "We measured the permeability at 75 A/m and 10 kHz.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "120 A/m",
+  "text": "At 120 A/m, the magnetic domains began to align with the solenoid axis.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "16 A/m",
+  "text": "On the return branch of the B–H loop, the flux density crossed zero at −16 A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "50A/m",
+  "text": "I set the Helmholtz coils to 50A/m and watched the compass needle turn.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "800 A/m",
+  "text": "Use the curve marked 800 A/m when estimating core loss at that peak excitation.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "210 A/m",
+  "text": "The specimen was held at 90 °C while the applied H was swept up to 210 A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "1,250 A/m",
+  "text": "Above 1,250 A/m, the B–H curve began to flatten.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "9.8 A/m",
+  "text": "The bias coil added 9.8 A/m along the axis of the fluxgate sensor.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "100 A/m",
+  "text": "During the immunity test, the relay contacts chattered in a 100 A/m alternating magnetic field.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "320 A/m",
+  "text": "The peak H at the center of the air gap was 320 A/m before the iron insert was fitted.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "0.8 A/m",
+  "text": "By the end of the 20-minute run, the background reading inside the magnetic shield had drifted to 0.8 A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "45 A/m",
+  "text": "The magnetometer picked up 45 A/m just outside the shielded room.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "6.3 A/m",
+  "text": "The ribbon's coercivity rose to 6.3 A/m after bending.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "240A/m",
+  "text": "The ferrite datasheet plots incremental permeability at a DC bias of 240A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "1,600 A/m",
+  "text": "The B–H loop for the 0.35 mm steel sheet extended to 1,600 A/m in both directions.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "0.25 A/m",
+  "text": "The compensation coils brought the residual magnetic field below 0.25 A/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "68 A/m",
+  "text": "With H raised to 68 A/m, the domain wall broke away from the scratch.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "A/m",
+  "quantity": "400 A/m",
+  "text": "At 400 A/m and 50 Hz, the pickup winding recorded a nearly sinusoidal flux waveform.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "12 kA/m",
+  "text": "The ferrofluid formed a regular array of spikes when the applied H reached 12 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "1,200 kA/m",
+  "text": "The supplier guarantees an intrinsic coercivity of at least 1,200 kA/m for this neodymium grade.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "8.5 kA/m",
+  "text": "At 8.5 kA/m and 300 kHz, the nanoparticle suspension warmed measurably.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "38 kA/m",
+  "text": "On the demagnetization curve for the Alnico sample, B dropped to zero at a reverse H of 38 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "220 kA/m",
+  "text": "The ceramic magnet retained a coercivity of 220 kA/m after the heat treatment.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "35kA/m",
+  "text": "I can get the yoke up to 35kA/m before the pole pieces start to saturate.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "45 kA/m",
+  "text": "The magnetostrictive rod was 80 mm long and showed its steepest change in strain near 45 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "2.5 kA/m",
+  "text": "The forward and reverse traces on the B–H plot were already diverging at 2.5 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "60 kA/m",
+  "text": "Across the pole gap, the Hall probe gave an H reading of about 60 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "1,750 kA/m",
+  "text": "At 20 °C, the samarium–cobalt sample had an intrinsic coercivity of 1,750 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "95 kA/m",
+  "text": "The magnetorheological fluid's yield stress began to level off near an applied H of 95 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "5.6 kA/m",
+  "text": "The soft steel reached the knee of its magnetization curve at roughly 5.6 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "410 kA/m",
+  "text": "At a reverse H of 410 kA/m, the magnet's operating point moved past the knee of the demagnetization curve.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "18kA/m",
+  "text": "The shaker stayed off while the solenoid drove the specimen to 18kA/m along its easy axis.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "2,400 kA/m",
+  "text": "The magnetizer delivered a 6 ms pulse with a peak H of 2,400 kA/m at the fixture center.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "0.65 kA/m",
+  "text": "A longitudinal bias of 0.65 kA/m shifted the resonance of the magnetoelastic strip.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "52 kA/m",
+  "text": "Near 52 kA/m, a sharp jump in the loop marked the onset of irreversible switching.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "130 kA/m",
+  "text": "The test fixture produced 130 kA/m across a 12 mm air gap.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "27.5 kA/m",
+  "text": "The H axis on the minor-loop plot ends at 27.5 kA/m.",
+  "gold": "magnetic field"
+ },
+ {
+  "surface": "kA/m",
+  "quantity": "310 kA/m",
+  "text": "The ferrite recording layer had a perpendicular coercivity of 310 kA/m.",
+  "gold": "magnetic field"
+ }
+]

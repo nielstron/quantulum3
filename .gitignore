@@ -9,6 +9,9 @@ deploy
 deploy.py
 .idea
 *.joblib
+# built disambiguation models (scripts/build.py, scripts/build_bge.py)
+quantulum3/_lang/*/potion/
+quantulum3/_lang/*/bge/
 *common-words.json
 
 # GloVe data files
