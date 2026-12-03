@@ -1,5 +1,7 @@
 import unittest
 
+from quantulum3 import parser
+
 from ..parser import extract_spellout_values
 
 TEST_CASES = [
@@ -16,6 +18,14 @@ TEST_CASES = [
     ("twenty six million and seventy two hundred", ["26007200.0"]),
     ("twenty", ["20.0"]),
     ("zero", ["0.0"]),
+    ("zero point five", ["0.5"]),
+    ("zero point zero million", ["0.0"]),
+    ("minus twenty one point zero five", ["-21.05"]),
+    ("two point oh five million", ["2050000.0"]),
+    ("one point five and two point six", ["1.5", "2.6"]),
+    ("ONE POINT FIVE AND TWO POINT SIX", ["1.5", "2.6"]),
+    ("One Point Five, Two Point Six", ["1.5", "2.6"]),
+    ("at this point five people left", ["5.0"]),
     ("several hundred years", []),
     ("Zero is a small number.", ["0.0", "1.0"]),
     ("a million and a half", ["1000000.5"]),
@@ -47,6 +57,26 @@ TEST_CASES = [
 
 
 class ExtractSpellout(unittest.TestCase):
+    def test_spoken_decimal_list(self):
+        text = "Measurement values were one point five, two point six, and three point seven volts."
+        quantities = parser.parse(text)
+        self.assertEqual(
+            [(q.value, q.surface, q.span) for q in quantities],
+            [
+                (1.5, "one point five", (24, 38)),
+                (2.6, "two point six", (40, 53)),
+                (3.7, "three point seven volts", (59, 82)),
+            ],
+        )
+
+    def test_spoken_decimal_with_unit(self):
+        text = "The jar holds zero point five litres."
+        (quantity,) = parser.parse(text)
+        self.assertEqual(quantity.value, 0.5)
+        self.assertEqual(quantity.unit.name, "litre")
+        self.assertEqual(quantity.surface, "zero point five litres")
+        self.assertEqual(quantity.span, (14, 36))
+
     def test_spellout_values(self, lang="en_US"):
         """Test extraction and conversion of spellout numbers from text"""
         self.assertEqual(lang, "en_US")

@@ -69,15 +69,23 @@ NEGATIVES = {"minus", "negative"}
 GROUPING_OPERATORS = {",", " "}
 DECIMAL_OPERATORS = {"."}
 
+DIGIT_WORDS = {word: str(digit) for digit, word in enumerate(UNITS[:10])}
+DIGIT_WORDS["oh"] = "0"
+POINT_FRACTION = r"\bpoint(?:[ \t]+(?:%s)\b)+" % "|".join(DIGIT_WORDS)
+NUMBER_WORD = r"(?:\b(?:%s)[ \t]+%s|{numberwords_regex})" % (
+    "|".join(UNITS + TENS[2:] + SCALES),
+    POINT_FRACTION,
+)
+
 # Pattern for extracting word based numbers
-TEXT_PATTERN = r"""            # Pattern for extracting mixed digit-spelled num
+TEXT_PATTERN = rf"""            # Pattern for extracting mixed digit-spelled num
     (?:
         (?<![a-zA-Z0-9+.-])    # lookbehind, avoid "Area51"
-        {number_pattern_no_groups}
+        {{number_pattern_no_groups}}
     )?
-    [, ]?(?:{numberwords_regex})
-    (?:[, -]*(?:{numberwords_regex}))*
-    (?!\s?{number_pattern_no_groups}) # Disallow being followed by only a
+    [, ]?{NUMBER_WORD}
+    (?:[, -]*{NUMBER_WORD})*
+    (?!\s?{{number_pattern_no_groups}}) # Disallow being followed by only a
                                       # number
 """
 
