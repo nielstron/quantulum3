@@ -494,12 +494,13 @@ def name_from_dimensions(dimensions):
 
 
 ###############################################################################
-# A range may include a short qualifier, as in "between just under 5 and 6".
+# A short qualifier such as "just under" can introduce the first bound.
+# A clause such as "between shelves were" belongs to the preceding text.
 _BETWEEN_RANGE_PREFIX = re.compile(
-    r"\bbetween\s+(?P<qualifier>(?:(?:[^\W\d_]+|approx\.|ca\.)\s+){0,2})\Z",
+    r"\bbetween\s+"
+    r"(?:(?!(?:is|are|was|were)\b)(?:[^\W\d_]+|approx\.|ca\.)\s+){0,2}\Z",
     re.IGNORECASE,
 )
-_RESPECTIVELY = re.compile(r"\s*,?\s*respectively\b", re.IGNORECASE)
 
 
 def is_ranged(quantity1, quantity2, context):
@@ -515,10 +516,7 @@ def is_ranged(quantity1, quantity2, context):
         words = context[:end].rsplit(None, 3)
         start = len(words[0]) if len(words) == 4 else 0
         prefix = _BETWEEN_RANGE_PREFIX.search(context, start, end)
-        if prefix and not (
-            prefix.group("qualifier")
-            and _RESPECTIVELY.match(context, quantity2.span[1])
-        ):
+        if prefix:
             return (prefix.start(), quantity2.span[1])
     return None
 

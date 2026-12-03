@@ -49,6 +49,7 @@ class RangeParse(unittest.TestCase):
     def test_between_in_another_phrase_does_not_merge_measurements(self):
         for text in (
             "The gaps between shelves were 5 and 6 cm, respectively.",
+            "The gaps between shelves are 5 and 6 cm.",
             "Put a book between them. 5 and 6 cm are the sizes.",
         ):
             with self.subTest(text=text):
@@ -60,3 +61,12 @@ class RangeParse(unittest.TestCase):
                 )
                 for quantity in lengths:
                     self.assertEqual(text[slice(*quantity.span)], quantity.surface)
+
+    def test_qualified_ranges_can_be_listed_respectively(self):
+        text = (
+            "The limits range between about 1 and 2 kg "
+            "and between about 3 and 4 kg, respectively."
+        )
+        first, second = p.parse(text)
+        self.assertEqual((first.value, first.uncertainty), (1.5, 0.5))
+        self.assertEqual((second.value, second.uncertainty), (3.5, 0.5))
