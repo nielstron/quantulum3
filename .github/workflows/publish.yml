@@ -4,10 +4,15 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      retrain_backbone:
+        description: Force re-running web pretraining even if cached
+        type: boolean
+        default: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, mmuller]
     permissions:
       contents: read
 
@@ -21,15 +26,38 @@ jobs:
       - name: Sync dependencies
         run: uv sync --extra train
 
+      - name: Pretrain potion backbone
+        run: |
+          CACHE_DIR="${QUANTULUM3_PRETRAIN_CACHE:-work/web}"
+          mkdir -p "$CACHE_DIR"
+          if [ ! -f "$CACHE_DIR/tokens.u16" ]; then
+            uv run --extra train --with pyarrow python -u scripts/pretrain_potion.py prep --out "$CACHE_DIR"
+          fi
+          if [ "${{ inputs.retrain_backbone }}" = "true" ] || [ ! -f "$CACHE_DIR/web2-wide.pt" ]; then
+            uv run --extra train --with pyarrow python -u scripts/pretrain_potion.py pretrain \
+              --out "$CACHE_DIR" --name web2-wide --steps 100000 --train-emb 1.0
+          fi
+
       - name: Build generated assets
         run: |
-          uv run --extra train python scripts/build.py
+          CACHE_DIR="${QUANTULUM3_PRETRAIN_CACHE:-work/web}"
+          QUANTULUM3_INIT_CHECKPOINT="$CACHE_DIR/web2-wide.pt" \
+            uv run --extra train python -u scripts/build.py
           test -f quantulum3/_lang/en_US/potion/model.onnx
           test -f quantulum3/_lang/en_US/potion/tokenizer.json
           test -f quantulum3/_lang/en_US/potion/labels.json
+          test -f quantulum3/_lang/en_US/potion/config.json
+          uv run --extra train python -c '
+          from quantulum3 import model_disambiguation as md, parser
+          md.set_backend("potion")
+          res = parser.parse("my boat is 2\" long")
+          assert res and res[0].unit.name == "inch", res
+          '
 
       - name: Build distributions
-        run: uv build
+        run: |
+          rm -rf dist
+          uv build
 
       - uses: actions/upload-artifact@v7
         with:

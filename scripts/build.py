@@ -35,5 +35,10 @@ if __name__ == "__main__":
     except ImportError:
         print("Skipping the potion backend (needs quantulum3[train])")
     else:
-        backend = md.train_potion(md.model_dir("potion", "en_US"), "en_US")
+        init_checkpoint = os.environ.get("QUANTULUM3_INIT_CHECKPOINT") or None
+        backend = md.train_potion(
+            md.model_dir("potion", "en_US"),
+            "en_US",
+            init_checkpoint=init_checkpoint,
+        )
         print("Built potion backend ({} labels)".format(len(backend.labels)))
