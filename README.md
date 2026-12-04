@@ -218,9 +218,7 @@ many great options out there:
 
 ### Training the disambiguation model
 
-The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`:
-objects with `text`, `unit`, `surface` and `quantity`, the exact substring holding the
-number and unit) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
+The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
 
 Install the training dependencies (`pip install quantulum3[train]`) and use
 `quantulum3-training`, `quantulum3/scripts/train.py`, or `model_disambiguation.train_potion`:
@@ -229,13 +227,7 @@ Install the training dependencies (`pip install quantulum3[train]`) and use
 quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
 ```
 
-With `uv`, you can run the installed entry point without activating an environment:
-
-```bash
-uv run --extra train quantulum3-training --lang <language> --data <path/to/usage.json> --output <path/to/model_dir>
-```
-
-`--data` (repeatable) replaces `usage.json`. To use your custom model, pass its
+To use your custom model, pass its
 directory to the parser:
 
 ```python
