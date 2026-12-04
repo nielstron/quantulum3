@@ -27,10 +27,7 @@ def _choose(surface, text, candidates, lang, context, classifier_path):
     else:
         backend = md.get_backend(lang)
     if backend is not None:
-        if context is None:
-            ctx_text, span = text, None
-        else:
-            ctx_text, span = context.get(backend.text_mode) or context["normalized"]
+        ctx_text, span = context if context is not None else (text, None)
         return candidates[backend.choose(surface, ctx_text, candidates, span)]
     chosen = no_clf.disambiguate_no_classifier(candidates, text, lang)
     # the heuristic finds no evidence for unseen units: keep a deterministic pick

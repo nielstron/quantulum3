@@ -323,26 +323,21 @@ def parse_unit(item, unit, slash, lang="en_US"):
 ###############################################################################
 def disambiguation_context(item, text, end=None, orig_text=None, shifts=None):
     """
-    Context of a regex hit for the disambiguation backends: the quantity span
-    from the number to `end`, the end of the unit being disambiguated (so not
-    trailing words of the match such as "and", which the regex may read as
-    units), in two forms:
-    - "normalized": the parser's preprocessed `text` (spelled-out numbers as
-      digits, see model_disambiguation.normalize),
-    - "raw": the original text with the span mapped back through `shifts`
-      (from substitute_values), if `orig_text` and `shifts` are given.
-    A backend uses the form it was trained with (Backend.text_mode).
+    Context of a regex hit for the disambiguation backend: ``(text, span)``
+    from the number to `end` (the end of the unit being disambiguated, so not
+    trailing words of the match). When `orig_text` and `shifts` (from
+    `substitute_values`) are given, the span is mapped back into the raw
+    original text.
     """
     span = (item.start(), item.end() if end is None else end)
-    context = {"normalized": (text, span)}
     if orig_text is not None and shifts is not None:
         start, stop = span[0] - shifts[span[0]], span[1] - shifts[span[1] - 1]
         while start < stop and orig_text[start].isspace():
             start += 1
         while stop > start and orig_text[stop - 1].isspace():
             stop -= 1
-        context["raw"] = (orig_text, (start, stop))
-    return context
+        return orig_text, (start, stop)
+    return text, span
 
 
 def get_unit(

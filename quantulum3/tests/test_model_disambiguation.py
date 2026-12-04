@@ -43,38 +43,17 @@ class SpanTest(unittest.TestCase):
         self.assertEqual(backend.calls[0][1], text)
         self.assertEqual([text[s:e] for s, e in spans], ["15 minutes", "31 minutes"])
 
-    def test_backend_sees_normalized_text(self):
-        # the parser substitutes spelled-out numbers ("ninety" -> "90.0");
-        # the backends see exactly md.normalize(text), which training uses too
+    def test_backend_sees_original_text_and_span(self):
+        # spelled-out numbers ("ninety") are mapped back to their original span
         backend = RecordingBackend("minute")
         md.set_backend(backend)
         text = "One orbit takes about ninety minutes, the next one 92 minutes."
         self.assertEqual([q.unit.name for q in p.parse(text)], ["minute", "minute"])
         calls = [c for c in backend.calls if c[0] == "minutes"]
-        norm = md.normalize(text)[0]
-        self.assertTrue(all(call[1] == norm for call in calls))
-        self.assertEqual(
-            [norm[s:e] for _, _, _, (s, e) in calls], ["90.0 minutes", "92 minutes"]
-        )
-
-    def test_raw_backend_sees_original_text(self):
-        backend = RecordingBackend("minute")
-        backend.text_mode = "raw"
-        md.set_backend(backend)
-        text = "One orbit takes about ninety minutes, the next one 92 minutes."
-        p.parse(text)
-        calls = [c for c in backend.calls if c[0] == "minutes"]
         self.assertTrue(all(call[1] == text for call in calls))
         self.assertEqual(
             [text[s:e] for _, _, _, (s, e) in calls], ["ninety minutes", "92 minutes"]
         )
-
-    def test_normalize_maps_span(self):
-        text = "It took ninety minutes and 3 hours."
-        norm, span = md.normalize(text, (8, 22))
-        self.assertEqual(norm[span[0] : span[1]], "90.0 minutes")
-        norm, span = md.normalize(text, (27, 34))
-        self.assertEqual(norm[span[0] : span[1]], "3 hours")
 
     def test_entity_gets_span(self):
         # entities are only disambiguated for unnamed unit combinations
@@ -99,12 +78,12 @@ class HelperTest(unittest.TestCase):
     def test_window_keeps_quantity(self):
         text = "x" * 5000 + " 15 minutes " + "y" * 5000
         start = text.index("15 minutes")
-        cut, span = md.window(text, (start, start + 10), "minutes", 700)
+        cut, span = md.window(text, (start, start + 10), 700)
         self.assertEqual(cut[span[0] : span[1]], "15 minutes")
         self.assertLessEqual(len(cut), 700)
 
     def test_window_without_span(self):
-        cut, span = md.window("a b c 3 kt", None, "kt", 100)
+        cut, span = md.window("a b c 3 kt", None, 100)
         self.assertEqual((cut, span), ("a b c 3 kt", None))
 
 

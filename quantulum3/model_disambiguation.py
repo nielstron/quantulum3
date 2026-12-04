@@ -103,22 +103,14 @@ def model_dir(name="potion", lang="en_US") -> Path:
 
 
 ###############################################################################
-def window(
-    text: str, span: Optional[Tuple[int, int]], surface: Optional[str], max_chars: int
-):
+def window(text: str, span: Optional[Tuple[int, int]], max_chars: int):
     """
-    Cut `text` to about `max_chars` characters centred on the quantity.
-    Returns (text, span relative to the cut text). Without a span, centre on
-    the first occurrence of `surface` (and return span None).
+    Pre-crop long texts to about `max_chars` characters centred on `span` so
+    the tokenizer does not have to scan an entire document for a ±48-token
+    window. Returns ``(text, span relative to the cut text)``.
     """
     if span is None:
-        pos = text.find(surface) if surface else -1
-        if len(text) <= max_chars:
-            return text, None
-        if pos < 0:
-            return text[:max_chars], None
-        start = max(0, pos - max_chars // 2)
-        return text[start : start + max_chars], None
+        return (text[:max_chars], None) if len(text) > max_chars else (text, None)
     start, end = span
     if len(text) > max_chars:
         half = max(0, (max_chars - (end - start)) // 2)
@@ -126,36 +118,6 @@ def window(
         text = text[cut : end + half]
         start, end = start - cut, end - cut
     return text, (start, end)
-
-
-def normalize(text: str, span: Optional[Tuple[int, int]] = None, lang: str = "en_US"):
-    """
-    The parser's own preprocessing (clean_text + spelled-out numbers to
-    digits, e.g. "ninety minutes" -> "90.0 minutes"), with `span` mapped into
-    the result.
-    """
-    from . import parser
-
-    cleaned = parser.clean_text(text, lang)  # keeps character positions
-    values = parser.extract_spellout_values(cleaned, lang)
-    final, _ = parser.substitute_values(cleaned, values)
-    if span is None:
-        return final, None
-
-    def forward(x, end):
-        shift = 0
-        for v in values:
-            a, b = v["old_span"]
-            delta = len(v["new_surface"]) - (b - a)
-            if (x > b) if end else (x >= b):
-                shift += delta
-            elif (a < x <= b) if end else (a <= x < b):
-                return a + shift + (len(v["new_surface"]) if end else 0)
-            else:
-                break
-        return x + shift
-
-    return final, (forward(span[0], False), forward(span[1], True))
 
 
 def _scores_to_choice(scores):
@@ -176,9 +138,6 @@ def _token_case(s: str) -> int:
 ###############################################################################
 class Backend(ABC):
     name = "backend"
-    # which text form the backend was trained on: "normalized" (the parser's
-    # preprocessed text, see normalize) or "raw" (the text as written)
-    text_mode = "normalized"
 
     @abstractmethod
     def choose(
@@ -230,7 +189,6 @@ class PotionBackend(Backend):
     MAX_REL = 48
     MAX_SPAN = 16
     MAX_CHARS = 1500
-    text_mode = "raw"
 
     def __init__(self, model_dir, threads: int = 4):
         import numpy as np
@@ -257,7 +215,6 @@ class PotionBackend(Backend):
             if cfg_path.exists()
             else {}
         )
-        self.text_mode = cfg.get("text_mode", "raw")
         self.use_case = cfg.get("use_case", True)
 
     @staticmethod
@@ -281,7 +238,7 @@ class PotionBackend(Backend):
         """
         import numpy as np
 
-        text, span = window(text, span, None, max_chars or cls.MAX_CHARS)
+        text, span = window(text, span, max_chars or cls.MAX_CHARS)
         enc = tokenizer.encode(text, add_special_tokens=False)
         ids, offsets = enc.ids, enc.offsets
         if not ids:
@@ -444,9 +401,7 @@ def train_potion(
         np.float32
     )
 
-    examples = pair_augment(
-        training_examples(lang, usage=usage, normalized=False), lang=lang
-    )
+    examples = pair_augment(training_examples(lang, usage=usage), lang=lang)
     competitors = {}
     for _, cands in clf.ambiguous_units(lang):
         names = sorted(c.name for c in cands)
@@ -712,36 +667,34 @@ def _train_file(name, lang):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
-def training_examples(
-    lang="en_US", wiki=None, usage=None, max_chars: int = 1500, normalized: bool = True
-):
+def training_examples(lang="en_US", wiki=None, usage=None, max_chars: int = 1500):
     """
     Examples {text, label, span, surface} for potion from the training files
     in quantulum3/_lang/<lang>/train/:
-    - usage.json (text, unit, surface, quantity): usage sentences, keep the
-      position of their quantity,
-    - wiki.json: Wikipedia pages, split into paragraphs (no position).
-    Not used: train.json (40 hand-written templates with a "{quantity}"
-    placeholder but no unit surface, superseded by usage.json) and
-    similars.json (GloVe neighbour word lists, not sentences).
+    - usage.json (text, unit, surface, quantity): usage sentences, keeping the
+      character span of their quantity,
+    - wiki.json: cleaned Wikipedia pages, split into paragraphs (no span).
     `wiki` / `usage` replace the respective file (e.g. for held-out splits).
-    normalized=False keeps the text as written (for backends with
-    text_mode "raw").
     """
-
-    def prep(text, span):
-        return normalize(text, span, lang) if normalized else (text, span)
-
     examples = []
     for ex in _train_file("usage.json", lang) if usage is None else usage:
-        text, span = prep(ex["text"], locate_quantity(ex["text"], ex["quantity"]))
+        span = locate_quantity(ex["text"], ex["quantity"])
         examples.append(
-            {"text": text, "label": ex["unit"], "surface": ex["surface"], "span": span}
+            {
+                "text": ex["text"],
+                "label": ex["unit"],
+                "surface": ex["surface"],
+                "span": span,
+            }
         )
     for page in _train_file("wiki.json", lang) if wiki is None else wiki:
         for paragraph in wiki_paragraphs(page["text"]):
-            text, _ = prep(paragraph[:max_chars], None)
             examples.append(
-                {"text": text, "label": page["unit"], "surface": None, "span": None}
+                {
+                    "text": paragraph[:max_chars],
+                    "label": page["unit"],
+                    "surface": None,
+                    "span": None,
+                }
             )
     return examples

@@ -97,7 +97,7 @@ include-package-data = true
 include = ["quantulum3*"]
 
 [tool.setuptools.package-data]
-quantulum3 = ["*.json", "*.joblib", "_lang/**/*.json", "_lang/**/*.txt", "_lang/**/*.joblib", "_lang/**/*.safetensors", "_lang/**/*.npz", "_lang/**/*.onnx", "_lang/**/*.md"]
+quantulum3 = ["*.json", "_lang/**/*.json", "_lang/**/*.txt", "_lang/**/*.onnx", "_lang/**/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = [
