@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantulum3"
-version = "0.10.0"
+version = "0.11.0"
 description = "Extract quantities from unstructured text."
 readme = "README.md"
 license = "MIT"
