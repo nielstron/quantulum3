@@ -244,12 +244,14 @@ directory to the parser:
 parser.parse(<text>, classifier_path="path/to/model_dir")
 ```
 
-If you want to create a new or different `similars.json`, install `pymagnitude`.
+To pretrain a backbone from scratch on web text (FineWeb-Edu + Wikipedia), fine-tune, and evaluate on the held-out test sets in `data/test/`:
 
-For the extraction of nearest neighbours from a vector word representation file, 
-use `scripts/extract_vere.py`. It automatically extracts the `k` nearest neighbours
-in vector space of the vector representation for each of the possible surfaces
-of the ambiguous units. The resulting neighbours are stored in `quantulum3/similars.json`
+```bash
+uv run --extra train --with pyarrow python scripts/pretrain_potion.py prep --out work/web
+uv run --extra train --with pyarrow python scripts/pretrain_potion.py pretrain --out work/web --name web2-wide --steps 100000 --train-emb 1.0
+uv run --extra train python scripts/train_potion.py --init work/web/web2-wide.pt
+uv run --extra potion python scripts/eval_potion.py
+```
 and automatically included for training.
 
 The file provided should be in `.magnitude` format as other formats are first

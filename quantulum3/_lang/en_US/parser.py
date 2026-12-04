@@ -426,9 +426,7 @@ def build_quantity(
                 orig_text,
                 lang,
                 classifier_path,
-                context=dict(
-                    parser.disambiguation_context(item, text), raw=(orig_text, span)
-                ),
+                context=(orig_text, span),
             )
         else:
             unit = units_.names["dimensionless"]
