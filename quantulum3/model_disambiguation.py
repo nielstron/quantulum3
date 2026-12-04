@@ -288,7 +288,7 @@ def _build_pat_torch(n_labels, emb, cfg=None):
     import torch
     from torch import nn
 
-    cfg = dict(d=256, layers=4, heads=8, ff=1024, **(cfg or {}))
+    cfg = {"d": 256, "layers": 4, "heads": 8, "ff": 1024, **(cfg or {})}
     D, LAYERS, HEADS, FF = cfg["d"], cfg["layers"], cfg["heads"], cfg["ff"]
     max_rel, max_span = PotionBackend.MAX_REL, PotionBackend.MAX_SPAN
 
