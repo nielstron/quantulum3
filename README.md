@@ -183,8 +183,6 @@ realistic sentences and cleaned Wikipedia paragraphs:
 |---|---|---|---|---|
 | potion attention, int8 ONNX | `pip install quantulum3[potion]` | 11 MB | ~1.1 ms | 90.3% |
 
-Accuracy on 688 real web sentences with an ambiguous unit (±2.2 points; the previous TF-IDF classifier: 64.2%).
-
 With the model files present (built by `scripts/build.py`), quantulum3 uses
 `potion` automatically when `onnxruntime` and `tokenizers` are installed, and
 otherwise falls back to the word-overlap heuristic. To choose explicitly:
