@@ -34,7 +34,7 @@ Or with `uv`:
 uv add quantulum3
 ```
 
-When units need to be disambiguated, a compact neural classifier (`quantulum3[potion]` / `quantulum3[classifier]`) can be used
+When units need to be disambiguated, a compact neural classifier (`quantulum3[potion]`) can be used
 (see [Disambiguation](#disambiguation)).
 
 ### Usage
