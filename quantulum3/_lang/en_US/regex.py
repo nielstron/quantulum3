@@ -80,7 +80,7 @@ NUMBER_WORD = r"(?:\b(?:%s)[ \t]+%s|{numberwords_regex})" % (
 # Pattern for extracting word based numbers
 TEXT_PATTERN = rf"""            # Pattern for extracting mixed digit-spelled num
     (?:
-        (?<![a-zA-Z0-9+.-])    # lookbehind, avoid "Area51"
+        {{number_lookbehind}}    # avoid "Area51"
         {{number_pattern_no_groups}}
     )?
     [, ]?{NUMBER_WORD}
@@ -95,6 +95,10 @@ UNCERTAINTIES = {"plus minus", "plus or minus"}
 CONJUNCTIONS = {"and", "or", "but"}
 
 POWERS = {"squared": 2, "cubed": 3}
-EXPONENTS_REGEX = r"(?:(?:\^?\-?[0-9{{superscripts}}]+)?(?:\ (?:{powers}))?)".format(
-    powers="|".join(POWERS.keys())
+# Exponents of units are single digits up to 5 ("m2", "s-1", "m^4", "m²"), so
+# "R200" or "$5" after a number are no powers
+EXPONENTS_REGEX = (
+    r"(?:(?:\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?(?:\ (?:{powers}))?)".format(
+        powers="|".join(POWERS.keys())
+    )
 )

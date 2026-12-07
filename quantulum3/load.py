@@ -448,7 +448,9 @@ class Units(object):
         self.names = {}
         self.symbols, self.symbols_lower = defaultdict(set), defaultdict(set)
         self.surfaces, self.surfaces_lower = defaultdict(set), defaultdict(set)
-        self.prefix_symbols = defaultdict(set)
+        self.prefix_symbols, self.prefix_symbols_lower = defaultdict(set), defaultdict(
+            set
+        )
         self.lang = lang
 
         unit_dict = defaultdict(dict)
@@ -498,6 +500,7 @@ class Units(object):
             self.symbols_lower[symbol.lower()].add(obj)
             if unit["entity"] == "currency":
                 self.prefix_symbols[symbol].add(obj)
+                self.prefix_symbols_lower[symbol.lower()].add(obj)
 
         for surface in unit.get("surfaces", []):
             self.surfaces[surface].add(obj)

@@ -410,11 +410,17 @@ def get_unit(
                 slash = any(i in operator for i in reg.division_operators(lang))
             # Determine which unit follows
             if unit:
-                unit_surface, power = parse_unit(item, unit, slash, lang)
+                # the prefix may be spaced from the amount ("$ 100")
+                unit_surface, power = parse_unit(item, unit.strip(), slash, lang)
                 end = item.end(group_units[index])
                 context = disambiguation_context(item, text, end, orig_text, shifts)
                 base = dis.disambiguate_unit(
-                    unit_surface, text, lang, classifier_path, context=context
+                    unit_surface,
+                    text,
+                    lang,
+                    classifier_path,
+                    context=context,
+                    prefix=index == 0,
                 )
                 derived += [{"base": base, "power": power, "surface": unit_surface}]
                 unit_ends.append(end)

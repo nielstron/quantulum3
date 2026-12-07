@@ -118,6 +118,10 @@ def extract_spellout_values(text):
     """
     values = []
     number_candidates = []
+    currency_amount = re.compile(
+        r"\s*(?:%s)[+-]?[.\d]" % reg.currency_prefix_regex(lang), re.IGNORECASE
+    )
+    only_digits = re.compile(reg.number_pattern_no_groups(lang), re.VERBOSE)
     for range in reg.text_pattern_reg(lang).finditer(text):
         for seq, span in split_spellout_sequence(range.group(0), range.span()):
             number_candidates.append((seq, span))
@@ -137,7 +141,12 @@ def extract_spellout_values(text):
         try:
             is_negative = False
             surface, span = clean_surface(seq, span)
-            if not surface:
+            # only digits ("200.00" of "R200.00 and"): keep the written form
+            if not surface or only_digits.fullmatch(surface):
+                continue
+            # A number word before a currency amount counts it ("a $5 hat",
+            # "one R200 fine") or is part of its symbol ("A$50")
+            if currency_amount.match(text, span[1]):
                 continue
             curr = result = 0
             first_number = True
