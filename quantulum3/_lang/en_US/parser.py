@@ -19,6 +19,40 @@ _LOGGER = logging.getLogger(__name__)
 _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
 
 
+@load.cached
+def after_amount_regex(prefix=False):
+    """
+    Regex of the end of a text that is an amount: a number with an optional
+    scale ("$5bn "), a currency sign or code ("25 USD "). With prefix, only an
+    amount after its currency symbol (group "symbol") and a space ("$10 ").
+    """
+    if prefix:
+        return re.compile(
+            r"(?P<symbol>%s)[\d.,]*\d\w{0,3}\s+\Z" % reg.currency_prefix_regex(lang),
+            re.IGNORECASE,
+        )
+    signs, letters = reg.currency_prefixes(lang)
+    return re.compile(
+        r"(?:\d\w{0,3}|%s|(?-i:%s))\s*\Z" % ("|".join(signs), "|".join(letters))
+    )
+
+
+def is_minus(text, position, symbol):
+    """
+    Whether the character at `position`, before the currency `symbol` of an
+    amount, is its minus: not the dash of "$100-$200", "$10 -$20" (an amount
+    with the same symbol before), "price--$5--", ":-₹500" or "+/-$5"
+    """
+    if position < 0 or text[position] not in "-−":
+        return False
+    if re.match(r"[\w.,)\]/+:\-–—−]", text[max(0, position - 1) : position]):
+        return False
+    before = after_amount_regex(prefix=True).search(
+        text, max(0, position - 40), position
+    )
+    return not before or before["symbol"].strip() != symbol.strip()
+
+
 ###############################################################################
 def clean_surface(surface, span):
     """
@@ -121,6 +155,12 @@ def extract_spellout_values(text):
     currency_amount = re.compile(
         r"\s*(?:%s)[+-]?[.\d]" % reg.currency_prefix_regex(lang), re.IGNORECASE
     )
+    # "a" after a scaled amount divides it ("$5m a year", "$5-10m a year")
+    scaled_amount = re.compile(
+        r"(?:%s)[+-]?[\d.,]+(?:-[\d.,]+)?%s\ \Z"
+        % (reg.currency_prefix_regex(lang), reg.money_scale_regex(lang)),
+        re.IGNORECASE,
+    )
     only_digits = re.compile(reg.number_pattern_no_groups(lang), re.VERBOSE)
     for range in reg.text_pattern_reg(lang).finditer(text):
         for seq, span in split_spellout_sequence(range.group(0), range.span()):
@@ -147,6 +187,10 @@ def extract_spellout_values(text):
             # A number word before a currency amount counts it ("a $5 hat",
             # "one R200 fine") or is part of its symbol ("A$50")
             if currency_amount.match(text, span[1]):
+                continue
+            if surface.lower() in ["a", "an"] and scaled_amount.search(
+                text, max(0, span[0] - 40), span[0]
+            ):
                 continue
             curr = result = 0
             first_number = True
@@ -299,17 +343,35 @@ def build_quantity(
         span = (span[0], span[1] - 1)
         _LOGGER.debug('\tCorrect for "1990s" pattern')
 
-    # Usually "1am", "5.12 pm" stand for the time, not pico- or attometer
+    # Usually "1am", "5.12 pm", "10:30 AM" stand for the time, not pico- or
+    # attometer
     if (
         len(unit.dimensions) == 1
-        and ("pm" == item.group("unit1") or "am" == item.group("unit1"))
+        and item.group("unit1") in ["am", "pm", "AM", "PM"]
         and unit.entity.name == "length"
-        and re.fullmatch(r"\d(\.\d\d)?", item.group("value"))
+        and (
+            re.fullmatch(r"\d(\.\d\d)?", item.group("value"))
+            or text[max(0, item.start("value") - 1) : item.start("value")] == ":"
+        )
     ):
         _LOGGER.debug("\tCorrect for am/pm time pattern")
         return
 
+    # A minus right before the currency symbol: "-$5", "(−€20)", "-$5/month"
+    if (
+        len(values) == 1
+        and item.group("prefix")
+        and units_.names[unit.dimensions[0]["base"]].entity.name == "currency"
+        and is_minus(orig_text, span[0] - 1, item.group("prefix"))
+        and values[0] > 0
+    ):
+        span = (span[0] - 1, span[1])
+        surface = orig_text[span[0]] + surface
+        values[0] = -values[0]
+
     # When it comes to currencies, some users prefer the format ($99.99) instead of -$99.99
+    # But not a conversion after an amount ("$5bn (£4bn)", "25 USD (€20)"), an
+    # aside with a scale ("Bridge Projects ($2.5B)") or a plus ("(+5,00 €)")
     try:
         if (
             len(values) == 1
@@ -318,6 +380,9 @@ def build_quantity(
             and orig_text[span[0] - 1] == "("
             and orig_text[span[1]] == ")"
             and values[0] >= 0
+            and not surface.startswith("+")
+            and not item.group("money_scale")
+            and not after_amount_regex().search(orig_text, 0, span[0] - 1)
         ):
             span = (span[0] - 1, span[1] + 1)
             surface = "({})".format(surface)
@@ -474,7 +539,44 @@ def clean_text(text):
     # Replace genitives
     text = re.sub(r"(?<=\w)(\'s\b|s\')(?!\w)", "  ", text)
 
+    # Currency amounts in European formats, in English with the same length
+    # (spans stay): "€ 1.234,56" -> "€ 1 234.56", "CHF 41'260" -> "CHF 41 260",
+    # and the other number of a range ("€ 40.000 - 50.000", "10,50 – 12,50 €")
+    groups = ["dot_before", "dot_after", "before", "letter_before", "rand_before"]
+    for match in reg.european_amount_regex(lang).finditer(text):
+        group = next(g for g in groups + ["after"] if match.group(g))
+        start, end = match.span(group)
+        number = match.group(group)
+        # the prefixed amounts read "5.-" themselves ("Fr. 5.-")
+        if group != "after" and re.search(r"[-–]\Z", number):
+            continue
+        text = text[:start] + english_number(number) + text[end:]
+        thousands = group.startswith("dot") or bool(re.search(r"\.\d{3}", number))
+        if group == "after" or group == "dot_after":
+            other = reg.european_range_regex(lang, thousands, before=True).search(
+                text, max(0, start - 40), start
+            )
+        else:
+            other = reg.european_range_regex(lang, thousands).match(text, end)
+        if other:
+            start, end = other.span("number")
+            text = text[:start] + english_number(other.group("number")) + text[end:]
+
     return text
+
+
+def english_number(number):
+    """
+    A number in a European format ("1.234,56", "41'260", "7.000", "5,-") in
+    English, with the same length ("1 234.56", "41 260", "7 000", "5.0")
+    """
+    whole = re.fullmatch(r"(.*)[.,][-–]", number)
+    if whole:
+        return re.sub(r"[.'’]", " ", whole[1]) + ".0"
+    decimal = re.fullmatch(r"(.*?)([.,])(\d{1,2})", number)
+    if decimal and (decimal[2] == "," or re.search("['’]", decimal[1])):
+        return re.sub(r"[.'’]", " ", decimal[1]) + "." + decimal[3]
+    return re.sub(r"[.'’]", " ", number)
 
 
 ###############################################################################
@@ -516,12 +618,74 @@ _BETWEEN_RANGE_PREFIX = re.compile(
 )
 
 
+@load.cached
+def range_regexes():
+    """
+    Regexes of the text around a dash between two amounts that is no range: an
+    amount before the first ("$5 - $10 - $15") or after the second, or an
+    equals sign ("$50 - $80 = -$30")
+    """
+    amount = r"[-–—]\s*(?:%s)?\d" % reg.currency_prefix_regex(lang)
+    return (
+        re.compile(r"(?:\d\w{0,3}\s*[-–—]|=)\s*\Z"),
+        re.compile(r"\s*(?:%s|=)" % amount, re.IGNORECASE),
+    )
+
+
+@load.cached
+def range_scales():
+    """
+    Scales at the end of an amount ("$30 million", "$100K"), and their regex
+    """
+    scales = {"hundred": 1e2, "thousand": 1e3, **reg.money_scales(lang)}
+    return scales, re.compile(
+        r"(?<=[\d\s])(%s)\Z"
+        % "|".join(re.escape(s) for s in sorted(scales, key=len, reverse=True))
+    )
+
+
+def range_bound(quantity1, quantity2):
+    """
+    The first amount of a range of a currency where only the second one has a
+    scale, with that scale: "$20" in "$20-$30 million", "$50" in "$50-$100K"
+    """
+    scales, scale_regex = range_scales()
+    scale = scale_regex.search(quantity2.surface)
+    if (
+        scale
+        and quantity1.unit.entity.name == "currency"
+        and quantity1.unit.name == quantity2.unit.name
+        and re.search(r"\d\Z", quantity1.surface)
+        and quantity1.value * scales[scale[1]] < quantity2.value
+    ):
+        return quantity1.with_vals(value=quantity1.value * scales[scale[1]])
+    return quantity1
+
+
 def is_ranged(quantity1, quantity2, context):
     """
     returns a new span if it is a range, and None otherwise.
     """
-    connective = context[quantity1.span[1] : quantity2.span[0]].strip().lower()
+    gap = context[quantity1.span[1] : quantity2.span[0]]
+    connective = gap.strip().lower()
     if connective == "to":
+        return (quantity1.span[0], quantity2.span[1])
+    # A dash between two amounts of one currency, rising: "$100-$200",
+    # "€80 – €120", "$7--$10" (a unit after both numbers is a range in the
+    # regex). Not in a list of amounts, a formula or the cells of a table
+    before, after = range_regexes()
+    if (
+        connective in ["-", "–", "—", "--"]
+        and quantity1.unit.entity.name == "currency"
+        and quantity1.unit.name == quantity2.unit.name
+        and quantity1.value < quantity2.value
+        and "\t" not in gap
+        and not re.fullmatch(r"\s*\n\s*\S+\s*\n\s*", gap)
+        and not before.search(
+            context, max(0, quantity1.span[0] - 40), quantity1.span[0]
+        )
+        and not after.match(context, quantity2.span[1])
+    ):
         return (quantity1.span[0], quantity2.span[1])
     if connective == "and":
         # The marker and its optional qualifier occupy at most three words.
