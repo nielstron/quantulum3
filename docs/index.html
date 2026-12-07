@@ -33,7 +33,8 @@ mark { color: transparent; border-radius: 2px; }
 .c3 { background: #ffd9e8; }
 .c4 { background: #e7ddff; }
 .c5 { background: #ffe1c4; }
-details { margin-top: 1rem; }
+details { margin-top: 0.75rem; }
+details pre code.hljs { padding: 0.75rem; background: #f6f8fa; border-radius: 6px; }
 @media (max-width: 45rem) {
   .panes { grid-template-columns: 1fr; height: auto; min-height: 0; }
   .editor, #output { height: 45vh; min-height: 12rem; }
@@ -55,13 +56,9 @@ Extract quantities (numbers with units) from text with
 </p>
 
 <div class="toolbar">
-<select id="example" aria-label="Examples">
+<select id="example" aria-label="Examples" disabled>
 <option value="" disabled>Examples…</option>
-<option value="At the market, 2 pounds of cheese cost me 30 pounds. The walk home took 15 minutes; later, through the telescope, the stars were only 15 minutes apart.
-
-Two thousand three hundred runners finished the twenty-one kilometre race, and the pool next to the finish holds 2.5 million litres of water. The sensor reads 20 ± 0.5 °C, and the room stays between 18 and 22 °C.
-
-The rocket accelerates at 30 m/s² and burns 2,500 kg of fuel per second, while our electric car&#x27;s battery stores 75 kWh and charges at 250 kW. The flat costs $350,000, the rent is €1,200 per month, and the laptop&#x27;s 2 TB drive reads at 550 MB/s. The pipe is 2&quot; wide, and the video clip lasts 2&quot;." selected>all features</option>
+<option id="all" selected>all features</option>
 <optgroup label="Ambiguous units">
 <option value="I paid 30 pounds for 2 pounds of cheese.">pounds: money or weight</option>
 <option value="The meeting took 15 minutes. Through the telescope, the stars are 15 minutes apart.">minutes: time or angle</option>
@@ -74,34 +71,54 @@ The rocket accelerates at 30 m/s² and burns 2,500 kg of fuel per second, while 
 <option value="The flat costs $350,000, the rent is €1,200 per month, and the hard drive stores 2 TB and reads at 550 MB/s.">currencies and data</option>
 </optgroup>
 </select>
-<label><input type="checkbox" id="full"> unit and entity details</label>
+<label><input type="checkbox" id="full" disabled> unit and entity details</label>
 <span id="status">Loading…</span>
 </div>
 
 <div class="panes">
 <div class="editor">
 <div id="backdrop" aria-hidden="true"></div>
-<textarea id="text" aria-label="Text" placeholder="Paste text here" spellcheck="false"></textarea>
+<textarea id="text" aria-label="Text" placeholder="Paste text here" spellcheck="false" readonly></textarea>
 </div>
 <pre id="output" class="hljs" aria-label="JSON" aria-live="polite"></pre>
 </div>
 
 <details>
 <summary>How does this work?</summary>
-<p>
-Everything runs in your browser and your text is not sent anywhere. The latest
-quantulum3 release is installed from PyPI into <a href="https://pyodide.org">Pyodide</a>
-(Python compiled to WebAssembly). The model that decides between units with the same
-name (e.g. minute vs. minute of arc, or pound sterling vs. pound-mass) runs in
-<a href="https://onnxruntime.ai/docs/tutorials/web/">onnxruntime-web</a>.
-The first visit downloads about 30 MB; later visits use the browser cache.
-</p>
-<p>
-Results match the Python package except, rarely, when the model's scores for two
-units are almost equal: the browser's int8 arithmetic can then tip the choice.
-Source: <a href="https://github.com/nielstron/quantulum3/tree/dev/docs">docs/</a>.
-</p>
+<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model.:</p>
+<ol>
+<li><b>Find numbers.</b> Detect spelled-out numbers ("twenty-one", "two thousand three hundred")
+and replace by digits.</li>
+<li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).</li>
+<li><b>Post-processing.</b> Interpret thousands separators, scales ("million"), fractions,
+	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).</li>
+<li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10MB model for disambiguation to disambiguate them..</li>
+</ol>
 </details>
+
+<details>
+<summary>Is this running in my browser?</summary>
+<p>
+Yes, all processing is running on your machine. A warmed up run takes around 1ms per quantity.</p>
+</details>
+
+<details>
+<summary>How do I install this?</summary>
+<p>quantulum3 needs Python 3.11 or newer:</p>
+<pre><code class="language-bash">pip install "quantulum3[potion]"
+# or
+uv add "quantulum3[potion]"</code></pre>
+<p>
+The <code>potion</code> extra installs the disambiguation model.
+</p>
+<pre><code class="language-python">from quantulum3 import parser
+
+quants = parser.parse("I want 2 liters of wine")
+quants[0].unit.name  # 'litre'
+quants[0].to_dict()  # the JSON shown above
+quants[0].to_dict(include_unit_dict=True, include_entity_dict=True)  # with details</code></pre>
+</details>
+<p>More in the <a href="https://github.com/nielstron/quantulum3#readme">README</a>.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js"></script>
 <script>
@@ -160,25 +177,33 @@ function renderOutput(quantities) {
   }).join("") + "]";
 }
 
+// quantities: [{span, json}] as computed for `text`
+function show(text, quantities) {
+  // spans count code points, JavaScript strings UTF-16 units
+  const utf16 = [0];
+  for (const ch of text) utf16.push(utf16.at(-1) + ch.length);
+  const marks = quantities.map((q, i) => ({start: utf16[q.span[0]], end: utf16[q.span[1]], i}));
+  shown = {text, marks};
+  renderOutput(quantities);
+  updateBackdrop();
+}
+
 worker.onmessage = ({data}) => {
   if ("status" in data) {
     $("status").textContent = data.status;
   } else if ("ready" in data) {
     $("status").textContent = "quantulum3 " + data.ready;
+    $("text").readOnly = false;
+    $("example").disabled = false;
+    $("full").disabled = false;
   } else {
     if ("error" in data) {
       shown = {text: data.text, marks: []};
       $("output").textContent = data.error;
+      updateBackdrop();
     } else {
-      const quantities = JSON.parse(data.json);
-      // spans count code points, JavaScript strings UTF-16 units
-      const utf16 = [0];
-      for (const ch of data.text) utf16.push(utf16.at(-1) + ch.length);
-      const marks = quantities.map((q, i) => ({start: utf16[q.span[0]], end: utf16[q.span[1]], i}));
-      shown = {text: data.text, marks};
-      renderOutput(quantities);
+      show(data.text, JSON.parse(data.json));
     }
-    updateBackdrop();
     busy = false;
     if (dirty) parse();
   }
@@ -197,9 +222,16 @@ $("example").addEventListener("change", () => {
 });
 $("full").addEventListener("change", parse);
 
-$("text").value = $("example").value;
-updateBackdrop();
-parse();  // answered as soon as quantulum3 has loaded
+hljs.highlightAll();  // the code in "How do I install this?"
+
+// while quantulum3 loads (typing is disabled until then), show the stored
+// result of the first example (scripts/demo_initial.py)
+fetch("initial.json").then((response) => response.json()).then((initial) => {
+  $("all").value = initial.text;
+  $("text").value = initial.text;
+  show(initial.text, initial.quantities);
+  parse();  // the live result, answered as soon as quantulum3 has loaded
+});
 </script>
 </body>
 </html>

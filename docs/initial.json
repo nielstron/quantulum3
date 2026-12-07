@@ -1,0 +1,138 @@
+{
+  "text": "At the market, 2 pounds of cheese cost me 30 pounds. The walk home took 15 minutes; later, through the telescope, the stars were only 15 minutes apart.\n\nTwo thousand three hundred runners finished the twenty-one kilometre race, and the pool next to the finish holds 2.5 million litres of water. The sensor reads 20 ± 0.5 °C, and the room stays between 18 and 22 °C.\n\nThe rocket accelerates at 30 m/s² and burns 2,500 kg of fuel per second, while our electric car's battery stores 75 kWh and charges at 250 kW. The flat costs $350,000, the rent is €1,200 per month, and the laptop's 2 TB drive reads at 550 MB/s. The pipe is 2\" wide, and the video clip lasts 2\".",
+  "quantities": [
+    {
+      "span": [
+        15,
+        23
+      ],
+      "json": "{\n  \"value\": 2.0,\n  \"unit\": \"pound-mass\",\n  \"entity\": \"mass\",\n  \"surface\": \"2 pounds\",\n  \"span\": [\n    15,\n    23\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        42,
+        51
+      ],
+      "json": "{\n  \"value\": 30.0,\n  \"unit\": \"pound sterling\",\n  \"entity\": \"currency\",\n  \"surface\": \"30 pounds\",\n  \"span\": [\n    42,\n    51\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        72,
+        82
+      ],
+      "json": "{\n  \"value\": 15.0,\n  \"unit\": \"minute\",\n  \"entity\": \"time\",\n  \"surface\": \"15 minutes\",\n  \"span\": [\n    72,\n    82\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        134,
+        144
+      ],
+      "json": "{\n  \"value\": 15.0,\n  \"unit\": \"minute of arc\",\n  \"entity\": \"angle\",\n  \"surface\": \"15 minutes\",\n  \"span\": [\n    134,\n    144\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        153,
+        179
+      ],
+      "json": "{\n  \"value\": 2300.0,\n  \"unit\": \"dimensionless\",\n  \"entity\": \"dimensionless\",\n  \"surface\": \"Two thousand three hundred\",\n  \"span\": [\n    153,\n    179\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        201,
+        221
+      ],
+      "json": "{\n  \"value\": 21.0,\n  \"unit\": \"kilometre\",\n  \"entity\": \"length\",\n  \"surface\": \"twenty-one kilometre\",\n  \"span\": [\n    201,\n    221\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        266,
+        284
+      ],
+      "json": "{\n  \"value\": 2500000.0,\n  \"unit\": \"litre\",\n  \"entity\": \"volume\",\n  \"surface\": \"2.5 million litres\",\n  \"span\": [\n    266,\n    284\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        312,
+        323
+      ],
+      "json": "{\n  \"value\": 20.0,\n  \"unit\": \"degree Celsius\",\n  \"entity\": \"temperature\",\n  \"surface\": \"20 ± 0.5 °C\",\n  \"span\": [\n    312,\n    323\n  ],\n  \"uncertainty\": 0.5,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        344,
+        364
+      ],
+      "json": "{\n  \"value\": 20.0,\n  \"unit\": \"degree Celsius\",\n  \"entity\": \"temperature\",\n  \"surface\": \"between 18 and 22 °C\",\n  \"span\": [\n    344,\n    364\n  ],\n  \"uncertainty\": 2.0,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        393,
+        400
+      ],
+      "json": "{\n  \"value\": 30.0,\n  \"unit\": \"metre per square second\",\n  \"entity\": \"acceleration\",\n  \"surface\": \"30 m/s²\",\n  \"span\": [\n    393,\n    400\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        411,
+        419
+      ],
+      "json": "{\n  \"value\": 2500.0,\n  \"unit\": \"kilogram\",\n  \"entity\": \"mass\",\n  \"surface\": \"2,500 kg\",\n  \"span\": [\n    411,\n    419\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        480,
+        486
+      ],
+      "json": "{\n  \"value\": 75.0,\n  \"unit\": \"kilowatt hour\",\n  \"entity\": \"energy\",\n  \"surface\": \"75 kWh\",\n  \"span\": [\n    480,\n    486\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        502,
+        508
+      ],
+      "json": "{\n  \"value\": 250.0,\n  \"unit\": \"kilowatt\",\n  \"entity\": \"power\",\n  \"surface\": \"250 kW\",\n  \"span\": [\n    502,\n    508\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        525,
+        533
+      ],
+      "json": "{\n  \"value\": 350000.0,\n  \"unit\": \"dollar\",\n  \"entity\": \"currency\",\n  \"surface\": \"$350,000\",\n  \"span\": [\n    525,\n    533\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        547,
+        563
+      ],
+      "json": "{\n  \"value\": 1200.0,\n  \"unit\": \"euro per month\",\n  \"entity\": \"unknown\",\n  \"surface\": \"€1,200 per month\",\n  \"span\": [\n    547,\n    563\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        582,
+        586
+      ],
+      "json": "{\n  \"value\": 2.0,\n  \"unit\": \"terabyte\",\n  \"entity\": \"data storage\",\n  \"surface\": \"2 TB\",\n  \"span\": [\n    582,\n    586\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        602,
+        610
+      ],
+      "json": "{\n  \"value\": 550.0,\n  \"unit\": \"megabyte per second\",\n  \"entity\": \"data transfer rate\",\n  \"surface\": \"550 MB/s\",\n  \"span\": [\n    602,\n    610\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        624,
+        626
+      ],
+      "json": "{\n  \"value\": 2.0,\n  \"unit\": \"inch\",\n  \"entity\": \"length\",\n  \"surface\": \"2\\\"\",\n  \"span\": [\n    624,\n    626\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    },
+    {
+      "span": [
+        658,
+        660
+      ],
+      "json": "{\n  \"value\": 2.0,\n  \"unit\": \"second\",\n  \"entity\": \"time\",\n  \"surface\": \"2\\\"\",\n  \"span\": [\n    658,\n    660\n  ],\n  \"uncertainty\": null,\n  \"lang\": \"en_US\"\n}"
+    }
+  ]
+}
