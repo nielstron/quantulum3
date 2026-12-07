@@ -85,14 +85,14 @@ Extract quantities (numbers with units) from text with
 
 <details>
 <summary>How does this work?</summary>
-<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model.:</p>
+<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model:</p>
 <ol>
 <li><b>Find numbers.</b> Detect spelled-out numbers ("twenty-one", "two thousand three hundred")
 and replace by digits.</li>
 <li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).</li>
 <li><b>Post-processing.</b> Interpret thousands separators, scales ("million"), fractions,
 	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).</li>
-<li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10MB model for disambiguation to disambiguate them..</li>
+<li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10 MB model to disambiguate them.</li>
 </ol>
 </details>
 
