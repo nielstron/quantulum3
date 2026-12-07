@@ -11,6 +11,8 @@ and their units from unstructured text. It is able to disambiguate between simil
 looking units (e.g. "minutes" of time or of arc) from the context of each quantity, with a small
 fine-tuned language model.
 
+Try it in your browser in the [online demo](https://nielstron.github.io/quantulum3/).
+
 This is the Python 3 compatible fork of [recastrodiaz\'
 fork](https://github.com/recastrodiaz/quantulum) of [grhawks\'
 fork](https://github.com/grhawk/quantulum) of [the original by Marco

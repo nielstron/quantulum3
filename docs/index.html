@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quantulum3 demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css">
+<style>
+body { max-width: 75rem; margin: 0 auto; padding: 1rem; font-family: system-ui, sans-serif; }
+h1 { margin-bottom: 0.5rem; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1.5rem 0 0.5rem; }
+#status { color: #59636e; }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; height: 60vh; min-height: 18rem; }
+.editor { position: relative; }
+#backdrop, #text, #output {
+  box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0.75rem;
+  border: 1px solid #d0d7de; border-radius: 6px;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* the highlights are drawn on a copy of the text behind the transparent textarea */
+#backdrop, #text {
+  position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+#backdrop { color: transparent; background: #fff; }
+#text { background: transparent; resize: none; }
+#output { overflow: auto; background: #f6f8fa; }
+mark { color: transparent; border-radius: 2px; }
+.q { display: block; border-radius: 4px; }
+.c0 { background: #fff1a8; }
+.c1 { background: #cfe6ff; }
+.c2 { background: #d3f4d1; }
+.c3 { background: #ffd9e8; }
+.c4 { background: #e7ddff; }
+.c5 { background: #ffe1c4; }
+details { margin-top: 1rem; }
+@media (max-width: 45rem) {
+  .panes { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .editor, #output { height: 45vh; min-height: 12rem; }
+}
+</style>
+</head>
+<body>
+<h1>quantulum3</h1>
+<p>
+<a href="https://github.com/nielstron/quantulum3/actions/workflows/ci.yml"><img src="https://github.com/nielstron/quantulum3/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://coveralls.io/github/nielstron/quantulum3?branch=master"><img src="https://coveralls.io/repos/github/nielstron/quantulum3/badge.svg?branch=master" alt="Coverage Status"></a>
+<a href="https://pypi.org/project/quantulum3/"><img src="https://badge.fury.io/py/quantulum3.svg" alt="PyPI version"></a>
+<img src="https://img.shields.io/pypi/pyversions/quantulum3.svg" alt="PyPI - Python Version">
+<a href="https://pypi.org/project/quantulum3/"><img src="https://img.shields.io/pypi/status/quantulum3.svg" alt="PyPI - Status"></a>
+</p>
+<p>
+Extract quantities (numbers with units) from text with
+<a href="https://github.com/nielstron/quantulum3">quantulum3</a>.
+</p>
+
+<div class="toolbar">
+<select id="example" aria-label="Examples">
+<option value="" disabled>Examples…</option>
+<option value="At the market, 2 pounds of cheese cost me 30 pounds. The walk home took 15 minutes; later, through the telescope, the stars were only 15 minutes apart.
+
+Two thousand three hundred runners finished the twenty-one kilometre race, and the pool next to the finish holds 2.5 million litres of water. The sensor reads 20 ± 0.5 °C, and the room stays between 18 and 22 °C.
+
+The rocket accelerates at 30 m/s² and burns 2,500 kg of fuel per second, while our electric car&#x27;s battery stores 75 kWh and charges at 250 kW. The flat costs $350,000, the rent is €1,200 per month, and the laptop&#x27;s 2 TB drive reads at 550 MB/s. The pipe is 2&quot; wide, and the video clip lasts 2&quot;." selected>all features</option>
+<optgroup label="Ambiguous units">
+<option value="I paid 30 pounds for 2 pounds of cheese.">pounds: money or weight</option>
+<option value="The meeting took 15 minutes. Through the telescope, the stars are 15 minutes apart.">minutes: time or angle</option>
+<option value="The pipe is 2&quot; wide, and the video clip lasts 2&quot;.">": inch or second</option>
+</optgroup>
+<optgroup label="More">
+<option value="Two thousand three hundred runners finished the twenty-one kilometre race. The pool holds 2.5 million litres of water.">spelled-out numbers</option>
+<option value="The sensor reads 20 ± 0.5 °C, and the room stays between 18 and 22 °C.">ranges and uncertainty</option>
+<option value="The rocket accelerates at 30 m/s² and burns 2,500 kg of fuel per second. The battery stores 75 kWh and charges at 250 kW.">compound units</option>
+<option value="The flat costs $350,000, the rent is €1,200 per month, and the hard drive stores 2 TB and reads at 550 MB/s.">currencies and data</option>
+</optgroup>
+</select>
+<label><input type="checkbox" id="full"> unit and entity details</label>
+<span id="status">Loading…</span>
+</div>
+
+<div class="panes">
+<div class="editor">
+<div id="backdrop" aria-hidden="true"></div>
+<textarea id="text" aria-label="Text" placeholder="Paste text here" spellcheck="false"></textarea>
+</div>
+<pre id="output" class="hljs" aria-label="JSON" aria-live="polite"></pre>
+</div>
+
+<details>
+<summary>How does this work?</summary>
+<p>
+Everything runs in your browser and your text is not sent anywhere. The latest
+quantulum3 release is installed from PyPI into <a href="https://pyodide.org">Pyodide</a>
+(Python compiled to WebAssembly). The model that decides between units with the same
+name (e.g. minute vs. minute of arc, or pound sterling vs. pound-mass) runs in
+<a href="https://onnxruntime.ai/docs/tutorials/web/">onnxruntime-web</a>.
+The first visit downloads about 30 MB; later visits use the browser cache.
+</p>
+<p>
+Results match the Python package except, rarely, when the model's scores for two
+units are almost equal: the browser's int8 arithmetic can then tip the choice.
+Source: <a href="https://github.com/nielstron/quantulum3/tree/dev/docs">docs/</a>.
+</p>
+</details>
+
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const worker = new Worker("worker.js", {type: "module"});  // starts loading quantulum3 right away
+
+// parse as you type: at most one request in flight, then the latest text
+let busy = false, dirty = false;
+function parse() {
+  if (busy) {
+    dirty = true;
+    return;
+  }
+  busy = true;
+  dirty = false;
+  worker.postMessage({text: $("text").value, full: $("full").checked});
+}
+
+// highlighted quantities: UTF-16 offsets into shown.text, i = index of the result
+let shown = {text: "", marks: []};
+const COLORS = 6;
+const escape = (s) => s.replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
+
+// move the marks along with edits made since they were computed, drop edited ones
+function updateBackdrop() {
+  const old = shown.text, now = $("text").value;
+  let a = 0;
+  while (a < old.length && a < now.length && old[a] === now[a]) a++;
+  let b = 0;
+  while (b < old.length - a && b < now.length - a && old.at(-1 - b) === now.at(-1 - b)) b++;
+  const oldEnd = old.length - b, shift = now.length - old.length;
+  const marks = shown.marks
+    .filter((m) => m.end <= a || m.start >= oldEnd)
+    .map((m) => (m.start >= oldEnd ? {...m, start: m.start + shift, end: m.end + shift} : m));
+  shown = {text: now, marks};
+  let html = "", pos = 0;
+  for (const m of marks) {
+    html += escape(now.slice(pos, m.start));
+    html += `<mark class="c${m.i % COLORS}">${escape(now.slice(m.start, m.end))}</mark>`;
+    pos = m.end;
+  }
+  html += escape(now.slice(pos)) + (now.endsWith("\n") ? " " : "");
+  $("backdrop").innerHTML = html;
+  $("backdrop").scrollTop = $("text").scrollTop;
+}
+
+function renderOutput(quantities) {
+  if (!quantities.length) {
+    $("output").textContent = "[]";
+    return;
+  }
+  $("output").innerHTML = "[" + quantities.map((q, i) => {
+    const chunk = q.json.replace(/^/gm, "  ") + (i < quantities.length - 1 ? "," : "");
+    const html = hljs.highlight(chunk, {language: "json"}).value;
+    return `<span class="q c${i % COLORS}">${html}</span>`;
+  }).join("") + "]";
+}
+
+worker.onmessage = ({data}) => {
+  if ("status" in data) {
+    $("status").textContent = data.status;
+  } else if ("ready" in data) {
+    $("status").textContent = "quantulum3 " + data.ready;
+  } else {
+    if ("error" in data) {
+      shown = {text: data.text, marks: []};
+      $("output").textContent = data.error;
+    } else {
+      const quantities = JSON.parse(data.json);
+      // spans count code points, JavaScript strings UTF-16 units
+      const utf16 = [0];
+      for (const ch of data.text) utf16.push(utf16.at(-1) + ch.length);
+      const marks = quantities.map((q, i) => ({start: utf16[q.span[0]], end: utf16[q.span[1]], i}));
+      shown = {text: data.text, marks};
+      renderOutput(quantities);
+    }
+    updateBackdrop();
+    busy = false;
+    if (dirty) parse();
+  }
+};
+
+$("text").addEventListener("input", () => {
+  $("example").value = "";
+  updateBackdrop();
+  parse();
+});
+$("text").addEventListener("scroll", () => { $("backdrop").scrollTop = $("text").scrollTop; });
+$("example").addEventListener("change", () => {
+  $("text").value = $("example").value;
+  updateBackdrop();
+  parse();
+});
+$("full").addEventListener("change", parse);
+
+$("text").value = $("example").value;
+updateBackdrop();
+parse();  // answered as soon as quantulum3 has loaded
+</script>
+</body>
+</html>
