@@ -275,6 +275,22 @@ class TestKarat(unittest.TestCase):
         )
 
 
+class TestTonneMultiples(unittest.TestCase):
+    def test_tonne_multiples_compete_with_tnt_equivalents(self):
+        """kt, Mt, Gt and kilo-/mega-/gigaton(ne) are mass or TNT-equivalent energy."""
+        u = units("en_US")
+        for prefix, symbol in (("kilo", "kt"), ("mega", "Mt"), ("giga", "Gt")):
+            tnt, mass = prefix + "ton", prefix + "tonne"
+            with self.subTest(symbol=symbol):
+                self.assertEqual(u.names[tnt].entity.name, "energy")
+                self.assertEqual(u.names[mass].entity.name, "mass")
+                self.assertLessEqual({tnt, mass}, {c.name for c in u.symbols[symbol]})
+                for surface in (tnt, mass, tnt + "s", mass + "s"):
+                    self.assertEqual(
+                        {tnt, mass}, {c.name for c in u.surfaces[surface]}, surface
+                    )
+
+
 ###############################################################################
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

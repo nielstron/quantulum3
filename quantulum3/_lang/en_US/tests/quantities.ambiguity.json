@@ -439,6 +439,46 @@
         "surface": "45.52 carats"
       }
     ]
+  },
+  {
+    "req": "France produced 707 kt of PVC that year.",
+    "res": [
+      {
+        "value": 707,
+        "unit": "kilotonne",
+        "surface": "707 kt"
+      }
+    ]
+  },
+  {
+    "req": "Global fossil CO2 emissions reached 37 Gt last year.",
+    "res": [
+      {
+        "value": 37,
+        "unit": "gigatonne",
+        "surface": "37 Gt"
+      }
+    ]
+  },
+  {
+    "req": "The bomb dropped on Hiroshima had a yield of about 15 kt.",
+    "res": [
+      {
+        "value": 15,
+        "unit": "kiloton",
+        "surface": "15 kt"
+      }
+    ]
+  },
+  {
+    "req": "The Tsar Bomba test released about 50 Mt, the largest explosion ever.",
+    "res": [
+      {
+        "value": 50,
+        "unit": "megaton",
+        "surface": "50 Mt"
+      }
+    ]
   }
 ]
 
