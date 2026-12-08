@@ -36,7 +36,7 @@ def _choose(surface, text, candidates, lang, context, classifier_path):
 
 ###############################################################################
 def disambiguate_unit(
-    unit_surface, text, lang="en_US", classifier_path=None, context=None
+    unit_surface, text, lang="en_US", classifier_path=None, context=None, prefix=False
 ):
     """
     Resolve ambiguity between units with same names, symbols or abbreviations.
@@ -44,15 +44,22 @@ def disambiguate_unit(
         of the default backend
     :param context: the quantity's position for the model backends, see
         parser.disambiguation_context
+    :param prefix: the symbol is written before the amount, so it is a
+        currency ("R200" is rand, not roentgen)
     :returns (str) unit name of the resolved unit
     """
     units_ = load.units(lang)
-    candidates = (
-        units_.surfaces.get(unit_surface)
-        or units_.symbols.get(unit_surface)
-        or units_.surfaces_lower.get(unit_surface.lower())
-        or units_.symbols_lower.get(unit_surface.lower())
-    )
+    if prefix:
+        candidates = units_.prefix_symbols.get(
+            unit_surface
+        ) or units_.prefix_symbols_lower.get(unit_surface.lower())
+    else:
+        candidates = (
+            units_.surfaces.get(unit_surface)
+            or units_.symbols.get(unit_surface)
+            or units_.surfaces_lower.get(unit_surface.lower())
+            or units_.symbols_lower.get(unit_surface.lower())
+        )
     if not candidates:
         return "unk"
     if len(candidates) == 1:

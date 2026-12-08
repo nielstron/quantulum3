@@ -71,6 +71,10 @@ def is_ranged(quantity1, quantity2, context, lang="en_US"):
     return _get_parser(lang).is_ranged(quantity1, quantity2, context)
 
 
+def range_bound(quantity1, quantity2, lang="en_US"):
+    return _get_parser(lang).range_bound(quantity1, quantity2)
+
+
 ###############################################################################
 def split_range(value, range_seperator):
     values = value.split(range_seperator)
@@ -156,6 +160,12 @@ def get_values(item, lang="en_US"):
             raise ValueError("{} is not a number".format(values[0]), e)
     else:
         values = [float(re.sub(r"-$", "", value)) * factors[0]]
+
+    # A scale after a currency amount: "$5m", "$2-3bn"
+    if item.group("money_scale"):
+        scale = reg.money_scales(lang)[item.group("money_scale").strip()]
+        values = [v * scale for v in values]
+        uncertainty = None if uncertainty is None else uncertainty * scale
 
     _LOGGER.debug("\tUncertainty: %s", uncertainty)
     _LOGGER.debug("\tValues: %s", values)
@@ -410,11 +420,17 @@ def get_unit(
                 slash = any(i in operator for i in reg.division_operators(lang))
             # Determine which unit follows
             if unit:
-                unit_surface, power = parse_unit(item, unit, slash, lang)
+                # the prefix may be spaced from the amount ("$ 100")
+                unit_surface, power = parse_unit(item, unit.strip(), slash, lang)
                 end = item.end(group_units[index])
                 context = disambiguation_context(item, text, end, orig_text, shifts)
                 base = dis.disambiguate_unit(
-                    unit_surface, text, lang, classifier_path, context=context
+                    unit_surface,
+                    text,
+                    lang,
+                    classifier_path,
+                    context=context,
+                    prefix=index == 0,
                 )
                 derived += [{"base": base, "power": power, "surface": unit_surface}]
                 unit_ends.append(end)
@@ -452,7 +468,8 @@ def get_surface(shifts, orig_text, item, text, unit_shortening=0):
     surface = orig_text[real_span[0] : real_span[1]]
     _LOGGER.debug('\tShifted span: %s ("%s")', real_span, surface)
 
-    while any(surface.endswith(i) for i in [" ", "-"]):
+    # dashes and minus signs are "-" in the cleaned text
+    while any(surface.endswith(i) for i in [" ", "-", "–", "−"]):
         surface = surface[:-1]
         real_span = (real_span[0], real_span[1] - 1)
 
@@ -510,7 +527,9 @@ def clean_text(text, lang="en_US"):
     """
 
     # Replace a few nasty unicode characters with their ASCII equivalent
+    # (no-break and thin spaces between thousands: "1\u202f234,56 €")
     maps = {"×": "x", "–": "-", "−": "-"}
+    maps.update({space: " " for space in "\u00a0\u202f\u2009\u2007"})
     for element in maps:
         text = text.replace(element, maps[element])
 
@@ -543,15 +562,17 @@ def handle_consecutive_quantities(quantities, context):
         if skip_next:
             skip_next = False
             continue
-        range_span = is_ranged(q1, q2, context)
+        # "$20-$30 million" is 20 to 30 million
+        bound = range_bound(q1, q2)
+        range_span = is_ranged(bound, q2, context)
         if range_span:
             if q1.unit.name == q2.unit.name or q1.unit.name == "dimensionless":
                 if (
                     q1.uncertainty is None
                     and q2.uncertainty is None
-                    and q1.value != q2.value
+                    and bound.value != q2.value
                 ):
-                    a, b = (q1, q2) if q2.value > q1.value else (q2, q1)
+                    a, b = (bound, q2) if q2.value > bound.value else (q2, bound)
                     value = (a.value + b.value) / 2.0
                     uncertainty = b.value - value
                     surface = context[range_span[0] : range_span[1]]

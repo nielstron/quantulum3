@@ -1614,5 +1614,893 @@
         "uncertainty": 39
       }
   ]
-}
+},
+  {
+    "req": "The fondue cost Fr. 200 and the wine SFr. 45.50.",
+    "res": [
+      {
+        "value": 200,
+        "unit": "swiss franc",
+        "surface": "Fr. 200"
+      },
+      {
+        "value": 45.5,
+        "unit": "swiss franc",
+        "surface": "SFr. 45.50"
+      }
+    ]
+  },
+  {
+    "req": "Lunch was Fr 25, dinner Fr.80.",
+    "res": [
+      {
+        "value": 25,
+        "unit": "swiss franc",
+        "surface": "Fr 25"
+      },
+      {
+        "value": 80,
+        "unit": "swiss franc",
+        "surface": "Fr.80"
+      }
+    ]
+  },
+  {
+    "req": "A taxi in Cape Town costs R200.00 and a stadium seat R1,500.",
+    "res": [
+      {
+        "value": 200,
+        "unit": "south african rand",
+        "surface": "R200.00"
+      },
+      {
+        "value": 1500,
+        "unit": "south african rand",
+        "surface": "R1,500"
+      }
+    ]
+  },
+  {
+    "req": "The new clinic cost R1.5 million, the old one cost R2,750,000.",
+    "res": [
+      {
+        "value": 1500000,
+        "unit": "south african rand",
+        "surface": "R1.5 million"
+      },
+      {
+        "value": 2750000,
+        "unit": "south african rand",
+        "surface": "R2,750,000"
+      }
+    ]
+  },
+  {
+    "req": "The ticket costs R 350.00 or R12.50.",
+    "res": [
+      {
+        "value": 350,
+        "unit": "south african rand",
+        "surface": "R 350.00"
+      },
+      {
+        "value": 12.5,
+        "unit": "south african rand",
+        "surface": "R12.50"
+      }
+    ]
+  },
+  {
+    "req": "Prices start at $ 100, USD 250 or CHF120.",
+    "res": [
+      {
+        "value": 100,
+        "unit": "dollar",
+        "surface": "$ 100"
+      },
+      {
+        "value": 250,
+        "unit": "united states dollar",
+        "surface": "USD 250"
+      },
+      {
+        "value": 120,
+        "unit": "swiss franc",
+        "surface": "CHF120"
+      }
+    ]
+  },
+  {
+    "req": "The rent is € 900, about GBP 780 or ZAR 18 000.",
+    "res": [
+      {
+        "value": 900,
+        "unit": "euro",
+        "surface": "€ 900"
+      },
+      {
+        "value": 780,
+        "unit": "pound sterling",
+        "surface": "GBP 780"
+      },
+      {
+        "value": 18000,
+        "unit": "south african rand",
+        "surface": "ZAR 18 000"
+      }
+    ]
+  },
+  {
+    "req": "The flight was A$50 cheaper than the NZ$ 80 fare.",
+    "res": [
+      {
+        "value": 50,
+        "unit": "australian dollar",
+        "surface": "A$50"
+      },
+      {
+        "value": 80,
+        "unit": "new zealand dollar",
+        "surface": "NZ$ 80"
+      }
+    ]
+  },
+  {
+    "req": "He paid a R2,000 fine, a USD 50 fee and one $5 tip.",
+    "res": [
+      {
+        "value": 2000,
+        "unit": "south african rand",
+        "surface": "R2,000"
+      },
+      {
+        "value": 50,
+        "unit": "united states dollar",
+        "surface": "USD 50"
+      },
+      {
+        "value": 5,
+        "unit": "dollar",
+        "surface": "$5"
+      }
+    ]
+  },
+  {
+    "req": "Notes worth $100 and $200 were found.",
+    "res": [
+      {
+        "value": 100,
+        "unit": "dollar",
+        "surface": "$100"
+      },
+      {
+        "value": 200,
+        "unit": "dollar",
+        "surface": "$200"
+      }
+    ]
+  },
+  {
+    "req": "The bike cost between $100 and $200.",
+    "res": [
+      {
+        "value": 150,
+        "unit": "dollar",
+        "surface": "between $100 and $200",
+        "uncertainty": 50
+      }
+    ]
+  },
+  {
+    "req": "It costs $100 USD, or R1,100 a month.",
+    "res": [
+      {
+        "value": 100,
+        "unit": "dollar",
+        "surface": "$100"
+      },
+      {
+        "value": 1100,
+        "unit": "south african rand per month",
+        "surface": "R1,100 a month",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "south african rand",
+            "power": 1,
+            "surface": "R"
+          },
+          {
+            "base": "month",
+            "power": -1,
+            "surface": "month"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Cash and cash equivalents $ 45,366 $ 42,954",
+    "res": [
+      {
+        "value": 45366,
+        "unit": "dollar",
+        "surface": "$ 45,366"
+      },
+      {
+        "value": 42954,
+        "unit": "dollar",
+        "surface": "$ 42,954"
+      }
+    ]
+  },
+  {
+    "req": "The GSX-R1000 sells for R250,000.",
+    "res": [
+      {
+        "value": 250000,
+        "unit": "south african rand",
+        "surface": "R250,000"
+      }
+    ]
+  },
+  {
+    "req": "The beam has a moment of 3 m^4.",
+    "res": [
+      {
+        "value": 3,
+        "unit": "metre to the 4",
+        "surface": "3 m^4",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "metre",
+            "power": 4,
+            "surface": "m"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Use the R2 bucket next to the C4 drive and the CHF3 tank.",
+    "res": []
+  },
+  {
+    "req": "Refill it with R410A, not R134a.",
+    "res": []
+  },
+  {
+    "req": "Mount R15 tires on the R1200 bike.",
+    "res": []
+  },
+  {
+    "req": "The shop is open Mo - Fr 10 - 18 and entry costs Fr. 15.",
+    "res": [
+      {
+        "value": 14,
+        "unit": "dimensionless",
+        "surface": "10 - 18",
+        "uncertainty": 4
+      },
+      {
+        "value": 15,
+        "unit": "swiss franc",
+        "surface": "Fr. 15"
+      }
+    ]
+  },
+  {
+    "req": "The deal is worth $5m, the fund $2.5bn.",
+    "res": [
+      {
+        "value": 5000000,
+        "unit": "dollar",
+        "surface": "$5m"
+      },
+      {
+        "value": 2500000000,
+        "unit": "dollar",
+        "surface": "$2.5bn"
+      }
+    ]
+  },
+  {
+    "req": "It pays $5m a year plus ₹3 crore and £1.2 bn.",
+    "res": [
+      {
+        "value": 5000000,
+        "unit": "dollar per year",
+        "surface": "$5m a year",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "dollar",
+            "power": 1,
+            "surface": "$"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ]
+      },
+      {
+        "value": 30000000,
+        "unit": "indian rupee",
+        "surface": "₹3 crore"
+      },
+      {
+        "value": 1200000000,
+        "unit": "pound sterling",
+        "surface": "£1.2 bn"
+      }
+    ]
+  },
+  {
+    "req": "The loss was -$5 per share, after (−€20) in fees.",
+    "res": [
+      {
+        "value": -5,
+        "unit": "dollar",
+        "surface": "-$5"
+      },
+      {
+        "value": -20,
+        "unit": "euro",
+        "surface": "−€20"
+      }
+    ]
+  },
+  {
+    "req": "Tickets cost $100-$200, rooms €80–€120.",
+    "res": [
+      {
+        "value": 150,
+        "unit": "dollar",
+        "surface": "$100-$200",
+        "uncertainty": 50
+      },
+      {
+        "value": 100,
+        "unit": "euro",
+        "surface": "€80–€120",
+        "uncertainty": 20
+      }
+    ]
+  },
+  {
+    "req": "The bag costs € 39,99 or 45,50 €, the car CHF 41'260.",
+    "res": [
+      {
+        "value": 39.99,
+        "unit": "euro",
+        "surface": "€ 39,99"
+      },
+      {
+        "value": 45.5,
+        "unit": "euro",
+        "surface": "45,50 €"
+      },
+      {
+        "value": 41260,
+        "unit": "swiss franc",
+        "surface": "CHF 41'260"
+      }
+    ]
+  },
+  {
+    "req": "The flat sells for R$ 1.522,20 and the plot for € 7.000.",
+    "res": [
+      {
+        "value": 1522.2,
+        "unit": "brazilian real",
+        "surface": "R$ 1.522,20"
+      },
+      {
+        "value": 7000,
+        "unit": "euro",
+        "surface": "€ 7.000"
+      }
+    ]
+  },
+  {
+    "req": "A coffee is USD 5 and a cake Fr. 5.- here.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "united states dollar",
+        "surface": "USD 5"
+      },
+      {
+        "value": 5,
+        "unit": "swiss franc",
+        "surface": "Fr. 5"
+      }
+    ]
+  },
+  {
+    "req": "The stadium cost R1.5bn, the clinic R2m.",
+    "res": [
+      {
+        "value": 1500000000,
+        "unit": "south african rand",
+        "surface": "R1.5bn"
+      },
+      {
+        "value": 2000000,
+        "unit": "south african rand",
+        "surface": "R2m"
+      }
+    ]
+  },
+  {
+    "req": "It costs 99 €.",
+    "res": [
+      {
+        "value": 99,
+        "unit": "euro",
+        "surface": "99 €"
+      }
+    ]
+  },
+  {
+    "req": "Prices fell from $200 - $100.",
+    "res": [
+      {
+        "value": 200,
+        "unit": "dollar",
+        "surface": "$200"
+      },
+      {
+        "value": 100,
+        "unit": "dollar",
+        "surface": "$100"
+      }
+    ]
+  },
+  {
+    "req": "It could cost $5bn (£4bn); the net loss was ($1,200).",
+    "res": [
+      {
+        "value": 5000000000,
+        "unit": "dollar",
+        "surface": "$5bn"
+      },
+      {
+        "value": 4000000000,
+        "unit": "pound sterling",
+        "surface": "£4bn"
+      },
+      {
+        "value": -1200,
+        "unit": "dollar",
+        "surface": "($1,200)"
+      }
+    ]
+  },
+  {
+    "req": "Pay €24,40VAT excluded, or £3.500,00Add to cart.",
+    "res": [
+      {
+        "value": 24.4,
+        "unit": "euro",
+        "surface": "€24,40"
+      },
+      {
+        "value": 3500,
+        "unit": "pound sterling",
+        "surface": "£3.500,00"
+      }
+    ]
+  },
+  {
+    "req": "Os lances vão de R$ 500 a R$ 3.300.",
+    "res": [
+      {
+        "value": 500,
+        "unit": "brazilian real",
+        "surface": "R$ 500"
+      },
+      {
+        "value": 3300,
+        "unit": "brazilian real",
+        "surface": "R$ 3.300"
+      }
+    ]
+  },
+  {
+    "req": "His INR 3 was stable, and the fee is EUR 0%.",
+    "res": [
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      },
+      {
+        "value": 0,
+        "unit": "percentage",
+        "surface": "0%"
+      }
+    ]
+  },
+  {
+    "req": "Salaries run $50-$100K, budgets $20-$30 million.",
+    "res": [
+      {
+        "value": 75000,
+        "unit": "dollar",
+        "surface": "$50-$100K",
+        "uncertainty": 25000
+      },
+      {
+        "value": 25000000,
+        "unit": "dollar",
+        "surface": "$20-$30 million",
+        "uncertainty": 5000000
+      }
+    ]
+  },
+  {
+    "req": "Tickets run $7--$10, and the price--$25--includes dinner.",
+    "res": [
+      {
+        "value": 8.5,
+        "unit": "dollar",
+        "surface": "$7--$10",
+        "uncertainty": 1.5
+      },
+      {
+        "value": 25,
+        "unit": "dollar",
+        "surface": "$25"
+      }
+    ]
+  },
+  {
+    "req": "Prices: $5 - $10 - $15, accurate to +/-$2.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "dollar",
+        "surface": "$5"
+      },
+      {
+        "value": 10,
+        "unit": "dollar",
+        "surface": "$10"
+      },
+      {
+        "value": 15,
+        "unit": "dollar",
+        "surface": "$15"
+      },
+      {
+        "value": 2,
+        "unit": "dollar",
+        "surface": "$2"
+      }
+    ]
+  },
+  {
+    "req": "Total Amount:-₹1,250, change -$5/month.",
+    "res": [
+      {
+        "value": 1250,
+        "unit": "indian rupee",
+        "surface": "₹1,250"
+      },
+      {
+        "value": -5,
+        "unit": "dollar per month",
+        "surface": "-$5/month",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "dollar",
+            "power": 1,
+            "surface": "$"
+          },
+          {
+            "base": "month",
+            "power": -1,
+            "surface": "month"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Profit = $50 - $80 = -$30",
+    "res": [
+      {
+        "value": 50,
+        "unit": "dollar",
+        "surface": "$50"
+      },
+      {
+        "value": 80,
+        "unit": "dollar",
+        "surface": "$80"
+      },
+      {
+        "value": -30,
+        "unit": "dollar",
+        "surface": "-$30"
+      }
+    ]
+  },
+  {
+    "req": "Tickets cost $10 -$20 at the door.",
+    "res": [
+      {
+        "value": 15,
+        "unit": "dollar",
+        "surface": "$10 -$20",
+        "uncertainty": 5
+      }
+    ]
+  },
+  {
+    "req": "It costs ₹2 lakh crore, ₹12 Lakh or INR 25,000 Crores.",
+    "res": [
+      {
+        "value": 2000000000000,
+        "unit": "indian rupee",
+        "surface": "₹2 lakh crore"
+      },
+      {
+        "value": 1200000,
+        "unit": "indian rupee",
+        "surface": "₹12 Lakh"
+      },
+      {
+        "value": 250000000000,
+        "unit": "indian rupee",
+        "surface": "INR 25,000 Crores"
+      }
+    ]
+  },
+  {
+    "req": "The marginal R2m = 0.35 for $2m$ samples.",
+    "res": [
+      {
+        "value": 0.35,
+        "unit": "dimensionless",
+        "surface": "0.35"
+      }
+    ]
+  },
+  {
+    "req": "It cost $3million, earns $10mm/yr and €5 Mio.",
+    "res": [
+      {
+        "value": 3000000,
+        "unit": "dollar",
+        "surface": "$3million"
+      },
+      {
+        "value": 10000000,
+        "unit": "dollar per year",
+        "surface": "$10mm/yr",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "dollar",
+            "power": 1,
+            "surface": "$"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ]
+      },
+      {
+        "value": 5000000,
+        "unit": "euro",
+        "surface": "€5 Mio"
+      }
+    ]
+  },
+  {
+    "req": "It costs $5-10m a year.",
+    "res": [
+      {
+        "value": 7500000,
+        "unit": "dollar per year",
+        "surface": "$5-10m a year",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "dollar",
+            "power": 1,
+            "surface": "$"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ],
+        "uncertainty": 2500000
+      }
+    ]
+  },
+  {
+    "req": "He had CHF 6 months ago and CAD 1-2 years later.",
+    "res": [
+      {
+        "value": 6,
+        "unit": "month",
+        "surface": "6 months"
+      },
+      {
+        "value": 1.5,
+        "unit": "year",
+        "surface": "1-2 years",
+        "uncertainty": 0.5
+      }
+    ]
+  },
+  {
+    "req": "Fr. 9.–So. 11. August",
+    "res": [
+      {
+        "value": 9,
+        "unit": "dimensionless",
+        "surface": "9"
+      },
+      {
+        "value": 11,
+        "unit": "dimensionless",
+        "surface": "11"
+      }
+    ]
+  },
+  {
+    "req": "USD 1 = CNY 7.2 since the USD 3:4 peg ended.",
+    "res": [
+      {
+        "value": 1,
+        "unit": "united states dollar",
+        "surface": "USD 1"
+      },
+      {
+        "value": 7.2,
+        "unit": "chinese yuan",
+        "surface": "CNY 7.2"
+      },
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      },
+      {
+        "value": 4,
+        "unit": "dimensionless",
+        "surface": "4"
+      }
+    ]
+  },
+  {
+    "req": "Salary: € 40.000 - 50.000 per year, or 10,50 – 12,50 € per hour.",
+    "res": [
+      {
+        "value": 45000,
+        "unit": "euro per year",
+        "surface": "€ 40.000 - 50.000 per year",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "euro",
+            "power": 1,
+            "surface": "€"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ],
+        "uncertainty": 5000
+      },
+      {
+        "value": 11.5,
+        "unit": "euro per hour",
+        "surface": "10,50 – 12,50 € per hour",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "euro",
+            "power": 1,
+            "surface": "€"
+          },
+          {
+            "base": "hour",
+            "power": -1,
+            "surface": "hour"
+          }
+        ],
+        "uncertainty": 1
+      }
+    ]
+  },
+  {
+    "req": "It costs 5,- € or 1.234,- €, the balance is € -39,99.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "euro",
+        "surface": "5,- €"
+      },
+      {
+        "value": 1234,
+        "unit": "euro",
+        "surface": "1.234,- €"
+      },
+      {
+        "value": -39.99,
+        "unit": "euro",
+        "surface": "€ -39,99"
+      }
+    ]
+  },
+  {
+    "req": "The plant cost CHF 17,6 Mrd.",
+    "res": [
+      {
+        "value": 17600000000,
+        "unit": "swiss franc",
+        "surface": "CHF 17,6 Mrd"
+      }
+    ]
+  },
+  {
+    "req": "Doors open at 10:30 AM, entry is $5.",
+    "res": [
+      {
+        "value": 10,
+        "unit": "dimensionless",
+        "surface": "10"
+      },
+      {
+        "value": 5,
+        "unit": "dollar",
+        "surface": "$5"
+      }
+    ]
+  },
+  {
+    "req": "The GSX-R1.000 sells for R1.000 per item.",
+    "res": []
+  },
+  {
+    "req": "Rooms cost CHF 89.- or CHF 119-150.-, parking € 125,- € 20,00.",
+    "res": [
+      {
+        "value": 89,
+        "unit": "swiss franc",
+        "surface": "CHF 89"
+      },
+      {
+        "value": 134.5,
+        "unit": "swiss franc",
+        "surface": "CHF 119-150",
+        "uncertainty": 15.5
+      },
+      {
+        "value": 125,
+        "unit": "euro",
+        "surface": "€ 125"
+      },
+      {
+        "value": 20,
+        "unit": "euro",
+        "surface": "€ 20,00"
+      }
+    ]
+  }
 ]

@@ -23,6 +23,9 @@ Turn the given float into a pronouncable string
 groups contained in the following example pattern. Also braces that are to be
 contained in the resulting regular expression untampered should be escaped (see below on how this is done)
 
+`number_lookbehind` will be replaced by a lookbehind that keeps numbers from
+starting inside a word ("Area51"), except after a currency symbol ("R200").
+
 `number_pattern_no_groups` will be replaced by the below number pattern with
 no regex groups inserted.
 
@@ -31,7 +34,7 @@ regex.py) with `|`, resulting in an "either or" decision for the regex engine.
 
 ```pythonregexp
 (?:
-    (?<![a-zA-Z0-9+.-])    # lookbehind, avoid "Area51"
+    {number_lookbehind}    # avoid "Area51"
     {number_pattern_no_groups}
 )?
 [ -]?(?:{numberwords_regex})
