@@ -5530,13 +5530,6 @@
   "source": "fineweb-edu"
  },
  {
-  "text": "The storage lifetime of the Ni$^-$ ion-beam was measured to be close to five minutes at a ring temperature of 13 K.",
-  "surface": "K",
-  "quantity": "13 K",
-  "gold": "kelvin",
-  "source": "arxiv"
- },
- {
   "text": "These sweet, 14K rose gold-plated sterling silver earrings let a fashionista honor her feminine side.",
   "surface": "K",
   "quantity": "14K",
@@ -7329,13 +7322,6 @@
   "source": "fineweb-edu"
  },
  {
-  "text": "At this rate OCC would be much less than 1/10th of what it is now and the extra nuclear generation, from 1980 to 2015, would have substituted for 85,000 TWh[i] of mostly coal-generated electricity globally and avoided approximately 85 Gt CO2[ii] and 5 million fatalities[iii] from pollution.",
-  "surface": "Gt",
-  "quantity": "85 Gt",
-  "gold": "gigatonne",
-  "source": "fineweb-edu"
- },
- {
   "text": "Under this approach, global cumulative emissions by 2050 are estimated to range from 850 up to 1100Gt of CO2.",
   "surface": "Gt",
   "quantity": "1100Gt",
@@ -7796,13 +7782,6 @@
   "quantity": "600 gigaton",
   "gold": "gigatonne",
   "source": "wikipedia"
- },
- {
-  "text": "“The world’s 20 largest, publicly traded energy corporations, though, have promised their shareholders profits from selling 1,541 gigatons of carbon over the next 50 years, according to the London School of Economics.",
-  "surface": "gigatons",
-  "quantity": "1,541 gigatons",
-  "gold": "gigatonne",
-  "source": "fineweb-edu"
  },
  {
   "text": "Rather than increase carbon dioxide emissions by 3.5 gigatons each year through 2030, as current policies would allow, the analysis determined that wind energy could replace 640 GW of coal-fired power.",
@@ -8855,13 +8834,6 @@
   "source": "wikipedia"
  },
  {
-  "text": "The JUNO observatory, a 20 kt liquid scintillator currently under construction in China, will be able to detect atmospheric neutrinos , given the large fiducial volume and the excellent energy resolution.",
-  "surface": "kt",
-  "quantity": "20 kt",
-  "gold": "kilotonne",
-  "source": "arxiv"
- },
- {
   "text": "Together with the turbojet engine, this was designed to provide the required climb performance as well as the ability to fight at a speed of 688 kt (792 mph; 1274.5 km/h) or Mach 1.20 for three minutes before descending in five minutes to land, refuel and rearm.",
   "surface": "kt",
   "quantity": "688 kt",
@@ -9503,6 +9475,55 @@
   "surface": "megatonnes",
   "quantity": "612 megatonnes",
   "gold": "megatonne",
+  "source": "fineweb-edu"
+ },
+ {
+  "text": "The KamLAND experiment uses a 1 kt detection mass, two orders of magnitude bigger than the previous largest experiment.",
+  "surface": "kt",
+  "quantity": "1 kt",
+  "gold": "kilotonne",
+  "source": "fineweb-edu"
+ },
+ {
+  "text": "Despite increased profit margins, domestic refined zinc output (including recycling) dropped slightly to 472.4 kt in December 2018, showing a decline from November.",
+  "surface": "kt",
+  "quantity": "472.4 kt",
+  "gold": "kilotonne",
+  "source": "fineweb"
+ },
+ {
+  "text": "As of 2020, SQM reported a capacity of 70kt of lithium carbonate with plans to expand to 150kt/y by 2020.",
+  "surface": "kt",
+  "quantity": "70kt",
+  "gold": "kilotonne",
+  "source": "wikipedia"
+ },
+ {
+  "text": "We propose the liquid-scintillator detector LENA (Low Energy Neutrino Astronomy) as a next-generation neutrino observatory on the scale of 50 kt.",
+  "surface": "kt",
+  "quantity": "50 kt",
+  "gold": "kilotonne",
+  "source": "arxiv"
+ },
+ {
+  "text": "We consider the possibilities of studying a supernova collapse neutrino burst at Baksan Neutrino Observatory (Institute for Nuclear Research, Russian Academy of Sciences) using the prposed 5-kt target-mass liquid scintillation spectrometer.",
+  "surface": "kt",
+  "quantity": "5-kt",
+  "gold": "kilotonne",
+  "source": "arxiv"
+ },
+ {
+  "text": "if all the currently mapped peat area was natural bog or fen) of approximately 140 kt CO2-equivalents per year.",
+  "surface": "kt",
+  "quantity": "140 kt",
+  "gold": "kilotonne",
+  "source": "fineweb-edu"
+ },
+ {
+  "text": ", the plant must store 0.21GW×73%×14h=7.8TJ heat in 26kt melting salt",
+  "surface": "kt",
+  "quantity": "26kt",
+  "gold": "kilotonne",
   "source": "fineweb-edu"
  }
 ]

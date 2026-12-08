@@ -64587,5 +64587,285 @@
   "surface": "k",
   "quantity": "24k",
   "source": "llm-real-ccwet"
+ },
+ {
+  "text": "It has a central detector used for neutrino detection, which consists of a spherical acrylic vessel containing 20 kt LS and about 18,000 20-inch PMTs to collect light from LS.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "We consider 50kt $\\times$ 10 years of ICAL running and WIMP masses between 10-100 GeV and present 90 \\% C.L.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "50kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "The Mosaic Company reported Total CO2e emissions (Direct + Indirect) for 31 December 2020 at 4,920 Kt (+340/+7.4% y-o-y).",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "4,920 Kt",
+  "source": "llm-real-wikipedia"
+ },
+ {
+  "text": "The planned 20-kt JUNO detector will provide an exciting opportunity to obtain a high statistics measurement, which will provide data to address several questions of geological importance.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20-kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "Rusal reported Total CO2e emissions (Direct + Indirect) for the twelve months ending 31 December 2020 at 28,604 Kt (+490/+1.7% y-o-y).",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "28,604 Kt",
+  "source": "llm-real-wikipedia"
+ },
+ {
+  "text": "We find that combined data from 10 kt liquid argon detector (3 years of nu + 3 years of nubar run), NOvA (6 years of nu + 6 years of nubar run) and T2K (5 years of nu run) can give a close to 2 sigma hint of hierarchy discovery for all values of deltacp.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "10 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "About 75 neutrino events are expected per day in 40 kt.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "40 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "Cette production sert à la synthèse de CVM et donc de PVC dont les capacités de production étaient en 2003 de 1445 kt.an-1, répartie sur 7 sites.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1445 kt",
+  "source": "llm-real-ccwet"
+ },
+ {
+  "text": "We show that the proposed 50 kt Magnetized Iron CALorimeter (MagICAL) detector under the India-based Neutrino Observatory (INO) project can play an important role in the indirect searches of Galactic diffuse dark matter in the neutrino and antineutrino mode separately.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "50 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "The simulation of muon transport to a depth of 4 km w.e, is performed in the MUSIC framework and the propagation of muons and secondary particles through to a cylindrical 20 kt LAr target is performed using Geant4.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "\"In addition, we are well-positioned to efficiently expand capacity at this facility in the future – above the 600kt announced today – to capture ongoing strong demand.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "600kt",
+  "source": "llm-real-fineweb"
+ },
+ {
+  "text": "Therefore, we further explore the improvement in the hierarchy and CP violation sensitivities due to the addition of a 10 kt liquid argon detector placed close to NOvA site.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "10 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "A variety of different experimental techniques is proposed and developed for the next generation oscillation experiments: a 20 kt scintillator detector for the reactor experiment JUNO, a 0.52 kt water-Cherenkov detector Hyper-Kamiokande, and a massive liquid argon time-projection chamber neutrino detector envisaged for the DUNE experiment.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "In particular, we show that the analysis that uses hadron energy information can distinguish the normal and inverted mass hierarchies with Deltachi^2 approx 9 with 10 years exposure at the 50 kt ICAL, which corresponds to about 40% improvement over the muon-only analysis.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "50 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "The steel yoke with a mass of 22.6 kt consists of two barrel layers of 0.5 m radial thickness and a 0.7-m-thick nose disk and four 0.6-m-thick end-cap disks each side.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "22.6 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "(i)LENF: the low-energy neutrino Factory, with a 10 GeV muon energy, decays per year and a single 100 kt mass MIND detector at a baseline of 2000 km.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "100 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "LBNO can give similar results with 10 kt detector mass.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "10 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "We also find that the sensitivity of the T2KK experiment on the neutrino mass hierarchy does not improve significantly by reducing the matter density error from 6% to 3%, since the measurement is limited by statistics for the minimum scenario of T2KK with SK at Kamioka anda 100 kt detector in Korea considered in this report.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "100 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "The fiducial mass of each, as defined for neutrino oscillation studies, is 17 kt and the active (instrumented) mass is 20 kt, resulting in a total active mass of 40 kt.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "17 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "Norilsk Nickel reported Total CO2e emissions (Direct + Indirect) for 31 December 2020 at 9,699 Kt (-253 /-2.5% y-o-y).",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "9,699 Kt",
+  "source": "llm-real-wikipedia"
+ },
+ {
+  "text": "The 20kt Liquid Scintillator (LS) JUNO detector is being constructed by the International Collaboration in China, with the primary goal of addressing the question of neutrino mass ordering (hierarchy).",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "As a result of these activities, Welsh peat soils are currently estimated to be generating 'anthropogenic' emissions of around 400 kt CO2-equivalents per year (equating to approximately 7% of all Welsh transport-related emissions).",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "400 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "Polyus Gold reported Total CO2e emissions (Direct + Indirect) for 31 December 2020 at 2,020 Kt (-380 /-15.8% y-o-y).",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "2,020 Kt",
+  "source": "llm-real-wikipedia"
+ },
+ {
+  "text": "Evraz reported Total CO2e emissions (Direct + Indirect) for 31 December 2020 at 43,620 Kt (+280/+0.6% y-o-y).",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "43,620 Kt",
+  "source": "llm-real-wikipedia"
+ },
+ {
+  "text": "La production de CVM sert ensuite à fabriquer du PVC et la France en a ainsi produit en 2003, 1 213 kt, répartie sur 7 sites de production (restructuration des sites du groupe Arkema).",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1 213 kt",
+  "source": "llm-real-ccwet"
+ },
+ {
+  "text": "The NOvA collaboration blended and delivered 8.8 kt (2.72M gal) of liquid scintillator as the active detector medium to its near and far detectors.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "8.8 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "The detector, located in the underground Gran Sasso Laboratory, consists of an emulsion/lead target with an average mass of about 1.2 kt, complemented by electronic detectors.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1.2 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "Neutrino factory with the exposure time of 500 kt-yr will be able to capture CPT violation with $ \\delta c_{31}\\geq 3.6\\times10^{-23} $ GeV at 3$ \\sigma $ level for NH and for IH with $ \\delta c_{31}\\geq 4\\times10^{-23} $ GeV at 3$ \\sigma $ level.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "500 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "(ii)BB100: a Beta Beam, with decays per year of Ne/He, a atmospheric background suppression, and a 500 kt water Cherenkov detector at Fréjus.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "500 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "The total charged current muon antineutrino event rate per year in a 34 kt liquid argon (200 kt water Cherenkov) detector will be 2200 events (13000 events) without oscillations with approximately 1% contamination of electron neutrinos and antineutrinos and 30% contamination of muon neutrinos.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "34 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "Under the UNECE Gothenburg Protocol and the National Emissions Ceilings Directive of the EU, the target of both these agreements is that NH3 emissions should not exceed 297 kt as NH3 by 2010, with a particular focus on reducing the extent of critical loads exceedance for acidification and eutrophication effects.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "297 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "> Between 2005 and 2008, end user CO2 emissions increased in West Wiltshire by 3%, from 1,623 kt to 1,676 kt.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1,623 kt to 1,676 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "- Located 4 km from Mine Roy-Ross with historic estimated resources1 of 130 Kt @ 42.5% BaSO4",
+  "unit": "kilotonne",
+  "surface": "Kt",
+  "quantity": "130 Kt",
+  "source": "llm-real-fineweb"
+ },
+ {
+  "text": "A location is under consideration at about 1.2 km equivalent water depth;   (3) A new LAr Imaging detector of at least 20 kt fiducial mass.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "20 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "We perform a detailed analysis for the prospects of detecting active-sterile oscillations involving a light sterile neutrino, over a large $\\Delta m^2_{41}$ range of $10^{-5}$ eV$^2$ to $10^2$ eV$^2$, using 10 years of atmospheric neutrino data expected from the proposed 50 kt magnetized ICAL detector at the INO.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "50 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "With this beam design, the total charged current muon neutrino event rate per year in a 34 kt liquid argon (200 kt water Cherenkov) detector will be 6000 events (35000 events) without oscillations with approximately 0.7% contamination of electron neutrinos and 4% contamination of muon antineutrinos.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "34 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "The Large Volume Detector (LVD) at INFN Laboratori Nazionali del Gran Sasso, Italy is a 1 kt liquid scintillator neutrino observatory mainly designed to study low energy neutrinos from Gravi- tational Stellar Collapses (GSC) with 100% efficiency over the entire Galaxy.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "> West Wiltshire produced 1,676 kt of end user CO2 in 2008, the highest for a local authority in Wiltshire and the fourth highest end user emissions in the South West.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "1,676 kt",
+  "source": "llm-real-fineweb-edu"
+ },
+ {
+  "text": "The steel yoke with a mass of 21 kt consists of two barrel layers of 0.5 m radial thickness, and 0.7 m thick nose disk, four 0.6 m thick end-cap disks, and three 0.8 m thick muon toroid disks each side.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "21 kt",
+  "source": "llm-real-arxiv"
+ },
+ {
+  "text": "Simultaneous, high-power operation of 8- and 60-GeV beams with a 200-kt water Cerenkov detector would provide sensitivity to nu_mu to nu_e oscillations at the second oscillation maximum.",
+  "unit": "kilotonne",
+  "surface": "kt",
+  "quantity": "200-kt",
+  "source": "llm-real-arxiv"
  }
 ]
