@@ -1336,27 +1336,31 @@
       "Celsius",
       "centigrade",
       "degree centigrade",
-      "degree Centigrade"
+      "degree Centigrade",
+      "degree C"
     ],
     "entity": "temperature",
     "URI": "Celsius",
     "dimensions": [],
     "symbols": [
       "C",
-      "\u00b0C"
+      "\u00b0C",
+      "deg C"
     ]
   },
   "degree fahrenheit": {
     "surfaces": [
       "degree fahrenheit",
-      "Fahrenheit"
+      "Fahrenheit",
+      "degree F"
     ],
     "entity": "temperature",
     "URI": "Fahrenheit",
     "dimensions": [],
     "symbols": [
       "F",
-      "\u00b0F"
+      "\u00b0F",
+      "deg F"
     ]
   },
   "degree rankine": {
@@ -3503,9 +3507,11 @@
     "dimensions": [],
     "symbols": [
       "\u2126",
-      "\u03a9"
+      "\u03a9",
+      "Ohm"
     ],
     "prefixes": [
+      "\u00b5",
       "m",
       "k",
       "M",

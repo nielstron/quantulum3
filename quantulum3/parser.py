@@ -370,6 +370,17 @@ def is_plural_ending(item, index, lang="en_US"):
     )
 
 
+def is_unit_word(unit_surface, lang="en_US"):
+    """
+    Whether a unit text is only a unit word ("stone"), not also a symbol.
+    """
+    units_ = load.units(lang)
+    lower = unit_surface.lower()
+    return (unit_surface in units_.surfaces or lower in units_.surfaces_lower) and not (
+        unit_surface in units_.symbols or lower in units_.symbols_lower
+    )
+
+
 def get_unit(
     item, text, lang="en_US", classifier_path=None, orig_text=None, shifts=None
 ):
@@ -394,6 +405,8 @@ def get_unit(
         derived, slash = [], False
         unit_ends = []  # end of each unit in `derived`, for the context span
         multiplication_operator = False
+        # units glued together since the last operator: (index, is a word)
+        glued = []
         for index in range(0, 5):
             unit = item.group(group_units[index])
             operator_index = None if index < 1 else group_operators[index - 1]
@@ -444,6 +457,28 @@ def get_unit(
             if unit:
                 # the prefix may be spaced from the amount ("$ 100")
                 unit_surface, power = parse_unit(item, unit.strip(), slash, lang)
+                # Only symbols are glued into compound units ("kWh"); unit
+                # words are separated ("newton metre"). A glued chain with a
+                # word is a plain word: "milestone", "keystone" (k-ey-stone)
+                word = is_unit_word(unit_surface, lang)
+                if index > 1 and operator is None and glued:
+                    glued.append((index, word))
+                    if any(w for _, w in glued):
+                        first = glued[0][0]
+                        cut = group_operators[first - 1]
+                        if item.group(cut) is None:
+                            cut = group_units[first]
+                        unit_shortening = item.end() - item.start(cut)
+                        del derived[len(derived) - (len(glued) - 1) :]
+                        del unit_ends[len(unit_ends) - (len(glued) - 1) :]
+                        _LOGGER.debug(
+                            "Unit word glued to a unit, cut the word: '{}'".format(
+                                text[item.start(group_units[first]) : item.end()]
+                            )
+                        )
+                        break
+                elif index > 0:
+                    glued = [(index, word)]
                 end = item.end(group_units[index])
                 if index < 4 and is_plural_ending(item, index + 1, lang):
                     end = item.end(group_units[index + 1])
