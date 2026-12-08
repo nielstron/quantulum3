@@ -366,6 +366,81 @@
     ]
   },
   {
+    "req": "She wore a 14kt white gold ring.",
+    "res": [
+      {
+        "value": 14,
+        "unit": "karat",
+        "surface": "14kt"
+      }
+    ]
+  },
+  {
+    "req": "The pendant is set in 18K yellow gold.",
+    "res": [
+      {
+        "value": 18,
+        "unit": "karat",
+        "surface": "18K"
+      }
+    ]
+  },
+  {
+    "req": "These hoop earrings are solid 14k gold.",
+    "res": [
+      {
+        "value": 14,
+        "unit": "karat",
+        "surface": "14k"
+      }
+    ]
+  },
+  {
+    "req": "He inherited his grandfather's 9ct gold signet ring.",
+    "res": [
+      {
+        "value": 9,
+        "unit": "karat",
+        "surface": "9ct"
+      }
+    ]
+  },
+  {
+    "req": "The ring holds a 1.5 ct diamond set in 18kt gold.",
+    "res": [
+      {
+        "value": 1.5,
+        "unit": "carat",
+        "surface": "1.5 ct"
+      },
+      {
+        "value": 18,
+        "unit": "karat",
+        "surface": "18kt"
+      }
+    ]
+  },
+  {
+    "req": "The chain is 9 carat gold, hallmarked in Birmingham.",
+    "res": [
+      {
+        "value": 9,
+        "unit": "karat",
+        "surface": "9 carat"
+      }
+    ]
+  },
+  {
+    "req": "The Hope Diamond weighs 45.52 carats.",
+    "res": [
+      {
+        "value": 45.52,
+        "unit": "carat",
+        "surface": "45.52 carats"
+      }
+    ]
+  },
+  {
     "req": "France produced 707 kt of PVC that year.",
     "res": [
       {
@@ -406,3 +481,4 @@
     ]
   }
 ]
+
