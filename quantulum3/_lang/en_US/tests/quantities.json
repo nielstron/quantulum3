@@ -1396,6 +1396,57 @@
     ]
   },
   {
+    "req": "The wrestler is 11st 6lb",
+    "res": [
+      {
+        "value": 11,
+        "unit": "stone",
+        "surface": "11st",
+        "entity": "mass"
+      },
+      {
+        "value": 6,
+        "unit": "pound-mass",
+        "surface": "6lb"
+      }
+    ]
+  },
+  {
+    "req": "The boxer weighed in at 10.5st",
+    "res": [
+      {
+        "value": 10.5,
+        "unit": "stone",
+        "surface": "10.5st",
+        "entity": "mass"
+      }
+    ]
+  },
+  {
+    "req": "She weighs 9 stone 4 pounds",
+    "res": [
+      {
+        "value": 9,
+        "unit": "stone",
+        "surface": "9 stone",
+        "entity": "mass"
+      },
+      {
+        "value": 4,
+        "unit": "pound-mass",
+        "surface": "4 pounds"
+      }
+    ]
+  },
+  {
+    "req": "It happened on the 11th, 12th and 13th of June",
+    "res": []
+  },
+  {
+    "req": "Our 101st and 22nd anniversaries",
+    "res": []
+  },
+  {
     "req": "There is a ⅓ cup of sauce and ½ tbsp of salt in this recipe.",
     "res": [
       {

@@ -1293,6 +1293,15 @@
     "entity": "volume",
     "URI": "Stere",
     "dimensions": [],
+    "symbols": []
+  },
+  "stone": {
+    "surfaces": [
+      "stone"
+    ],
+    "entity": "mass",
+    "URI": "Stone_(unit)",
+    "dimensions": [],
     "symbols": [
       "st"
     ]
