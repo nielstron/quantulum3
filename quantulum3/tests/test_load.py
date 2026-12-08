@@ -4,8 +4,11 @@
 import os
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from quantulum3 import load
+from quantulum3 import load, parser
+from quantulum3._lang.en_US import load as en_us_load
 from quantulum3.load import (
     _CACHE_DICT,
     _CACHED_ENTITIES,
@@ -210,6 +213,29 @@ class TestLoaders(unittest.TestCase):
 
         self.assertIsInstance(units(), Units)
         self.assertIsInstance(entities(), Entities)
+
+
+class TestCommonWords(unittest.TestCase):
+    def test_missing_common_words_warns(self):
+        with TemporaryDirectory() as tmp, patch.object(en_us_load, "TOPDIR", tmp):
+            with self.assertWarnsRegex(UserWarning, "common-words.json is missing"):
+                words = en_us_load.load_common_words()
+        self.assertEqual(words, {})
+
+
+class TestSharedUnits(unittest.TestCase):
+    def test_quantities_do_not_share_cached_units(self):
+        first, second = parser.parse("It is 5 km long and 3 kilometres wide.")
+        self.assertEqual(first.unit, second.unit)
+        self.assertEqual(first.unit.original_dimensions[0]["surface"], "km")
+        self.assertEqual(second.unit.original_dimensions[0]["surface"], "kilometres")
+        self.assertIsNone(units("en_US").names["kilometre"].original_dimensions)
+
+    def test_absolute_zero_does_not_change_cached_kelvin(self):
+        self.assertEqual(
+            parser.parse("It cooled to absolute zero.")[0].unit.name, "kelvin"
+        )
+        self.assertIsNone(units("en_US").names["kelvin"].original_dimensions)
 
 
 ###############################################################################
