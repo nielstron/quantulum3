@@ -221,6 +221,7 @@ many great options out there:
 ### Training the disambiguation model
 
 The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
+The usage sentences are written by LLMs, except those with source `llm-real-<corpus>`: real web sentences with an ambiguous unit, labelled where two independent blind LLM passes chose the same unit.
 
 Install the training dependencies (`pip install quantulum3[train]`) and use
 `quantulum3-training`, `quantulum3/scripts/train.py`, or `model_disambiguation.train_potion`:

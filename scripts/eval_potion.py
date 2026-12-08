@@ -6,6 +6,9 @@ Evaluate a potion disambiguation model on the held-out test sets in data/test/:
   deterministic 50/50 stratified nat-dev / nat-test split
 - challenge: hand-written disambiguation sentences (data/test/disambiguation_challenge.json)
 - paired: pairs of conflicting readings of the same surface joined into one text
+- real: real web sentences with an ambiguous unit, in their natural mix of
+  readings (data/test/real_sentences.json, labelled by two agreeing blind
+  LLM passes), unlike the per-reading balanced natural set
 - e2e: quantulum3's end-to-end parser tests (quantities + ambiguity)
 
 Example:
@@ -85,6 +88,20 @@ def challenge_items():
     return items
 
 
+def real_items():
+    return [
+        {
+            "set": "real",
+            "text": x["text"],
+            "surface": x["surface"],
+            "key": None,
+            "gold": x["gold"],
+            "span": md.locate_quantity(x["text"], x["quantity"]),
+        }
+        for x in json.load((TEST_DATA / "real_sentences.json").open(encoding="utf-8"))
+    ]
+
+
 def paired_items(items, per_set=8):
     by_set = {}
     for it in items:
@@ -138,7 +155,7 @@ def main():
     model_dir = Path(args.model) if args.model else md.model_dir("potion", "en_US")
     backend = md.PotionBackend(model_dir, threads=args.threads)
     natural, challenge = natural_items(), challenge_items()
-    items = natural + challenge + paired_items(natural + challenge)
+    items = natural + challenge + paired_items(natural + challenge) + real_items()
 
     rows = []
     for it in items:
@@ -165,7 +182,7 @@ def main():
             model_dir, (model_dir / "model.onnx").stat().st_size / 1e6
         )
     )
-    for s in ("natural", "challenge", "paired"):
+    for s in ("natural", "challenge", "paired", "real"):
         sub = [r for r in rows if r["set"] == s]
         p, ci = acc(sub)
         extra = ""

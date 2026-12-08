@@ -123,10 +123,8 @@ def prep(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     tests = []
-    for name in ("natural_sentences.json", "disambiguation_challenge.json"):
-        p = TEST_DATA / name
-        if p.exists():
-            tests += [x["text"] for x in json.load(p.open(encoding="utf-8"))]
+    for p in sorted(TEST_DATA.glob("*.json")):
+        tests += [x["text"] for x in json.load(p.open(encoding="utf-8"))]
     shingles = set()
     for t in tests:
         w = WORDS.findall(t.lower())
