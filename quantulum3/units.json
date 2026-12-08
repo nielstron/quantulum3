@@ -4208,6 +4208,17 @@
       "CT"
     ]
   },
+  "kopeck": {
+    "surfaces": [
+      "kopeck",
+      "kopek",
+      "copeck"
+    ],
+    "entity": "currency",
+    "URI": "Kopeck",
+    "dimensions": [],
+    "symbols": []
+  },
   "ton per day": {
     "surfaces": [
       "ton per day"

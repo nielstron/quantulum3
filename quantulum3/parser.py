@@ -352,6 +352,24 @@ def disambiguation_context(item, text, end=None, orig_text=None, shifts=None):
     return text, span
 
 
+def is_plural_ending(item, index, lang="en_US"):
+    """
+    Whether unit group `index` of a regex hit is an "s" glued to the unit
+    word before it: the plural ending of a word without that plural among the
+    surfaces ("centavos", "5 PESOS"), not seconds (or siemens). After a
+    symbol, a glued "s" stays a unit ("5 Js" is joule seconds).
+    """
+    if index < 2 or item.group("operator%d" % index) is not None:
+        return False
+    unit, before = item.group("unit%d" % index), item.group("unit%d" % (index - 1))
+    return (
+        unit is not None
+        and unit.lower() == "s"
+        and before is not None
+        and before.strip().lower() in load.units(lang).surfaces_lower
+    )
+
+
 def get_unit(
     item, text, lang="en_US", classifier_path=None, orig_text=None, shifts=None
 ):
@@ -380,6 +398,8 @@ def get_unit(
             unit = item.group(group_units[index])
             operator_index = None if index < 1 else group_operators[index - 1]
             operator = None if index < 1 else item.group(operator_index)
+            if is_plural_ending(item, index, lang):
+                continue
 
             # disallow spaces as operators in units expressed in their symbols
             # Enforce consistency among multiplication and division operators
@@ -425,6 +445,8 @@ def get_unit(
                 # the prefix may be spaced from the amount ("$ 100")
                 unit_surface, power = parse_unit(item, unit.strip(), slash, lang)
                 end = item.end(group_units[index])
+                if index < 4 and is_plural_ending(item, index + 1, lang):
+                    end = item.end(group_units[index + 1])
                 context = disambiguation_context(item, text, end, orig_text, shifts)
                 base = dis.disambiguate_unit(
                     unit_surface,

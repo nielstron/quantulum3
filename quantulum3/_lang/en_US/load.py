@@ -19,10 +19,18 @@ TOPDIR = os.path.dirname(__file__) or "."
 
 PLURALS = inflect.engine()
 
+# inflect gives "-oes" to the words in a consonant and "o" that it does not
+# know ("centavoes"); these unit words take "-os", also in compounds ("mexican
+# pesos", "statmhos")
+O_PLURALS = ("centavo", "peso", "mho")
+
 
 ###############################################################################
 def pluralize(singular, count=None):
-    return PLURALS.plural(singular, count)
+    plural = PLURALS.plural(singular, count)
+    if plural.endswith("oes") and singular.lower().endswith(O_PLURALS):
+        return plural[:-2] + "s"
+    return plural
 
 
 def number_to_words(number):
