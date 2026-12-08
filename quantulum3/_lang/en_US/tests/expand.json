@@ -26,5 +26,9 @@
   {
     "req": "The solar production is 20 Wh/m²",
     "res": "The solar production is twenty watt hours per square metre"
+  },
+  {
+    "req": "The wrestler is 11st 6lb",
+    "res": "The wrestler is eleven stone six pounds"
   }
 ]

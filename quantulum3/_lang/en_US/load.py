@@ -24,9 +24,15 @@ PLURALS = inflect.engine()
 # pesos", "statmhos")
 O_PLURALS = ("centavo", "peso", "mho")
 
+# unit words whose plural is the singular: "eleven stone", not "eleven stones"
+# ("14 stones" still parses, as a plural ending glued to the unit word)
+INVARIANT_PLURALS = ("stone",)
+
 
 ###############################################################################
 def pluralize(singular, count=None):
+    if singular.lower() in INVARIANT_PLURALS:
+        return singular
     plural = PLURALS.plural(singular, count)
     if plural.endswith("oes") and singular.lower().endswith(O_PLURALS):
         return plural[:-2] + "s"
