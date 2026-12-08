@@ -4,6 +4,7 @@
 :mod:`Quantulum` parser.
 """
 
+import copy
 import logging
 import re
 from collections import defaultdict
@@ -249,7 +250,8 @@ def get_unit_from_dimensions(
     key = load.get_key_from_dimensions(dimensions)
 
     try:
-        unit = load.units(lang).derived[key]
+        # a copy: the cached unit is shared by all quantities with this unit
+        unit = copy.copy(load.units(lang).derived[key])
     except KeyError:
         _LOGGER.debug("\tCould not find unit for: %s", key)
         unit = cls.Unit(

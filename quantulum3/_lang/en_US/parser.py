@@ -4,6 +4,7 @@
 :mod:`Quantulum` parser.
 """
 
+import copy
 import logging
 import re
 from fractions import Fraction
@@ -298,7 +299,7 @@ def build_quantity(
         unit.name == "dimensionless"
         and _absolute == orig_text[span[0] - len(_absolute) : span[0]]
     ):
-        unit = units_.names["kelvin"]
+        unit = copy.copy(units_.names["kelvin"])
         unit.original_dimensions = unit.dimensions
         surface = _absolute + surface
         span = (span[0] - len(_absolute), span[1])

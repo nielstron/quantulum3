@@ -6,6 +6,7 @@
 
 import json
 import os
+import warnings
 from builtins import open
 from collections import defaultdict
 
@@ -68,8 +69,14 @@ def load_common_words():
     try:
         with open(path, "r", encoding="utf-8") as file:
             dumped = json.load(file)
-    except OSError:  # pragma: no cover
-        pass
+    except FileNotFoundError:
+        # a build artifact (git-ignored); without it common words such as
+        # "and" or "pin" are parsed as units
+        warnings.warn(
+            "{} is missing, so common words are not filtered out of units. "
+            "Build it with `python scripts/build.py`.".format(path),
+            stacklevel=2,
+        )
 
     words = defaultdict(list)  # Collect words based on length
     for length, word_list in dumped.items():
