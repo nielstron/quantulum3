@@ -284,6 +284,21 @@ def parse_unit(_, unit, slash):
 
 
 ###############################################################################
+def is_degree(dimension):
+    """
+    Whether the surface of a unit dimension may name a degree angle, as "°"
+    or "degrees", which also name temperatures.
+    """
+    units_ = load.units(lang)
+    surface = dimension.get("surface", "")
+    return any(
+        unit.name == "degree angle"
+        for unit in units_.symbols.get(surface, set())
+        | units_.surfaces_lower.get(surface.lower(), set())
+    )
+
+
+###############################################################################
 def is_word_then_common_symbol(before, after):
     """
     Whether unit text `after`, multiplied onto unit text `before`, is a common
@@ -465,11 +480,12 @@ def build_quantity(
             continue
 
         # After an angle, N/S/E/W is a compass direction and "turn" the noun:
-        # "52°N" is 52° north (not degree newton), so is "a 90 degree turn"
+        # "52°N" is 52° north (not degree newton), so is "a 90 degree turn".
+        # They also make a degree an angle, not a temperature
         dims = unit.original_dimensions
         if (
             len(dims) > 1
-            and dims[-2]["base"] in ANGLES
+            and (dims[-2]["base"] in ANGLES or is_degree(dims[-2]))
             and dims[-1]["power"] == 1
             and (
                 dims[-1]["surface"] in ("N", "S", "E", "W")
@@ -478,11 +494,30 @@ def build_quantity(
         ):
             cut = re.search(r"[\s-]*%ss?$" % re.escape(dims[-1]["surface"]), surface)
             unit.original_dimensions = dims[:-1]
+            if dims[-2]["base"] not in ANGLES:
+                unit.original_dimensions[-1] = dict(dims[-2], base="degree angle")
             dimension_change = True
             pruned_common_word = True
             span = (span[0], span[0] + cut.start())
             surface = surface[: cut.start()]
             _LOGGER.debug("\tCorrect for compass direction or turn after an angle")
+            continue
+
+        # So does a compass direction or minutes of arc right after a degree:
+        # "13°E", "51° 33′"
+        if (
+            dims
+            and dims[-1]["base"] != "degree angle"
+            and is_degree(dims[-1])
+            and re.match(
+                r"\s*(?:(?-i:[NSEW])(?![^\W\d_])|\d+(?:\.\d+)?\s*[′'])",
+                orig_text[span[1] :],
+            )
+        ):
+            unit.original_dimensions = dims[:-1] + [dict(dims[-1], base="degree angle")]
+            dimension_change = True
+            pruned_common_word = True
+            _LOGGER.debug("\tCorrect for a degree before a compass direction")
             continue
 
         # A unit word whose plural is the singular ("eleven stone") with a

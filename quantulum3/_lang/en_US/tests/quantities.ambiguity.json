@@ -479,6 +479,86 @@
         "surface": "50 Mt"
       }
     ]
+  },
+  {
+    "req": "Winds were from 140 degrees at 3 kt",
+    "res": [
+      {
+        "value": 140,
+        "unit": "degree angle",
+        "surface": "140 degrees"
+      },
+      {
+        "value": 3,
+        "unit": "knot",
+        "surface": "3 kt"
+      }
+    ]
+  },
+  {
+    "req": "It was 90 degrees outside today",
+    "res": [
+      {
+        "value": 90,
+        "unit": "degree fahrenheit",
+        "surface": "90 degrees"
+      }
+    ]
+  },
+  {
+    "req": "Preheat the oven to 350 degrees and bake for 20 minutes",
+    "res": [
+      {
+        "value": 350,
+        "unit": "degree fahrenheit",
+        "surface": "350 degrees"
+      },
+      {
+        "value": 20,
+        "unit": "minute",
+        "surface": "20 minutes"
+      }
+    ]
+  },
+  {
+    "req": "It's supposed to be 75° and sunny tomorrow",
+    "res": [
+      {
+        "value": 75,
+        "unit": "degree fahrenheit",
+        "surface": "75°"
+      }
+    ]
+  },
+  {
+    "req": "The roof is pitched at 30 degrees",
+    "res": [
+      {
+        "value": 30,
+        "unit": "degree angle",
+        "surface": "30 degrees"
+      }
+    ]
+  },
+  {
+    "req": "The camera rotates 360° around the stage",
+    "res": [
+      {
+        "value": 360,
+        "unit": "degree angle",
+        "surface": "360°"
+      }
+    ]
+  },
+  {
+    "req": "The ramp has a slope of 15°",
+    "res": [
+      {
+        "value": 15,
+        "unit": "degree angle",
+        "surface": "15°"
+      }
+    ]
   }
 ]
 

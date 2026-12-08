@@ -2775,20 +2775,5 @@
         "surface": "3 miles"
       }
     ]
-  },
-  {
-    "req": "Winds were from 140 degrees at 3 kt",
-    "res": [
-      {
-        "value": 140,
-        "unit": "degree angle",
-        "surface": "140 degrees"
-      },
-      {
-        "value": 3,
-        "unit": "knot",
-        "surface": "3 kt"
-      }
-    ]
   }
 ]
