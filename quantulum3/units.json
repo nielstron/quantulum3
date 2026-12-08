@@ -494,7 +494,8 @@
     "URI": "Kilogram",
     "dimensions": [],
     "symbols": [
-      "kg"
+      "kg",
+      "kgs"
     ]
   },
   "gram": {
@@ -573,6 +574,7 @@
     "dimensions": [],
     "symbols": [
       "oz",
+      "ozs",
       "\u2125"
     ]
   },
@@ -1401,7 +1403,8 @@
       }
     ],
     "symbols": [
-      "sq m"
+      "sq m",
+      "sqm"
     ]
   },
   "square kilometre": {
@@ -1485,7 +1488,8 @@
       }
     ],
     "symbols": [
-      "sq ft"
+      "sq ft",
+      "sqft"
     ]
   },
   "square inch": {
@@ -2247,6 +2251,7 @@
     "symbols": [
       "s",
       "sec",
+      "secs",
       "\"",
       "\u2033"
     ]
@@ -2297,6 +2302,7 @@
     "dimensions": [],
     "symbols": [
       "min",
+      "mins",
       "'",
       "\u2032"
     ]
@@ -2355,7 +2361,8 @@
     "symbols": [
       "a",
       "y",
-      "yr"
+      "yr",
+      "yrs"
     ],
     "prefixes": [
       "k",
@@ -2555,6 +2562,27 @@
     "symbols": [
       "MPH",
       "mph"
+    ]
+  },
+  "mile per gallon": {
+    "surfaces": [
+      "mile per gallon"
+    ],
+    "entity": "fuel economy",
+    "URI": "Fuel_economy_in_automobiles",
+    "dimensions": [
+      {
+        "base": "mile",
+        "power": 1
+      },
+      {
+        "base": "gallon",
+        "power": -1
+      }
+    ],
+    "symbols": [
+      "MPG",
+      "mpg"
     ]
   },
   "degree angle": {

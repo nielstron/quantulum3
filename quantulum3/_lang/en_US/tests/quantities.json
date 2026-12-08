@@ -1003,19 +1003,8 @@
     "res": [
       {
         "value": 1,
-        "unit": "candela second",
-        "surface": "1cds",
-        "entity": "unknown",
-        "dimensions": [
-          {
-            "base": "candela",
-            "power": 1
-          },
-          {
-            "base": "second",
-            "power": 1
-          }
-        ]
+        "unit": "dimensionless",
+        "surface": "1"
       }
     ]
   },
@@ -1460,6 +1449,127 @@
         "value": 2,
         "unit": "dimensionless",
         "surface": "2"
+      }
+    ]
+  },
+  {
+    "req": "Gonzaga led by nine at halftime",
+    "res": [
+      {
+        "value": 9,
+        "unit": "dimensionless",
+        "surface": "nine"
+      }
+    ]
+  },
+  {
+    "req": "The show starts at 11am, the doors open at 6 p.m.",
+    "res": []
+  },
+  {
+    "req": "She is in her early 20s, loves the '60s and rests for 30s",
+    "res": [
+      {
+        "value": 20,
+        "unit": "dimensionless",
+        "surface": "20"
+      },
+      {
+        "value": 60,
+        "unit": "dimensionless",
+        "surface": "60"
+      },
+      {
+        "value": 30,
+        "unit": "second",
+        "surface": "30s"
+      }
+    ]
+  },
+  {
+    "req": "Only the 3,000th visitor won",
+    "res": []
+  },
+  {
+    "req": "He lost 12kgs in 3yrs, walking 30mins a day",
+    "res": [
+      {
+        "value": 12,
+        "unit": "kilogram",
+        "surface": "12kgs"
+      },
+      {
+        "value": 3,
+        "unit": "year",
+        "surface": "3yrs"
+      },
+      {
+        "value": 30,
+        "unit": "minute",
+        "surface": "30mins"
+      },
+      {
+        "value": 1,
+        "unit": "day",
+        "surface": "a day"
+      }
+    ]
+  },
+  {
+    "req": "A 1,200 sqft flat, a car that gets 40mpg",
+    "res": [
+      {
+        "value": 1200,
+        "unit": "square foot",
+        "surface": "1,200 sqft"
+      },
+      {
+        "value": 40,
+        "unit": "mile per gallon",
+        "surface": "40mpg"
+      }
+    ]
+  },
+  {
+    "req": "I am a bit tired, it was a real pain",
+    "res": []
+  },
+  {
+    "req": "Watch it in 3D at 1080p on a 4G phone",
+    "res": []
+  },
+  {
+    "req": "See 21 U.S.C. 841, built in 500 B.C.",
+    "res": [
+      {
+        "value": 21,
+        "unit": "dimensionless",
+        "surface": "21"
+      },
+      {
+        "value": 841,
+        "unit": "dimensionless",
+        "surface": "841"
+      },
+      {
+        "value": 500,
+        "unit": "dimensionless",
+        "surface": "500"
+      }
+    ]
+  },
+  {
+    "req": "I bought 37 keys for my 10 Team league",
+    "res": [
+      {
+        "value": 37,
+        "unit": "dimensionless",
+        "surface": "37"
+      },
+      {
+        "value": 10,
+        "unit": "dimensionless",
+        "surface": "10"
       }
     ]
   },

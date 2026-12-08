@@ -18,9 +18,15 @@ from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
 _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
-# A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th.
-# Not 11st or 4.1st (stone), which only contain "1st".
-ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|\d*(?:1[1-3]|[04-9])th)\b"
+# A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th,
+# also with thousands separators (3,000th) and misspelt (203th). Not 11st
+# or 4.1st (stone), which only contain "1st".
+ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|(?:\d{1,3}(?:,\d{3})+|\d+)th)\b"
+# The hour of a time of day, also a range of them: 5, 11.30, 1-5, 10 to 11
+HOURS = r"\d{1,2}(?:[.:]\d\d)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?)?"
+# Common words that are lowercase symbols of a unit rarely meant after a
+# number: "my" is no megayear, "at" no ampere-turn ("nine at halftime")
+WORD_NOT_UNIT = {"my": "megayear", "at": "ampere-turn"}
 ANGLES = ("degree angle", "minute of arc", "second of arc")
 
 
@@ -309,6 +315,28 @@ def is_word_then_common_symbol(before, after):
 
 
 ###############################################################################
+def is_common_word(text):
+    """
+    Whether `text` is a common word of at least three letters (or its
+    plural) that is no unit symbol or unit word, as "keys" or "team".
+    """
+    units_ = load.units(lang)
+    lower = text.lower()
+    return (
+        len(lower) > 2
+        and (
+            lower in ALL_COMMON_WORDS
+            or lower.endswith("s")
+            and lower[:-1] in ALL_COMMON_WORDS
+        )
+    ) and not (
+        text in units_.symbols
+        or lower in units_.symbols_lower
+        or lower in units_.surfaces_lower
+    )
+
+
+###############################################################################
 def build_quantity(
     orig_text, text, item, values, unit, surface, span, uncert, classifier_path=None
 ):
@@ -321,6 +349,32 @@ def build_quantity(
     units_ = load.units(lang)
 
     dimension_change = True
+
+    # A common word after the number is no chain of glued unit symbols:
+    # "37 keys" are no kilo-exayear-seconds, "a 10 Team league" no
+    # tera-exaampere-metres and "9/10ths" no tonne hour seconds
+    dims = unit.original_dimensions or []
+    word = re.search(r"(?<![^\W\d_])[^\W\d_]+$", surface)
+    if (
+        len(dims) > 1
+        and word
+        and "".join(dim["surface"] for dim in dims) == word.group()
+        and not re.match(r"[^\W\d_]", orig_text[span[1] : span[1] + 1])
+        and not re.search(ORDINAL, surface)
+        and is_common_word(word.group())
+    ):
+        unit = units_.names["dimensionless"]
+        # without the operator before the word: "11 a few", "1.6/CSS"
+        cut = len(
+            re.sub(
+                r"(?:\s+(?:a|an|per)(?![^\W\d_])|\s*[-/*·×^])*\s*$",
+                "",
+                surface[: word.start()],
+            )
+        )
+        span = (span[0], span[0] + cut)
+        surface = surface[:cut]
+        _LOGGER.debug("\tCommon word '%s' after the number", word.group())
 
     # Extract "absolute " ...
     _absolute = "absolute "
@@ -373,16 +427,29 @@ def build_quantity(
         span = (span[0], span[1] - 1)
         _LOGGER.debug('\tCorrect for "1990s" pattern')
 
-    # Usually "1am", "5.12 pm", "10:30 AM" stand for the time, not pico- or
-    # attometer
-    if (
-        len(unit.dimensions) == 1
-        and item.group("unit1") in ["am", "pm", "AM", "PM"]
-        and unit.entity.name == "length"
-        and (
-            re.fullmatch(r"\d(\.\d\d)?", item.group("value"))
-            or text[max(0, item.start("value") - 1) : item.start("value")] == ":"
-        )
+    # "the 60s", "the '60s", "her early 20s", "the high 50s": decades, ages
+    # and temperatures, not seconds
+    if re.fullmatch(r"[1-9]0s", surface) and re.search(
+        r"(?:['’‘]|\b(?:the|early|mid|late|high|low|upper|lower|my|his|her|their"
+        r"|our|your|its)[\s-])$",
+        orig_text[: span[0]],
+        flags=re.IGNORECASE,
+    ):
+        unit.original_dimensions = []
+        dimension_change = True
+        surface = surface[:-1]
+        span = (span[0], span[1] - 1)
+        _LOGGER.debug("\tCorrect for decade or age pattern")
+
+    # Usually "1am", "11.30 pm", "10:30 AM", "6 p.m." and "1-5am" stand for
+    # the time, not pico- or attometres (or a "p" pint or an "a" year)
+    if re.match(
+        r"\s*(?:[ap]m|[ap]\.\s?m\b\.?)(?![^\W\d_])",
+        text[item.end("value") :],
+        flags=re.IGNORECASE,
+    ) and (
+        re.fullmatch(HOURS, item.group("value").strip())
+        or text[max(0, item.start("value") - 1) : item.start("value")] == ":"
     ):
         _LOGGER.debug("\tCorrect for am/pm time pattern")
         return
@@ -445,14 +512,34 @@ def build_quantity(
             _LOGGER.debug("\tCorrect for 'in' pattern")
             continue
 
-        # Usually "my" stands for the determiner, not megayear
+        # A capital letter of a dotted abbreviation is no unit symbol:
+        # "21 U.S.C.", "500 B.C." (but "26 y.o." are years)
+        dims = unit.original_dimensions
+        letter = dims[-1].get("surface", "") if dims else ""
+        cut = re.search(r"(?:(?<=\d)|[\s-]+)%s$" % re.escape(letter), surface)
         if (
-            unit.original_dimensions
-            and unit.original_dimensions[-1]["base"] == "megayear"
-            and re.search(r" my$", surface)
+            re.fullmatch("[A-Z]", letter)
+            and cut
+            and re.match(r"\.[A-Z]\.", orig_text[span[1] :])
+        ):
+            unit.original_dimensions = dims[:-1]
+            dimension_change = True
+            pruned_common_word = True
+            span = (span[0], span[0] + cut.start())
+            surface = surface[: cut.start()]
+            _LOGGER.debug("\tCorrect for '%s' of an abbreviation", letter)
+            continue
+
+        # Usually "my" stands for the determiner, not megayear, and "at" for
+        # the preposition, not ampere-turn
+        word = re.search(r" (%s)$" % "|".join(WORD_NOT_UNIT), surface)
+        if (
+            word
+            and unit.original_dimensions
+            and unit.original_dimensions[-1]["base"] == WORD_NOT_UNIT[word.group(1)]
             and "/" not in surface
             and not re.search(
-                r" my(\.|,|\?|!|$)",
+                r" %s(\.|,|\?|!|$)" % word.group(1),
                 orig_text[span[0] : min(len(orig_text), span[1] + 1)],
             )
         ):
@@ -461,7 +548,7 @@ def build_quantity(
             pruned_common_word = True
             surface = surface[:-3]
             span = (span[0], span[1] - 3)
-            _LOGGER.debug("\tCorrect for 'my' pattern")
+            _LOGGER.debug("\tCorrect for '%s' pattern", word.group(1))
             continue
 
         # After an angle, N/S/E/W is a compass direction and "turn" the noun:
@@ -599,7 +686,10 @@ def build_quantity(
         or re.search(ORDINAL, surface)
         # codes like 12AB34, but not scientific notation like 1E3 or 2.5E-3
         or re.search(r"\d+(?!E[-+]?\d)[A-Z]+\d+", surface)
-        or re.search(r"\ba second\b", surface, re.IGNORECASE)
+        # idioms: "wait a second", "a bit tired", "a real pain", "at a bar"
+        or re.search(r"\ba (second|bit|real|bar)\b", surface, re.IGNORECASE)
+        # 3D, 4G, 1080p: dimensions, mobile network generations, video modes
+        or re.fullmatch(r"\d[DG]|(?:240|360|480|576|720|1080|1440|2160)[pi]", surface)
     ):
         _LOGGER.debug('\tMeaningless quantity ("%s"), discard', surface)
         return
