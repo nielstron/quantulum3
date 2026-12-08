@@ -1423,6 +1423,22 @@
     ]
   },
   {
+    "req": "She weighs 9 stone 4 pounds",
+    "res": [
+      {
+        "value": 9,
+        "unit": "stone",
+        "surface": "9 stone",
+        "entity": "mass"
+      },
+      {
+        "value": 4,
+        "unit": "pound-mass",
+        "surface": "4 pounds"
+      }
+    ]
+  },
+  {
     "req": "It happened on the 11th, 12th and 13th of June",
     "res": []
   },

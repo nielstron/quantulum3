@@ -1296,7 +1296,9 @@
     "symbols": []
   },
   "stone": {
-    "surfaces": [],
+    "surfaces": [
+      "stone"
+    ],
     "entity": "mass",
     "URI": "Stone_(unit)",
     "dimensions": [],
