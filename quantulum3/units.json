@@ -597,6 +597,42 @@
       "t"
     ]
   },
+  "kilotonne": {
+    "surfaces": [
+      "kilotonne",
+      "kiloton"
+    ],
+    "entity": "mass",
+    "URI": "Tonne",
+    "dimensions": [],
+    "symbols": [
+      "kt"
+    ]
+  },
+  "megatonne": {
+    "surfaces": [
+      "megatonne",
+      "megaton"
+    ],
+    "entity": "mass",
+    "URI": "Tonne",
+    "dimensions": [],
+    "symbols": [
+      "Mt"
+    ]
+  },
+  "gigatonne": {
+    "surfaces": [
+      "gigatonne",
+      "gigaton"
+    ],
+    "entity": "mass",
+    "URI": "Tonne",
+    "dimensions": [],
+    "symbols": [
+      "Gt"
+    ]
+  },
   "quintal": {
     "surfaces": [
       "quintal"
