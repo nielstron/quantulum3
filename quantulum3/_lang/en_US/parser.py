@@ -510,7 +510,8 @@ def build_quantity(
     if (
         surface.lower() in ["a", "an", "one"]
         or re.search(r"1st|2nd|3rd|[04-9]th", surface)
-        or re.search(r"\d+[A-Z]+\d+", surface)
+        # codes like 12AB34, but not scientific notation like 1E3 or 2.5E-3
+        or re.search(r"\d+(?!E[-+]?\d)[A-Z]+\d+", surface)
         or re.search(r"\ba second\b", surface, re.IGNORECASE)
     ):
         _LOGGER.debug('\tMeaningless quantity ("%s"), discard', surface)
