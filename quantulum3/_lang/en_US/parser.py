@@ -21,6 +21,7 @@ _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
 # A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th.
 # Not 11st or 4.1st (stone), which only contain "1st".
 ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|\d*(?:1[1-3]|[04-9])th)\b"
+ANGLES = ("degree angle", "minute of arc", "second of arc")
 
 
 @load.cached
@@ -461,6 +462,27 @@ def build_quantity(
             surface = surface[:-3]
             span = (span[0], span[1] - 3)
             _LOGGER.debug("\tCorrect for 'my' pattern")
+            continue
+
+        # After an angle, N/S/E/W is a compass direction and "turn" the noun:
+        # "52°N" is 52° north (not degree newton), so is "a 90 degree turn"
+        dims = unit.original_dimensions
+        if (
+            len(dims) > 1
+            and dims[-2]["base"] in ANGLES
+            and dims[-1]["power"] == 1
+            and (
+                dims[-1]["surface"] in ("N", "S", "E", "W")
+                or dims[-1]["base"] == "turn"
+            )
+        ):
+            cut = re.search(r"[\s-]*%ss?$" % re.escape(dims[-1]["surface"]), surface)
+            unit.original_dimensions = dims[:-1]
+            dimension_change = True
+            pruned_common_word = True
+            span = (span[0], span[0] + cut.start())
+            surface = surface[: cut.start()]
+            _LOGGER.debug("\tCorrect for compass direction or turn after an angle")
             continue
 
         # A unit word whose plural is the singular ("eleven stone") with a
