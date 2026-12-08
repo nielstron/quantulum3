@@ -438,6 +438,22 @@ def build_quantity(
             _LOGGER.debug("\tCorrect for 'my' pattern")
             continue
 
+        # A unit word whose plural is the singular ("eleven stone") with a
+        # plural "s" is the plain noun: "three stones" are no unit
+        if unit.original_dimensions:
+            word = unit.original_dimensions[-1].get("surface", "")
+            plural = re.search(
+                r"[-\s]%ss$" % re.escape(word), surface, flags=re.IGNORECASE
+            )
+            if plural and word and load.pluralize(word, lang=lang) == word:
+                unit.original_dimensions = unit.original_dimensions[:-1]
+                dimension_change = True
+                pruned_common_word = True
+                span = (span[0], span[0] + plural.start())
+                surface = surface[: plural.start()]
+                _LOGGER.debug("\tCorrect for plural of '%s'", word)
+                continue
+
         candidates = [u["power"] == 1 for u in unit.original_dimensions]
         for start in range(0, len(unit.original_dimensions)):
             for end in reversed(range(start + 2, len(unit.original_dimensions) + 1)):
@@ -475,7 +491,8 @@ def build_quantity(
                 continue
 
     match = parser.is_quote_artifact(text, item.span())
-    if match:
+    # only if the quote is still at the end (not cut off as part of a word)
+    if match and surface.endswith(('"', "'")):
         surface = surface[:-1]
         span = (span[0], span[1] - 1)
         if unit.original_dimensions and (

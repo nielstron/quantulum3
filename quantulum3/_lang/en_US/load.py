@@ -24,8 +24,8 @@ PLURALS = inflect.engine()
 # pesos", "statmhos")
 O_PLURALS = ("centavo", "peso", "mho")
 
-# unit words whose plural is the singular: "eleven stone", not "eleven stones"
-# ("14 stones" still parses, as a plural ending glued to the unit word)
+# unit words whose plural is the singular: "eleven stone", not "eleven stones";
+# with a plural "s" they are the plain noun ("three stones" are no unit)
 INVARIANT_PLURALS = ("stone",)
 
 

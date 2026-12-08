@@ -1439,6 +1439,46 @@
     ]
   },
   {
+    "req": "He picked up three stones",
+    "res": [
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "three"
+      }
+    ]
+  },
+  {
+    "req": "We passed 3 milestones and 2 keystones",
+    "res": [
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      },
+      {
+        "value": 2,
+        "unit": "dimensionless",
+        "surface": "2"
+      }
+    ]
+  },
+  {
+    "req": "The kiln reached 1,400 degrees C, about 2,550 deg F",
+    "res": [
+      {
+        "value": 1400,
+        "unit": "degree Celsius",
+        "surface": "1,400 degrees C"
+      },
+      {
+        "value": 2550,
+        "unit": "degree fahrenheit",
+        "surface": "2,550 deg F"
+      }
+    ]
+  },
+  {
     "req": "It happened on the 11th, 12th and 13th of June",
     "res": []
   },
