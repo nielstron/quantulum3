@@ -230,6 +230,30 @@
     ]
   },
   {
+    "req": "The cable is 1E3 m long.",
+    "res": [
+      {
+        "value": 1000,
+        "unit": "metre",
+        "surface": "1E3 m"
+      }
+    ]
+  },
+  {
+    "req": "The battery holds 2.5E3 mAh.",
+    "res": [
+      {
+        "value": 2500,
+        "unit": "milliampere-hour",
+        "surface": "2.5E3 mAh"
+      }
+    ]
+  },
+  {
+    "req": "Order part 12AB34 or 3A5E7 now",
+    "res": []
+  },
+  {
     "req": "It opened recently, and it's used four times per week",
     "res": [
       {
