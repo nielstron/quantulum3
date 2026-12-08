@@ -18,6 +18,9 @@ from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
 _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
+# A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th.
+# Not 11st or 4.1st (stone), which only contain "1st".
+ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|\d*(?:1[1-3]|[04-9])th)\b"
 
 
 @load.cached
@@ -509,7 +512,7 @@ def build_quantity(
     # Discard irrelevant txt2float extractions, cardinal numbers, codes etc.
     if (
         surface.lower() in ["a", "an", "one"]
-        or re.search(r"1st|2nd|3rd|[04-9]th", surface)
+        or re.search(ORDINAL, surface)
         # codes like 12AB34, but not scientific notation like 1E3 or 2.5E-3
         or re.search(r"\d+(?!E[-+]?\d)[A-Z]+\d+", surface)
         or re.search(r"\ba second\b", surface, re.IGNORECASE)
