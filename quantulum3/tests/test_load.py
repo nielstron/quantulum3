@@ -238,6 +238,43 @@ class TestSharedUnits(unittest.TestCase):
         self.assertIsNone(units("en_US").names["kelvin"].original_dimensions)
 
 
+class TestKarat(unittest.TestCase):
+    def test_karat_is_gold_purity(self):
+        """karat (fineness of gold, 24 karat = pure) is a dimensionless fraction."""
+        u = units("en_US")
+        self.assertEqual(u.names["karat"].entity.name, "dimensionless")
+        self.assertEqual(u.names["karat"].uri, "Fineness#Karat")
+        for surface in ("karat", "karats"):
+            self.assertEqual({"karat"}, {c.name for c in u.surfaces[surface]})
+        # British "9 carat gold" is purity, "a 2 carat diamond" is mass
+        for surface in ("carat", "carats"):
+            self.assertEqual(
+                {"carat", "karat"}, {c.name for c in u.surfaces[surface]}
+            )
+
+    def test_karat_symbols_compete(self):
+        """14kt, 18K and British 18ct gold: the model picks between the units."""
+        u = units("en_US")
+        for symbol, others in (
+            ("kt", {"kiloton", "knot"}),
+            ("K", {"kelvin", "kibibyte"}),
+            ("ct", {"carat"}),
+        ):
+            with self.subTest(symbol=symbol):
+                self.assertLessEqual(
+                    others | {"karat"}, {c.name for c in u.symbols[symbol]}
+                )
+
+    def test_lowercase_k_stays_ambiguous(self):
+        """"14k gold" reaches karat only through the lowercase symbols, so "5k"
+        is not karat without the model."""
+        u = units("en_US")
+        self.assertFalse(u.symbols.get("k"))
+        self.assertLessEqual(
+            {"karat", "kelvin", "kibibyte"}, {c.name for c in u.symbols_lower["k"]}
+        )
+
+
 ###############################################################################
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

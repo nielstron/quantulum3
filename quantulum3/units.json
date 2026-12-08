@@ -630,6 +630,20 @@
       "ct"
     ]
   },
+  "karat": {
+    "surfaces": [
+      "karat",
+      "carat"
+    ],
+    "entity": "dimensionless",
+    "URI": "Fineness#Karat",
+    "dimensions": [],
+    "symbols": [
+      "kt",
+      "K",
+      "ct"
+    ]
+  },
   "bushel": {
     "surfaces": [
       "bushel"
