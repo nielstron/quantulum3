@@ -99,3 +99,16 @@ def load_common_words():
 
 
 COMMON_WORDS = load_common_words()
+
+
+def load_all_common_words():
+    """
+    Every word of common-words.txt, lowercase, also those that are unit symbols
+    ("at", "pa"), which build_common_words leaves out.
+    """
+    path = os.path.join(TOPDIR, "common-words.txt")
+    with open(path, "r", encoding="utf-8") as file:
+        return {line.strip().lower() for line in file if not line.startswith("#")}
+
+
+ALL_COMMON_WORDS = load_all_common_words()

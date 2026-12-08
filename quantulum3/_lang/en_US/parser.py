@@ -13,7 +13,7 @@ from ... import classes as cls
 from ... import load, parser
 from ... import regex as reg
 from . import lang
-from .load import COMMON_WORDS
+from .load import ALL_COMMON_WORDS, COMMON_WORDS
 from .regex import DIGIT_WORDS, POINT_FRACTION
 
 _LOGGER = logging.getLogger(__name__)
@@ -283,6 +283,31 @@ def parse_unit(_, unit, slash):
 
 
 ###############################################################################
+def is_word_then_common_symbol(before, after):
+    """
+    Whether unit text `after`, multiplied onto unit text `before`, is a common
+    word written after a unit word rather than a unit symbol: "pounds at" is
+    pounds and the preposition, not pound ampere-turns. Single letters stay
+    symbols ("degrees C").
+    """
+    units_ = load.units(lang)
+
+    def is_word(text):
+        return text in units_.surfaces or text.lower() in units_.surfaces_lower
+
+    def is_symbol(text):
+        return text in units_.symbols or text.lower() in units_.symbols_lower
+
+    return (
+        len(after) > 1
+        and is_word(before)
+        and is_symbol(after)
+        and not is_word(after)
+        and after.lower() in ALL_COMMON_WORDS
+    )
+
+
+###############################################################################
 def build_quantity(
     orig_text, text, item, values, unit, surface, span, uncert, classifier_path=None
 ):
@@ -473,6 +498,26 @@ def build_quantity(
                     "\tDetected common word '{}' and removed it".format(combination)
                 )
                 continue
+
+        # A unit word multiplied by a symbol that is a common word: cut the
+        # word and everything after it ("2 pounds at the market")
+        dims = unit.original_dimensions
+        for index in range(1, len(dims)):
+            symbol = dims[index].get("surface", "")
+            if dims[index]["power"] != 1 or not is_word_then_common_symbol(
+                dims[index - 1].get("surface", ""), symbol
+            ):
+                continue
+            match = re.search(r"[-\s]%s\b" % re.escape(symbol), surface)
+            if not match:
+                continue
+            span = (span[0], span[0] + match.start())
+            surface = surface[: match.start()]
+            unit.original_dimensions = dims[:index]
+            dimension_change = True
+            pruned_common_word = True
+            _LOGGER.debug("\tCommon word '%s' after a unit word, removed it", symbol)
+            break
 
     match = parser.is_quote_artifact(text, item.span())
     if match:
