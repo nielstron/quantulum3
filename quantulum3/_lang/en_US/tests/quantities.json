@@ -2502,5 +2502,98 @@
         "surface": "€ 20,00"
       }
     ]
+  },
+  {
+    "req": "Bread costs 50 centavos.",
+    "res": [
+      {
+        "value": 50,
+        "unit": "centavo",
+        "surface": "50 centavos"
+      }
+    ]
+  },
+  {
+    "req": "He paid 5 pesos.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "mexican peso",
+        "surface": "5 pesos"
+      }
+    ]
+  },
+  {
+    "req": "LUNCH MENU FROM 80 PESOS",
+    "res": [
+      {
+        "value": 80,
+        "unit": "mexican peso",
+        "surface": "80 PESOS"
+      }
+    ]
+  },
+  {
+    "req": "Tomatoes cost 20 pesos per kilo.",
+    "res": [
+      {
+        "value": 20,
+        "unit": "mexican peso per kilogram",
+        "surface": "20 pesos per kilo",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "mexican peso",
+            "power": 1,
+            "surface": "pesos"
+          },
+          {
+            "base": "kilogram",
+            "power": -1,
+            "surface": "kilo"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "A loaf of bread cost 30 kopeks.",
+    "res": [
+      {
+        "value": 30,
+        "unit": "kopeck",
+        "surface": "30 kopeks"
+      }
+    ]
+  },
+  {
+    "req": "The resistor has a conductance of 5 mhos.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "siemens",
+        "surface": "5 mhos"
+      }
+    ]
+  },
+  {
+    "req": "The sandstone has a permeability of 2 darcys.",
+    "res": [
+      {
+        "value": 2,
+        "unit": "darcy",
+        "surface": "2 darcys"
+      }
+    ]
+  },
+  {
+    "req": "The radio source has a flux density of 3 janskys.",
+    "res": [
+      {
+        "value": 3,
+        "unit": "jansky",
+        "surface": "3 janskys"
+      }
+    ]
   }
 ]
