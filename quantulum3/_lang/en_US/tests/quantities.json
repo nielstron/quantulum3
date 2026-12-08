@@ -1479,6 +1479,61 @@
     ]
   },
   {
+    "req": "The wreck lies at 52°N 13°E and the storm reached 40 ° S",
+    "res": [
+      {
+        "value": 52,
+        "unit": "degree angle",
+        "surface": "52°"
+      },
+      {
+        "value": 13,
+        "unit": "degree angle",
+        "surface": "13°"
+      },
+      {
+        "value": 40,
+        "unit": "degree angle",
+        "surface": "40 °"
+      }
+    ]
+  },
+  {
+    "req": "The station is at 51°04′N 11°07′W",
+    "res": [
+      {
+        "value": 51,
+        "unit": "degree angle",
+        "surface": "51°"
+      },
+      {
+        "value": 4,
+        "unit": "minute of arc",
+        "surface": "04′"
+      },
+      {
+        "value": 11,
+        "unit": "degree angle",
+        "surface": "11°"
+      },
+      {
+        "value": 7,
+        "unit": "minute of arc",
+        "surface": "07′"
+      }
+    ]
+  },
+  {
+    "req": "Make a 90 degree turn to the right",
+    "res": [
+      {
+        "value": 90,
+        "unit": "degree angle",
+        "surface": "90 degree"
+      }
+    ]
+  },
+  {
     "req": "It happened on the 11th, 12th and 13th of June",
     "res": []
   },

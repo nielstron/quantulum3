@@ -697,7 +697,12 @@ def units_regex(lang="en_US"):
         # without a unit, an amount may be glued to the next word in web text
         # ("€5Add to cart"), and it takes no operator without a unit ("-$5 per
         # share")
-        "".join("(?(unit%d)(?!\\w)|" % i for i in range(1, 5))
+        # a degree sign may be followed by a compass direction ("15°E") or the
+        # minutes of a coordinate ("51°04′N")
+        "".join(
+            "(?(unit%d)(?:(?!\\w)|(?<=°)(?=(?-i:[NSEW])(?!\\w)|\\d))|" % i
+            for i in range(1, 5)
+        )
         + r"(?(prefix)(?!\d)|(?!\w))"
         + ")" * 4
         + "".join(
