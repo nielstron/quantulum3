@@ -131,8 +131,8 @@ def money_scale_regex(lang="en_US", rand=False):
 
 
 UNICODE_SUPERSCRIPTS = "¹²³⁴⁵⁶⁷⁸⁹⁰"
-# str.translate table: superscript digits to digits
-SUPERSCRIPT_DIGITS = str.maketrans(UNICODE_SUPERSCRIPTS, "1234567890")
+# str.translate table: superscript digits and signs to digits and signs
+SUPERSCRIPT_DIGITS = str.maketrans(UNICODE_SUPERSCRIPTS + "⁺⁻", "1234567890+-")
 
 
 def unicode_superscript_regex():
@@ -222,10 +222,13 @@ NUM_PATTERN = r"""
         (?{decimals}[{decimal_operators}]\d+)?    #   optional decimals
     )
     (?{scale}               # optional exponent
-        (?:{multipliers})?                #   multiplicative operators
-        (?{base}(E|e|\d+)\^?)    #   required exponent prefix
-        (?{exponent}[+-]?\d+|[{superscript}]) # required exponent, superscript
-                                              # or normal
+        (?:
+            (?:{multipliers})?                #   multiplicative operators
+            (?{base}(E|e|\d+)\^?)    #   required exponent prefix
+        |   \^                        #   or a power of the number: 10^4
+        )
+        (?{exponent}[+-]?\d+|[⁺⁻]?[{superscript}]+) # required exponent,
+                                                    # normal or superscript
     )?
     (?{fraction}             # optional fraction
         \ \d+/\d+|\ ?[{unicode_fract}]|/\d+

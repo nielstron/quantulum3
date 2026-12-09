@@ -18,6 +18,23 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse_unit("in²", True), ("in", -2))
         self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
 
+    def test_prime_then_digits(self):
+        """A digit after a prime is the next quantity, no power: 6'2" """
+        tests = {
+            "He was a 6'2\", 230-pound linebacker.": [
+                (6, "6'"),
+                (2, '2"'),
+                (230, "230-pound"),
+            ],
+            "He is 6′2″ tall": [(6, "6′"), (2, "2″")],
+            "I'm 6'3\" and tall": [(6, "6'"), (3, '3"')],
+            "at 30°31'3\" east": [(30, "30°"), (31, "31'"), (3, '3"')],
+        }
+        for text, expected in tests.items():
+            with self.subTest(text=text):
+                quantities = p.parse(text)
+                self.assertEqual([(q.value, q.surface) for q in quantities], expected)
+
     def test_split_range(self):
         test_data = {
             "1-2": {"separator": "-", "expected": ["1", "2"]},

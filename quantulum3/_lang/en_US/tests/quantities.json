@@ -3011,5 +3011,45 @@
         "surface": "3*2⁴ m"
       }
     ]
+  },
+  {
+    "req": "He said '5 m' and left",
+    "res": [
+      {
+        "value": 5,
+        "unit": "metre",
+        "surface": "5 m"
+      }
+    ]
+  },
+  {
+    "req": "The tank holds 2×10³ kg of water",
+    "res": [
+      {
+        "value": 2000,
+        "unit": "kilogram",
+        "surface": "2×10³ kg"
+      }
+    ]
+  },
+  {
+    "req": "The gap is only 3×10⁻⁵ m wide",
+    "res": [
+      {
+        "value": 3e-05,
+        "unit": "metre",
+        "surface": "3×10⁻⁵ m"
+      }
+    ]
+  },
+  {
+    "req": "They laid 10^4 m of cable",
+    "res": [
+      {
+        "value": 10000,
+        "unit": "metre",
+        "surface": "10^4 m"
+      }
+    ]
   }
 ]
