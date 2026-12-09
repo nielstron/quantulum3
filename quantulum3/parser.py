@@ -111,9 +111,9 @@ def get_values(item, lang="en_US"):
         r"(?<=\d)[%s](?=\d{3})" % reg.grouping_operators_regex(lang), "", value
     )
     # Scientific notation with "x10" and a normal or superscript exponent:
-    # "1.5x10^4", "1.5x10⁴" and "1.5x10e4" are 1.5e4
+    # "1.5x10^4", "1.5 x 10⁴" and "1.5x10e4" are 1.5e4
     value = re.sub(
-        r"(?<=\d)(?:%s)(?:e|E|10)\^?([+-]?\d+|[⁺⁻]?[%s]+)"
+        r"(?<=\d)\ ?(?:%s)\ ?(?:e|E|10)\^?([+-]?\d+|[⁺⁻]?[%s]+)"
         % (reg.multiplication_operators_regex(lang), reg.unicode_superscript_regex()),
         lambda match: "e" + match.group(1).translate(reg.SUPERSCRIPT_DIGITS),
         value,
@@ -534,8 +534,11 @@ def is_quote_artifact(orig_text, span):
 
     res = False
     # an opening quote follows no letter or digit: the apostrophe in "I'm" and
-    # the primes in 6'2" are none
-    cursor = re.finditer(r'(?<!\w)["\'][^ .,:;?!()*+-].*?["\']', orig_text)
+    # the primes in 6'2" are none, nor does a contraction split off by a
+    # tokenizer ("the ship 's list") start one
+    cursor = re.finditer(
+        r'(?<!\w)["\'](?!(?:s|re|ve|d|ll|m)\b)[^ .,:;?!()*+-].*?["\']', orig_text
+    )
 
     for item in cursor:
         if span[0] <= item.span()[1] <= span[1]:

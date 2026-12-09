@@ -3051,5 +3051,15 @@
         "surface": "10^4 m"
       }
     ]
+  },
+  {
+    "req": "The laser pulse delivered 2.5 x 10^6 J in total",
+    "res": [
+      {
+        "value": 2500000,
+        "unit": "joule",
+        "surface": "2.5 x 10^6 J"
+      }
+    ]
   }
 ]

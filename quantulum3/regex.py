@@ -223,7 +223,11 @@ NUM_PATTERN = r"""
     )
     (?{scale}               # optional exponent
         (?:
-            (?:{multipliers})?                #   multiplicative operators
+            (?:                               #   multiplicative operators,
+                \ ?(?:{multipliers})\ ?       #   spaced before a power of 10
+                (?=10(?:\^|[⁺⁻{superscript}]))  #   ("1.5 x 10^4")
+                |(?:{multipliers})
+            )?
             (?{base}(E|e|\d+)\^?)    #   required exponent prefix
         |   \^                        #   or a power of the number: 10^4
         )

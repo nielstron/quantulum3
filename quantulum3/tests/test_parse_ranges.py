@@ -29,6 +29,9 @@ class RangeParse(unittest.TestCase):
             "He is 6′2″ tall": [(6, "6′"), (2, "2″")],
             "I'm 6'3\" and tall": [(6, "6'"), (3, '3"')],
             "at 30°31'3\" east": [(30, "30°"), (31, "31'"), (3, '3"')],
+            # the possessive split off by a tokenizer opens no quotation
+            # ending at the prime
+            "Weddell 's farthest south was 74 ° 15 ' .": [(74, "74 °"), (15, "15 '")],
         }
         for text, expected in tests.items():
             with self.subTest(text=text):
