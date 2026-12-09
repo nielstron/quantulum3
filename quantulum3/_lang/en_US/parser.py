@@ -28,6 +28,11 @@ HOURS = r"\d{1,2}(?:[.:]\d\d)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?)?"
 # number: "in" is no inch, "my" no megayear, "at" no ampere-turn ("nine at
 # halftime")
 WORD_NOT_UNIT = {"in": "inch", "my": "megayear", "at": "ampere-turn"}
+# A division operator as a whole word: "/", "per" and "a" (not the a of Pa)
+DIVISION = "|".join(
+    re.escape(op) if op == "/" else r"\b%s\b" % re.escape(op.strip())
+    for op in sorted(reg.division_operators(lang))
+)
 ANGLES = ("degree angle", "minute of arc", "second of arc")
 
 
@@ -498,13 +503,18 @@ def build_quantity(
             continue
 
         # Usually "in" and "at" stand for the preposition, not inch and
-        # ampere-turn, and "my" for the determiner, not megayear
+        # ampere-turn, and "my" for the determiner, not megayear, also after
+        # a divided unit ("5 m/s at noon", "10 km/h in town"), but not right
+        # after a division ("20 lb per in"), and after a fraction "in" is
+        # inches ("2 1/2 in thick")
         word = re.search(r" (%s)$" % "|".join(WORD_NOT_UNIT), surface)
         if (
             word
             and unit.original_dimensions
             and unit.original_dimensions[-1]["base"] == WORD_NOT_UNIT[word.group(1)]
-            and "/" not in surface
+            # (a division follows a unit: the "a" of "a in" is the number)
+            and not re.search(r"\S\s*(?:%s)\s*$" % DIVISION, surface[: word.start()])
+            and not (word.group(1) == "in" and "/" in item.group("value"))
             and not re.search(
                 r" %s(\.|,|\?|!|$)" % word.group(1),
                 orig_text[span[0] : min(len(orig_text), span[1] + 1)],
@@ -637,15 +647,19 @@ def build_quantity(
             unit.original_dimensions = dims[:-1]
         _LOGGER.debug("\tCorrect for quotes")
 
+    # "time" or "times" after another unit is the noun or the multiplication
+    # with no unit after it, not a count: "2 hours time", "5 m² times the
+    # distance"
+    times = re.search(r" times?$", surface)
     if (
-        re.search(r" time$", surface)
+        times
         and unit.original_dimensions
         and len(unit.original_dimensions) > 1
         and unit.original_dimensions[-1]["base"] == "count"
     ):
         unit.original_dimensions = unit.original_dimensions[:-1]
-        surface, span = cut_surface(surface, span, -5)
-        _LOGGER.debug('\tCorrect for "time"')
+        surface, span = cut_surface(surface, span, times.start())
+        _LOGGER.debug('\tCorrect for "%s"', times.group().strip())
 
     if unit.original_dimensions:
         unit = parser.get_unit_from_dimensions(
