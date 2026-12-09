@@ -12,6 +12,12 @@ from quantulum3 import parser as p
 class RangeParse(unittest.TestCase):
     """Test suite for the functions in the parser module."""
 
+    def test_parse_unit_power(self):
+        """The power is cut from the unit text, and only the power"""
+        self.assertEqual(p.parse_unit("sq in2", False), ("sq in", 2))
+        self.assertEqual(p.parse_unit("in²", True), ("in", -2))
+        self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
+
     def test_split_range(self):
         test_data = {
             "1-2": {"separator": "-", "expected": ["1", "2"]},
