@@ -209,6 +209,12 @@
       "y"
     ]
   },
+  "kilometre": {
+    "symbols": [
+      "km",
+      "kms"
+    ]
+  },
   "hectometre": {
     "surfaces": [
       "hectometre",

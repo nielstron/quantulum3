@@ -315,25 +315,13 @@ def is_word_then_common_symbol(before, after):
 
 
 ###############################################################################
-def is_common_word(text):
+def spells_common_word(dimensions):
     """
-    Whether `text` is a common word of at least three letters (or its
-    plural) that is no unit symbol or unit word, as "keys" or "team".
+    Whether the surfaces of unit dimensions glued together spell a common
+    word (common-words.json, with plurals): k, ey and s spell "keys".
     """
-    units_ = load.units(lang)
-    lower = text.lower()
-    return (
-        len(lower) > 2
-        and (
-            lower in ALL_COMMON_WORDS
-            or lower.endswith("s")
-            and lower[:-1] in ALL_COMMON_WORDS
-        )
-    ) and not (
-        text in units_.symbols
-        or lower in units_.symbols_lower
-        or lower in units_.surfaces_lower
-    )
+    word = "".join(dim.get("surface", "") for dim in dimensions).lower()
+    return word in COMMON_WORDS[len(word)]
 
 
 ###############################################################################
@@ -350,31 +338,23 @@ def build_quantity(
 
     dimension_change = True
 
-    # A common word after the number is no chain of glued unit symbols:
-    # "37 keys" are no kilo-exayear-seconds, "a 10 Team league" no
-    # tera-exaampere-metres and "9/10ths" no tonne hour seconds
+    # "kms" are kilometres, but with an exponent glued kilometre seconds:
+    # "220 kms-1" is 220 km/s
     dims = unit.original_dimensions or []
-    word = re.search(r"(?<![^\W\d_])[^\W\d_]+$", surface)
-    if (
-        len(dims) > 1
-        and word
-        and "".join(dim["surface"] for dim in dims) == word.group()
-        and not re.match(r"[^\W\d_]", orig_text[span[1] : span[1] + 1])
-        and not re.search(ORDINAL, surface)
-        and is_common_word(word.group())
-    ):
-        unit = units_.names["dimensionless"]
-        # without the operator before the word: "11 a few", "1.6/CSS"
-        cut = len(
-            re.sub(
-                r"(?:\s+(?:a|an|per)(?![^\W\d_])|\s*[-/*·×^])*\s*$",
-                "",
-                surface[: word.start()],
+    if "/" not in surface and re.search(r"kms\^?[-−‐]?\d", surface, re.IGNORECASE):
+        unit.original_dimensions = [
+            part
+            for dim in dims
+            for part in (
+                [
+                    dict(dim, base="kilometre", power=1, surface=dim["surface"][:2]),
+                    dict(dim, base="second", surface=dim["surface"][2]),
+                ]
+                if dim["surface"].lower() == "kms"
+                else [dim]
             )
-        )
-        span = (span[0], span[0] + cut)
-        surface = surface[:cut]
-        _LOGGER.debug("\tCommon word '%s' after the number", word.group())
+        ]
+        _LOGGER.debug("\tCorrect for kms with an exponent")
 
     # Extract "absolute " ...
     _absolute = "absolute "
@@ -413,7 +393,8 @@ def build_quantity(
                 dim["surface"] in units_.names[dim["base"]].symbols
                 for dim in unit.original_dimensions[1:]
             )
-            if not symbolic:
+            # nor if it is the first letter of a word: "37 keys", "10 Team"
+            if not symbolic and not spells_common_word(unit.original_dimensions):
                 suffix = unit.original_dimensions[0]["surface"]
                 values = [value * reg.suffixes(lang)[suffix] for value in values]
                 unit.original_dimensions = unit.original_dimensions[1:]
@@ -588,12 +569,13 @@ def build_quantity(
                 _LOGGER.debug("\tCorrect for plural of '%s'", word)
                 continue
 
-        candidates = [u["power"] == 1 for u in unit.original_dimensions]
+        powers = [u["power"] for u in unit.original_dimensions]
         for start in range(0, len(unit.original_dimensions)):
             for end in reversed(range(start + 2, len(unit.original_dimensions) + 1)):
                 # Try to match a combination of >1 consecutive surfaces with a
-                # common 4 letter word
-                if not all(candidates[start:end]):
+                # common 4 letter word, all multiplied or all divided ("2.7 per
+                # match", "11 a few")
+                if set(powers[start:end]) not in ({1}, {-1}):
                     continue
                 combination = "".join(
                     u.get("surface", "") for u in unit.original_dimensions[start:end]
@@ -607,15 +589,20 @@ def build_quantity(
                 if combination not in surface:
                     continue
                 # Combination has to be a common word
-                if combination.lower() not in COMMON_WORDS[len(combination)]:
+                if not spells_common_word(unit.original_dimensions[start:end]):
                     continue
                 # Cut the combination from the surface and everything that
-                # follows as it is a word, it will be preceded by a space
-                match = re.search(r"[-\s]%s\b" % combination, surface)
-                if not match:
+                # follows as it is a word, it will be preceded by a space or
+                # glued to the number ("4chan"), but not be an ordinal suffix
+                match = re.search(r"(?:[-\s]|(?<=\d))%s\b" % combination, surface)
+                if not match or (
+                    match.group()[0] not in "- \t\n" and re.search(ORDINAL, surface)
+                ):
                     continue
-                span = (span[0], span[0] + match.start())
-                surface = surface[: match.start()]
+                # with the "a" or "per" before a divided word
+                cut = re.sub(r"\s+(?:a|an|per)$", "", surface[: match.start()])
+                span = (span[0], span[0] + len(cut))
+                surface = cut
                 unit.original_dimensions = unit.original_dimensions[:start]
                 dimension_change = True
                 pruned_common_word = True

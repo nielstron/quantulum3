@@ -1516,6 +1516,32 @@
     ]
   },
   {
+    "req": "Newcastle is 160kms north of Sydney, the star moves at 220 kms-1",
+    "res": [
+      {
+        "value": 160,
+        "unit": "kilometre",
+        "surface": "160kms"
+      },
+      {
+        "value": 220,
+        "unit": "kilometre per second",
+        "surface": "220 kms-1",
+        "entity": "speed",
+        "dimensions": [
+          {
+            "base": "kilometre",
+            "power": 1
+          },
+          {
+            "base": "second",
+            "power": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "req": "A 1,200 sqft flat, a car that gets 40mpg",
     "res": [
       {
@@ -1570,6 +1596,21 @@
         "value": 10,
         "unit": "dimensionless",
         "surface": "10"
+      }
+    ]
+  },
+  {
+    "req": "They scored 2.7 per match and I got Fifa 11 a few days ago",
+    "res": [
+      {
+        "value": 2.7,
+        "unit": "dimensionless",
+        "surface": "2.7"
+      },
+      {
+        "value": 11,
+        "unit": "dimensionless",
+        "surface": "11"
       }
     ]
   },
