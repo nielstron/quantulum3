@@ -1251,6 +1251,59 @@
     ]
   },
   {
+    "req": "The wind blew at 12 m/s at noon",
+    "res": [
+      {
+        "value": 12,
+        "unit": "metre per second",
+        "surface": "12 m/s"
+      }
+    ]
+  },
+  {
+    "req": "Traffic crawls at 10 km/h in town",
+    "res": [
+      {
+        "value": 10,
+        "unit": "kilometre per hour",
+        "surface": "10 km/h"
+      }
+    ]
+  },
+  {
+    "req": "The spring is rated 20 lb per in at most",
+    "res": [
+      {
+        "value": 20,
+        "unit": "pound-mass per inch",
+        "surface": "20 lb per in",
+        "entity": "linear mass density",
+        "dimensions": [
+          {
+            "base": "pound-mass",
+            "power": 1,
+            "surface": "lb"
+          },
+          {
+            "base": "inch",
+            "power": -1,
+            "surface": "in"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Multiply 5 m² times the distance",
+    "res": [
+      {
+        "value": 5,
+        "unit": "square metre",
+        "surface": "5 m²"
+      }
+    ]
+  },
+  {
     "req": "There are two in my car",
     "res": [
       {
