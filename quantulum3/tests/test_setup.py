@@ -321,7 +321,6 @@ class SetupTest(unittest.TestCase):
     def test_custom_unit(self):
         """Test if custom units work"""
         load.add_custom_unit(name="schlurp", surfaces=["slp"], entity="dimensionless")
-        self.assertTrue(load.USE_ADDITIONAL_UNITS)
         r = p.parse("This extremely sharp tool is precise up to 0.5 slp")
         self.assertEqual(
             r[0].unit.name, "schlurp", "Custom unit was not added correctly"
@@ -339,7 +338,6 @@ class SetupTest(unittest.TestCase):
         load.add_custom_unit(
             name="schlurp", surfaces=["slp"], entity="crazy new test entity"
         )
-        self.assertTrue(load.USE_ADDITIONAL_ENTITIES)
         p.parse("This extremely sharp tool is precise up to 0.5 slp")
         # would throw an error when trying to create the custom unit
 

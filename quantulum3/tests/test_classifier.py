@@ -120,10 +120,10 @@ class ClassifierTest(unittest.TestCase):
 
         lang = "en_US"
         load.load_custom_units(get_unit_paths(lang), use_additional_units=False)
-        self.assertFalse(load.USE_GENERAL_UNITS)
-        self.assertFalse(load.USE_LANGUAGE_UNITS)
-        self.assertFalse(load.USE_ADDITIONAL_UNITS)
-        self.assertTrue(load.USE_CUSTOM_UNITS)
+        self.assertEqual(
+            load.UNIT_SOURCES,
+            load.Sources(False, False, False, tuple(get_unit_paths(lang))),
+        )
         self._test_parse_classifier(lang=lang)
 
     def test_parse_classifier_custom_entities(self):
@@ -133,10 +133,10 @@ class ClassifierTest(unittest.TestCase):
 
         lang = "en_US"
         load.load_custom_entities(get_entity_paths(lang), use_additional_entities=False)
-        self.assertFalse(load.USE_GENERAL_ENTITIES)
-        self.assertFalse(load.USE_LANGUAGE_ENTITIES)
-        self.assertFalse(load.USE_ADDITIONAL_ENTITIES)
-        self.assertTrue(load.USE_CUSTOM_ENTITIES)
+        self.assertEqual(
+            load.ENTITY_SOURCES,
+            load.Sources(False, False, False, tuple(get_entity_paths(lang))),
+        )
         self._test_parse_classifier(lang=lang)
 
     @multilang
