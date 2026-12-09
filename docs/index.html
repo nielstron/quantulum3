@@ -26,6 +26,14 @@ h1 { margin-bottom: 0.5rem; }
 #text { background: transparent; resize: none; }
 #output { overflow: auto; background: #f6f8fa; }
 mark { color: transparent; border-radius: 2px; }
+/* a selected quantity: the tokens the model saw, shaded by their share */
+mark.off { background: none; }
+mark.sel { background: none; border-radius: 0; box-shadow: inset 0 -2px #1f2328; }
+#tip {
+  position: fixed; z-index: 1; display: none; max-width: 22rem; padding: 0.25rem 0.5rem; pointer-events: none;
+  border-radius: 6px; background: #1f2328; color: #fff; font-size: 12px; line-height: 1.5;
+}
+#tip hr { margin: 0.25rem 0; border: 0; border-top: 1px solid #59636e; }
 .q { display: block; border-radius: 4px; }
 .c0 { background: #fff1a8; }
 .c1 { background: #cfe6ff; }
@@ -34,6 +42,15 @@ mark { color: transparent; border-radius: 2px; }
 .c4 { background: #e7ddff; }
 .c5 { background: #ffe1c4; }
 details { margin-top: 0.75rem; }
+.example {
+  margin: 0.4rem 0 0.75rem; padding: 0.4rem 0.75rem; border-radius: 6px; background: #f6f8fa;
+  font: 14px/2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.example mark { color: inherit; }
+.note {
+  margin-left: 0.4rem; padding: 0.1rem 0.4rem; border: 1px solid #d0d7de; border-radius: 4px;
+  background: #fff; color: #59636e; font: 12px system-ui, sans-serif;
+}
 details pre code.hljs { padding: 0.75rem; background: #f6f8fa; border-radius: 6px; }
 @media (max-width: 45rem) {
   .panes { grid-template-columns: 1fr; height: auto; min-height: 0; }
@@ -82,17 +99,26 @@ Extract quantities (numbers with units) from text with
 </div>
 <pre id="output" class="hljs" aria-label="JSON" aria-live="polite"></pre>
 </div>
+<div id="tip" role="tooltip"></div>
 
 <details>
 <summary>How does this work?</summary>
-<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model:</p>
+<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model.
+Here is what each step does with one sentence:</p>
 <ol>
 <li><b>Find numbers.</b> Detect spelled-out numbers ("twenty-one", "two thousand three hundred")
-and replace by digits.</li>
-<li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).</li>
+and replace by digits.
+<div class="example">I bought <mark class="c0">two</mark><span class="note">→ 2</span> pounds of cheese.</div></li>
+<li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).
+<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">pound-mass or pound sterling?</span> of cheese.</div></li>
 <li><b>Post-processing.</b> Interpret thousands separators, scales ("million"), fractions,
-	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).</li>
-<li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10 MB model to disambiguate them.</li>
+	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).
+<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">value 2</span> of cheese.</div></li>
+<li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10 MB model to disambiguate them.
+The shading shows how much each word counts towards its decision (the attention on the word times the word's value vector, in the model's last layer).
+<!-- certainty and shares as the demo computes them, with quantulum3 0.11.1 -->
+<div class="example">I <span style="background: rgba(9, 105, 218, 0.13)" title="12%">bought</span> <mark class="sel"><span style="background: rgba(9, 105, 218, 0.17)" title="16%">two</span> pounds</mark> <span style="background: rgba(9, 105, 218, 0.11)" title="11%">of</span> <span style="background: rgba(9, 105, 218, 0.55)" title="53%">cheese</span>.<span class="note">pound-mass, 99.9% certain</span></div>
+In the editor above, hover a quantity to see how certain the model is, and click an ambiguous one to shade its words like this.</li>
 </ol>
 </details>
 
@@ -139,6 +165,10 @@ function parse() {
 
 // highlighted quantities: UTF-16 offsets into shown.text, i = index of the result
 let shown = {text: "", marks: []};
+// of the live result for info.text: per quantity {unit, model} (see browser_backend.parse)
+let info = {text: null, quantities: []};
+// the quantity whose model call is explained: {i, text, tokens: [{start, end}], shares}
+let selected = null;
 const COLORS = 6;
 const escape = (s) => s.replace(/[&<>]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
 
@@ -154,15 +184,35 @@ function updateBackdrop() {
     .filter((m) => m.end <= a || m.start >= oldEnd)
     .map((m) => (m.start >= oldEnd ? {...m, start: m.start + shift, end: m.end + shift} : m));
   shown = {text: now, marks};
-  let html = "", pos = 0;
-  for (const m of marks) {
-    html += escape(now.slice(pos, m.start));
-    html += `<mark class="c${m.i % COLORS}">${escape(now.slice(m.start, m.end))}</mark>`;
-    pos = m.end;
-  }
-  html += escape(now.slice(pos)) + (now.endsWith("\n") ? " " : "");
-  $("backdrop").innerHTML = html;
+  if (selected && selected.text !== now) select(null);
+  $("backdrop").innerHTML = backdropHtml(now, marks);
   $("backdrop").scrollTop = $("text").scrollTop;
+}
+
+// the text cut at the quantities and, for a selected quantity, at the tokens
+// the model saw, shaded by their share
+function backdropHtml(text, marks) {
+  const tokens = selected ? selected.tokens : [];
+  const shares = selected ? selected.shares : [];
+  const top = Math.max(...shares);
+  const cuts = [...new Set([0, text.length, ...[...marks, ...tokens].flatMap((r) => [r.start, r.end])])];
+  cuts.sort((a, b) => a - b);
+  let html = "", m = 0, t = 0;
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const [a, b] = [cuts[k], cuts[k + 1]];
+    while (m < marks.length && marks[m].end <= a) m++;
+    while (t < tokens.length && tokens[t].end <= a) t++;
+    let s = escape(text.slice(a, b));
+    if (t < tokens.length && tokens[t].start <= a) {
+      s = `<span data-t="${t}" style="background: rgba(9, 105, 218, ${(0.55 * shares[t] / top).toFixed(3)})">${s}</span>`;
+    }
+    if (m < marks.length && marks[m].start <= a) {
+      const i = marks[m].i;
+      s = `<mark data-q="${i}" class="${selected ? (i === selected.i ? "sel" : "off") : "c" + (i % COLORS)}">${s}</mark>`;
+    }
+    html += s;
+  }
+  return html + (text.endsWith("\n") ? " " : "");
 }
 
 function renderOutput(quantities) {
@@ -177,16 +227,88 @@ function renderOutput(quantities) {
   }).join("") + "]";
 }
 
+// spans count code points, JavaScript strings UTF-16 units: utf16(text)[i] is
+// the UTF-16 offset of code point i
+function utf16(text) {
+  const offsets = [0];
+  for (const ch of text) offsets.push(offsets.at(-1) + ch.length);
+  return offsets;
+}
+
 // quantities: [{span, json}] as computed for `text`
 function show(text, quantities) {
-  // spans count code points, JavaScript strings UTF-16 units
-  const utf16 = [0];
-  for (const ch of text) utf16.push(utf16.at(-1) + ch.length);
-  const marks = quantities.map((q, i) => ({start: utf16[q.span[0]], end: utf16[q.span[1]], i}));
+  const offsets = utf16(text);
+  const marks = quantities.map((q, i) => ({start: offsets[q.span[0]], end: offsets[q.span[1]], i}));
   shown = {text, marks};
   renderOutput(quantities);
   updateBackdrop();
 }
+
+// explain model call `call` of quantity i (the latest live result is for the shown text)
+function explain(i, call) {
+  worker.postMessage({text: info.text, call, i});
+}
+
+// explained: see browser_backend.explain, for quantity i of `text`; null: none
+function select(explained, i, text) {
+  if (explained === null) {
+    selected = null;
+    return;
+  }
+  const offsets = utf16(text);
+  const tokens = explained.tokens.map(([s, e]) => ({start: offsets[s], end: offsets[e]}));
+  selected = {i, text, tokens, shares: explained.shares};
+}
+
+const percent = (p) => (p > 0.999 ? ">99.9%" : p < 0.001 ? "<0.1%" : (100 * p).toFixed(1) + "%");
+
+// the quantity (and token) under the mouse, drawn behind the textarea
+function pointed(ev) {
+  const hit = {};
+  for (const el of document.elementsFromPoint(ev.clientX, ev.clientY)) {
+    if (el.dataset.t !== undefined && hit.t === undefined) hit.t = +el.dataset.t;
+    if (el.dataset.q !== undefined && hit.q === undefined) hit.q = +el.dataset.q;
+  }
+  // until the live result for the shown text arrives, a quantity has no info
+  if (info.text !== $("text").value) delete hit.q;
+  return hit;
+}
+
+function tooltip(ev) {
+  const {q, t} = pointed(ev);
+  const lines = [];
+  if (q !== undefined) {
+    const {unit, model} = info.quantities[q];
+    if (!model.length) {
+      lines.push(`<b>${escape(unit)}</b>: not ambiguous`);
+    }
+    for (const call of model) {
+      lines.push(call.certainty.map(([name, p], k) =>
+        k === 0 ? `<b>${escape(name)}</b> ${percent(p)}` : `${escape(name)} ${percent(p)}`).join("<br>"));
+    }
+  }
+  if (t !== undefined) {
+    lines.push(`counts ${percent(selected.shares[t])} towards the final decision`);
+  }
+  const clickable = q !== undefined && info.quantities[q].model.length > 0;
+  $("text").style.cursor = clickable ? "pointer" : "";
+  $("tip").style.display = lines.length ? "block" : "none";
+  $("tip").innerHTML = lines.join("<hr>");
+  $("tip").style.left = ev.clientX + 12 + "px";
+  $("tip").style.top = ev.clientY + 16 + "px";
+}
+
+$("text").addEventListener("mousemove", tooltip);
+$("text").addEventListener("mouseleave", () => { $("tip").style.display = "none"; });
+$("text").addEventListener("click", (ev) => {
+  const {q} = pointed(ev);
+  if (q !== undefined && info.quantities[q].model.length) {
+    explain(q, info.quantities[q].model[0].call);
+  } else if (selected) {
+    select(null);
+    updateBackdrop();
+  }
+});
 
 worker.onmessage = ({data}) => {
   if ("status" in data) {
@@ -196,13 +318,24 @@ worker.onmessage = ({data}) => {
     $("text").readOnly = false;
     $("example").disabled = false;
     $("full").disabled = false;
+  } else if ("call" in data) {
+    if (data.text !== $("text").value) return;  // edited since the click
+    if ("error" in data) {
+      $("status").textContent = data.error;
+      return;
+    }
+    select(JSON.parse(data.explained), data.i, data.text);
+    updateBackdrop();
   } else {
     if ("error" in data) {
+      info = {text: data.text, quantities: []};
       shown = {text: data.text, marks: []};
       $("output").textContent = data.error;
       updateBackdrop();
     } else {
-      show(data.text, JSON.parse(data.json));
+      const quantities = JSON.parse(data.json);
+      info = {text: data.text, quantities};
+      show(data.text, quantities);
     }
     busy = false;
     if (dirty) parse();
