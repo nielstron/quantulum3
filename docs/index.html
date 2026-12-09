@@ -49,7 +49,7 @@ details { margin-top: 0.75rem; }
 .example mark { color: inherit; }
 .note {
   margin-left: 0.4rem; padding: 0.1rem 0.4rem; border: 1px solid #d0d7de; border-radius: 4px;
-  background: #fff; color: #59636e; font: 12px system-ui, sans-serif;
+  background: #fff; color: #59636e; font: 12px system-ui, sans-serif; white-space: nowrap;
 }
 details pre code.hljs { padding: 0.75rem; background: #f6f8fa; border-radius: 6px; }
 @media (max-width: 45rem) {
@@ -108,16 +108,16 @@ Here is what each step does with one sentence:</p>
 <ol>
 <li><b>Find numbers.</b> Detect spelled-out numbers ("twenty-one", "two thousand three hundred")
 and replace by digits.
-<div class="example">I bought <mark class="c0">two</mark><span class="note">→ 2</span> pounds of cheese.</div></li>
+<div class="example">I buy between <mark class="c0">one</mark><span class="note">→ 1</span> and <mark class="c0">two</mark><span class="note">→ 2</span> pounds cheese every week.</div></li>
 <li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).
-<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">pound-mass or pound sterling?</span> of cheese.</div></li>
+<div class="example">I buy between <mark class="c0">one</mark> and <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">pound-mass or pound sterling?</span> cheese every week.</div></li>
 <li><b>Post-processing.</b> Interpret thousands separators, scales ("million"), fractions,
 	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).
-<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">value 2</span> of cheese.</div></li>
+<div class="example">I buy <mark class="c0">between one and two</mark> <mark class="c2">pounds</mark><span class="note">1.5 ± 0.5</span> cheese every week.</div></li>
 <li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10 MB model to disambiguate them.
 The shading shows how much each word counts towards its decision (the attention on the word times the word's value vector, in the model's last layer).
-<!-- certainty and shares as the demo computes them, with quantulum3 0.11.1 -->
-<div class="example">I <span style="background: rgba(9, 105, 218, 0.13)" title="12%">bought</span> <mark class="sel"><span style="background: rgba(9, 105, 218, 0.17)" title="16%">two</span> pounds</mark> <span style="background: rgba(9, 105, 218, 0.11)" title="11%">of</span> <span style="background: rgba(9, 105, 218, 0.55)" title="53%">cheese</span>.<span class="note">pound-mass, 99.9% certain</span></div>
+<!-- certainty and shares as the demo computes them with the quantulum3 0.11.1 model -->
+<div class="example"><span style="background: rgba(9, 105, 218, 0.01)" title="1%">I</span> <span style="background: rgba(9, 105, 218, 0.18)" title="14%">buy</span> <mark class="sel"><span style="background: rgba(9, 105, 218, 0.03)" title="3%">between</span> <span style="background: rgba(9, 105, 218, 0.06)" title="5%">one</span> <span style="background: rgba(9, 105, 218, 0.07)" title="5%">and</span> <span style="background: rgba(9, 105, 218, 0.19)" title="15%">two</span> <span style="background: rgba(9, 105, 218, 0.14)" title="11%">pounds</span></mark> <span style="background: rgba(9, 105, 218, 0.55)" title="43%">cheese</span> <span style="background: rgba(9, 105, 218, 0.01)" title="1%">every</span> <span style="background: rgba(9, 105, 218, 0.02)" title="2%">week</span><span style="background: rgba(9, 105, 218, 0.01)" title="1%">.</span><span class="note">pound-mass, 99.9% certain</span></div>
 In the editor above, hover a quantity to see how certain the model is, and click an ambiguous one to shade its words like this.</li>
 </ol>
 </details>
