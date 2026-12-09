@@ -273,7 +273,7 @@ function tooltip(ev) {
     }
   }
   if (t !== undefined) {
-    lines.push(`${percent(selected.shares[t])} of what the last layer reads for the quantity`);
+    lines.push(`counts ${percent(selected.shares[t])} towards the final decision`);
   }
   const clickable = q !== undefined && info.quantities[q].model.length > 0;
   $("text").style.cursor = clickable ? "pointer" : "";
