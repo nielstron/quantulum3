@@ -42,6 +42,15 @@ mark.sel { background: none; border-radius: 0; box-shadow: inset 0 -2px #1f2328;
 .c4 { background: #e7ddff; }
 .c5 { background: #ffe1c4; }
 details { margin-top: 0.75rem; }
+.example {
+  margin: 0.4rem 0 0.75rem; padding: 0.4rem 0.75rem; border-radius: 6px; background: #f6f8fa;
+  font: 14px/2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.example mark { color: inherit; }
+.note {
+  margin-left: 0.4rem; padding: 0.1rem 0.4rem; border: 1px solid #d0d7de; border-radius: 4px;
+  background: #fff; color: #59636e; font: 12px system-ui, sans-serif;
+}
 details pre code.hljs { padding: 0.75rem; background: #f6f8fa; border-radius: 6px; }
 @media (max-width: 45rem) {
   .panes { grid-template-columns: 1fr; height: auto; min-height: 0; }
@@ -94,16 +103,22 @@ Extract quantities (numbers with units) from text with
 
 <details>
 <summary>How does this work?</summary>
-<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model:</p>
+<p>quantulum3 is based on a simple RegEx parser for number and quantity detection, followed by a small disambiguation model.
+Here is what each step does with one sentence:</p>
 <ol>
 <li><b>Find numbers.</b> Detect spelled-out numbers ("twenty-one", "two thousand three hundred")
-and replace by digits.</li>
-<li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).</li>
+and replace by digits.
+<div class="example">I bought <mark class="c0">two</mark><span class="note">→ 2</span> pounds of cheese.</div></li>
+<li><b>Find units.</b> Detect units that follow the number, up to four units being combined by operators (e.g., x, /).
+<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">pound-mass or pound sterling?</span> of cheese.</div></li>
 <li><b>Post-processing.</b> Interpret thousands separators, scales ("million"), fractions,
-	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).</li>
+	exponents (<code>3e8</code>), and uncertainties (<code>between 1 and 5</code>, <code>± 0.5</code>).
+<div class="example">I bought <mark class="c0">two</mark> <mark class="c2">pounds</mark><span class="note">value 2</span> of cheese.</div></li>
 <li><b>Disambiguate.</b> Some unit shorthands are ambiguous and depend on context, e.g. pounds can be money or weight. We train a 10 MB model to disambiguate them.
-Hover a quantity to see how certain the model is. Click an ambiguous one to shade each word the model saw by its share in what the model's last layer
-reads for the quantity: the attention on the word times the word's value vector (the length of the sum over the attention heads), so a word gets little weight even if attended when its value is small.</li>
+The shading shows how much each word counts towards its decision (the attention on the word times the word's value vector, in the model's last layer).
+<!-- certainty and shares as the demo computes them, with quantulum3 0.11.1 -->
+<div class="example">I <span style="background: rgba(9, 105, 218, 0.13)" title="12%">bought</span> <mark class="sel"><span style="background: rgba(9, 105, 218, 0.17)" title="16%">two</span> pounds</mark> <span style="background: rgba(9, 105, 218, 0.11)" title="11%">of</span> <span style="background: rgba(9, 105, 218, 0.55)" title="53%">cheese</span>.<span class="note">pound-mass, 99.9% certain</span></div>
+In the editor above, hover a quantity to see how certain the model is, and click an ambiguous one to shade its words like this.</li>
 </ol>
 </details>
 
