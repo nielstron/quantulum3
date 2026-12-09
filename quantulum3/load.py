@@ -447,6 +447,8 @@ class Units(object):
         # names of all units
         self.names = {}
         self.symbols, self.symbols_lower = defaultdict(set), defaultdict(set)
+        # symbols that only match in their case
+        self.exact_symbols = set()
         self.surfaces, self.surfaces_lower = defaultdict(set), defaultdict(set)
         self.prefix_symbols, self.prefix_symbols_lower = defaultdict(set), defaultdict(
             set
@@ -497,7 +499,14 @@ class Units(object):
 
         for symbol in unit.get("symbols", []):
             self.symbols[symbol].add(obj)
-            self.symbols_lower[symbol.lower()].add(obj)
+            # "u" typed for "µ" only in its case: "10uF", but "3 UF" is no
+            # microfarad
+            if symbol[:1] == "u" and {"µ" + symbol[1:], "μ" + symbol[1:]} & set(
+                unit.get("symbols", [])
+            ):
+                self.exact_symbols.add(symbol)
+            else:
+                self.symbols_lower[symbol.lower()].add(obj)
             if unit["entity"] == "currency":
                 self.prefix_symbols[symbol].add(obj)
                 self.prefix_symbols_lower[symbol.lower()].add(obj)
@@ -525,12 +534,14 @@ class Units(object):
             # we usually do not want the "_(unit)" postfix for prefixed units
             uri = uri.replace("_(unit)", "")
 
+            # "u" is the usual way to type µ: "10uF"
+            symbols = ["u", prefix] if prefix == "µ" else [prefix]
             yield METRIC_PREFIXES[prefix] + name, {
                 "surfaces": [METRIC_PREFIXES[prefix] + i for i in unit["surfaces"]],
                 "entity": unit["entity"],
                 "URI": uri,
                 "dimensions": [],
-                "symbols": [prefix + i for i in unit["symbols"]],
+                "symbols": [p + i for i in unit["symbols"] for p in symbols],
             }
 
 

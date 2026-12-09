@@ -54,6 +54,8 @@ def build_common_words():
     with open(path, "r", encoding="utf-8") as file:
         common_units = {line.strip() for line in file if not line.startswith("#")}
     path = os.path.join(TOPDIR, "common-words.txt")
+    # a symbol of exact case only ("um") leaves the word ("uM")
+    symbols = units_.symbols.keys() - units_.exact_symbols
     words = defaultdict(list)  # Collect words based on length
     with open(path, "r", encoding="utf-8") as file:
         for line in file:
@@ -62,14 +64,14 @@ def build_common_words():
             line = line.rstrip()
             if (
                 line not in units_.surfaces_lower
-                and line not in units_.symbols
+                and line not in symbols
                 and line not in common_units
             ):
                 words[len(line)].append(line)
             plural = load.pluralize(line)
             if (
                 plural not in units_.surfaces_all
-                and plural not in units_.symbols
+                and plural not in symbols
                 and plural not in common_units
             ):
                 words[len(plural)].append(plural)

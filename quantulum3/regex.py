@@ -632,7 +632,14 @@ def units_regex(lang="en_US"):
     exponent = exponents_regex(lang).format(superscripts=unicode_superscript_regex())
 
     all_ops = "|".join([r"{}".format(re.escape(i)) for i in op_keys])
-    all_units = "|".join([r"{}".format(re.escape(i)) for i in unit_keys])
+    # symbols that only match in their case, and not glued to a letter before:
+    # "10uF", but no "3 UF" and no p-um-pk-in in "3 pumpkin"
+    all_units = "|".join(
+        (r"(?-i:(?<![^\W\d_]){})" if i in units_.exact_symbols else r"{}").format(
+            re.escape(i)
+        )
+        for i in unit_keys
+    )
     # An amount with its currency symbol is no unit of the number before it:
     # "5 $5 bills", "$100 and $200" (not "100 a n d $^200")
     all_units = r"(?!(?:%s)[+-]?\.?\d)(?:%s)" % (

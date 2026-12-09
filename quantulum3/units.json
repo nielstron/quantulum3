@@ -209,6 +209,12 @@
       "y"
     ]
   },
+  "kilometre": {
+    "symbols": [
+      "km",
+      "kms"
+    ]
+  },
   "hectometre": {
     "surfaces": [
       "hectometre",
@@ -271,7 +277,8 @@
     "URI": "Micrometre",
     "dimensions": [],
     "symbols": [
-      "\u00b5m"
+      "\u00b5m",
+      "um"
     ]
   },
   "light-year": {
@@ -494,7 +501,8 @@
     "URI": "Kilogram",
     "dimensions": [],
     "symbols": [
-      "kg"
+      "kg",
+      "kgs"
     ]
   },
   "gram": {
@@ -532,7 +540,8 @@
     "dimensions": [],
     "symbols": [
       "\u00b5g",
-      "mcg"
+      "mcg",
+      "ug"
     ]
   },
   "atomic mass unit": {
@@ -573,6 +582,7 @@
     "dimensions": [],
     "symbols": [
       "oz",
+      "ozs",
       "\u2125"
     ]
   },
@@ -1004,7 +1014,9 @@
     ],
     "symbols": [
       "\u00b5l",
-      "\u00b5L"
+      "\u00b5L",
+      "ul",
+      "uL"
     ]
   },
   "litre": {
@@ -1405,7 +1417,8 @@
       }
     ],
     "symbols": [
-      "sq m"
+      "sq m",
+      "sqm"
     ]
   },
   "square kilometre": {
@@ -1489,7 +1502,8 @@
       }
     ],
     "symbols": [
-      "sq ft"
+      "sq ft",
+      "sqft"
     ]
   },
   "square inch": {
@@ -2251,6 +2265,7 @@
     "symbols": [
       "s",
       "sec",
+      "secs",
       "\"",
       "\u2033"
     ]
@@ -2277,7 +2292,8 @@
     "dimensions": [],
     "symbols": [
       "\u03bcs",
-      "\u03bcsec"
+      "\u03bcsec",
+      "usec"
     ]
   },
   "nanosecond": {
@@ -2301,6 +2317,7 @@
     "dimensions": [],
     "symbols": [
       "min",
+      "mins",
       "'",
       "\u2032"
     ]
@@ -2359,7 +2376,8 @@
     "symbols": [
       "a",
       "y",
-      "yr"
+      "yr",
+      "yrs"
     ],
     "prefixes": [
       "k",
@@ -2559,6 +2577,27 @@
     "symbols": [
       "MPH",
       "mph"
+    ]
+  },
+  "mile per gallon": {
+    "surfaces": [
+      "mile per gallon"
+    ],
+    "entity": "fuel economy",
+    "URI": "Fuel_economy_in_automobiles",
+    "dimensions": [
+      {
+        "base": "mile",
+        "power": 1
+      },
+      {
+        "base": "gallon",
+        "power": -1
+      }
+    ],
+    "symbols": [
+      "MPG",
+      "mpg"
     ]
   },
   "degree angle": {
@@ -3391,7 +3430,8 @@
     "URI": "Coulomb",
     "dimensions": [],
     "symbols": [
-      "\u00b5C"
+      "\u00b5C",
+      "uC"
     ]
   },
   "ampere-hour": {
@@ -3588,6 +3628,10 @@
     "dimensions": [],
     "symbols": [
       "H"
+    ],
+    "prefixes": [
+      "\u00b5",
+      "m"
     ]
   },
   "ampere-turn": {
@@ -3644,7 +3688,8 @@
     "URI": "Weber_(unit)",
     "dimensions": [],
     "symbols": [
-      "\u00b5Wb"
+      "\u00b5Wb",
+      "uWb"
     ]
   },
   "maxwell": {
