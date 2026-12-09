@@ -15,14 +15,6 @@ from .. import classes as cls
 from .. import language, load
 from .. import parser as p
 
-try:
-    import wikipedia
-except ImportError:
-    wikipedia = None
-
-
-COLOR1 = "\033[94m%s\033[0m"
-COLOR2 = "\033[91m%s\033[0m"
 TOPDIR = os.path.dirname(__file__) or "."
 
 
@@ -42,9 +34,11 @@ def get_unit_entity_paths(unit_entity: str, lang: str) -> List[Path]:
     lang : str
         Language code
     """
+    # in the order units() and entities() merge them: language specific
+    # definitions override the general ones
     paths: List[Path] = [
-        Path(TOPDIR).parent / "_lang" / lang / f"{unit_entity}.json",
         Path(TOPDIR).parent / f"{unit_entity}.json",
+        Path(TOPDIR).parent / "_lang" / lang / f"{unit_entity}.json",
     ]
 
     return [path for path in paths if path.exists()]
@@ -132,51 +126,6 @@ def add_type_equalities(testcase):
 
 
 ###############################################################################
-def wiki_test(page="CERN", lang="en_US"):  # pragma: no cover
-    """
-    Download a wikipedia page and test the parser on its content.
-    A test, designed for a human's look.
-    Pages full of units:
-        CERN
-        Hubble_Space_Telescope,
-        Herschel_Space_Observatory
-    """
-    if not wikipedia:
-        print("Cannot activate wiki_test. Please install the package wikipedia first.")
-        return
-
-    wikipedia.set_lang(lang)
-    content = wikipedia.page(page).content
-    parsed = p.parse(content, lang=lang)
-    parts = int(round(len(content) * 1.0 / 1000))
-
-    print()
-    end_char = 0
-    for num, chunk in enumerate(range(parts)):
-        os.system("clear")
-        print()
-        qua = [j for j in parsed if chunk * 1000 < j.span[0] < (chunk + 1) * 1000]
-        beg_char = max(chunk * 1000, end_char)
-        if qua:
-            end_char = max((chunk + 1) * 1000, qua[-1].span[1])
-            text = content[beg_char:end_char]
-            shift = 0
-            for quantity in qua:
-                index = quantity.span[1] - beg_char + shift
-                to_add = COLOR1 % (" {" + str(quantity) + "}")
-                text = text[0:index] + to_add + COLOR2 % text[index:]
-                shift += len(to_add) + len(COLOR2) - 6
-        else:
-            text = content[beg_char : (chunk + 1) * 1000]
-        print(COLOR2 % text)
-        print()
-        try:
-            input("--------- End part %d of %d\n" % (num + 1, parts))
-        except (KeyboardInterrupt, EOFError):
-            return
-
-
-###############################################################################
 def load_quantity_tests(ambiguity=True, lang="en_US"):
     """
     Load all tests from quantities.json.
@@ -191,19 +140,11 @@ def load_quantity_tests(ambiguity=True, lang="en_US"):
     for test in tests:
         res = []
         for item in test["res"]:
-            try:
+            if item["unit"] in load.units(lang).names:
                 unit = load.units(lang).names[item["unit"]]
-            except KeyError:
-                try:
-                    entity = item["entity"]
-                except KeyError:  # pragma: no cover
-                    print(
-                        (
-                            'Could not find %s, provide "derived" and'
-                            ' "entity"' % item["unit"]
-                        )
-                    )
-                    return
+            else:
+                # a unit not in units.json: give its "entity" (and "dimensions")
+                entity = item["entity"]
                 if entity == "unknown":
                     derived = [
                         {
@@ -213,67 +154,88 @@ def load_quantity_tests(ambiguity=True, lang="en_US"):
                         for i in item["dimensions"]
                     ]
                     entity = cls.Entity(name="unknown", dimensions=derived)
-                elif entity in load.entities(lang).names:
+                else:
                     entity = load.entities(lang).names[entity]
-                else:  # pragma: no cover
-                    print(
-                        (
-                            'Could not find %s, provide "derived" and'
-                            ' "entity"' % item["unit"]
-                        )
-                    )
-                    return
                 unit = cls.Unit(
                     name=item["unit"],
                     dimensions=item.get("dimensions", []),
                     entity=entity,
                     lang=lang,
                 )
-            try:
-                # TODO be aware that there may never be two identical units in
-                # a req string
-                span = next(re.finditer(re.escape(item["surface"]), test["req"])).span()
-            except StopIteration:  # pragma: no cover
-                print('Surface mismatch for "%s"' % test["req"])
-                return
-            uncert = None
-            if "uncertainty" in item:
-                uncert = item["uncertainty"]
+            # the first occurrence of the surface in the request
+            span = re.search(re.escape(item["surface"]), test["req"]).span()
             res.append(
                 cls.Quantity(
                     value=item["value"],
                     unit=unit,
                     surface=item["surface"],
                     span=span,
-                    uncertainty=uncert,
+                    uncertainty=item.get("uncertainty"),
                     lang=lang,
                 )
             )
-        test["res"] = [i for i in res]
+        test["res"] = res
 
     return tests
 
 
 ###############################################################################
+def load_test_json(name, lang="en_US"):
+    path = language.topdir(lang).joinpath("tests", name)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_expand_tests(lang="en_US") -> List[Dict[str, str]]:
-    with (
-        language.topdir(lang)
-        .joinpath("tests", "expand.json")
-        .open("r", encoding="utf-8") as testfile
-    ):
-        tests = json.load(testfile)
-    return tests
+    return load_test_json("expand.json", lang)
+
+
+def load_error_tests(lang="en_US") -> List[str]:
+    return load_test_json("errors.json", lang)
 
 
 ###############################################################################
-def load_error_tests(lang="en_US") -> List[str]:
-    with (
-        language.topdir(lang)
-        .joinpath("tests", "errors.json")
-        .open("r", encoding="utf-8") as testfile
-    ):
-        tests = json.load(testfile)
-    return tests
+def check_quantity_tests(testcase, min_success_rate, lang="en_US", **parse_kwargs):
+    """
+    Parse quantities.json, each exactly as expected (value, unit, surface and
+    span), and quantities.ambiguity.json, at least `min_success_rate` of it
+    as expected.
+    """
+    tests = load_quantity_tests(False, lang)
+    for test in sorted(tests, key=lambda x: len(x["req"])):
+        with testcase.subTest(input=test["req"]):
+            quants = p.parse(test["req"], lang=lang, **parse_kwargs)
+            testcase.assertEqual(
+                len(test["res"]),
+                len(quants),
+                msg="Differing amount of quantities parsed, expected {}, "
+                "got {}: {}, {}".format(
+                    len(test["res"]), len(quants), test["res"], quants
+                ),
+            )
+            for expected, quant in zip(test["res"], quants):
+                testcase.assertEqual(expected.surface, quant.surface)
+                testcase.assertEqual(expected, quant)
+                testcase.assertEqual(
+                    expected.surface, test["req"][quant.span[0] : quant.span[1]]
+                )
+
+    errors = []
+    tests = load_quantity_tests(True, lang)
+    for test in sorted(tests, key=lambda x: len(x["req"])):
+        quants = p.parse(test["req"], lang=lang, **parse_kwargs)
+        if quants != test["res"]:
+            errors.append((test, quants))
+    success_rate = 1 - len(errors) / len(tests)
+    print("Ambiguity success rate at {:.2f}%".format(success_rate * 100))
+    testcase.assertGreaterEqual(
+        success_rate,
+        min_success_rate,
+        "Ambiguity success rate was at {}%, below {}%.\nFailure at\n{}".format(
+            success_rate * 100,
+            min_success_rate * 100,
+            "\n".join("{}: {}".format(test["req"], quants) for test, quants in errors),
+        ),
+    )
 
 
 ###############################################################################

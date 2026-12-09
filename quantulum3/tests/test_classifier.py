@@ -5,8 +5,6 @@
 default, see quantulum3.model_disambiguation).
 """
 
-from __future__ import division
-
 import json
 import os
 import unittest
@@ -19,12 +17,12 @@ from .. import model_disambiguation as md
 from .. import parser as p
 from .test_setup import (
     add_type_equalities,
+    check_quantity_tests,
     get_classifier_path,
     get_entity_paths,
     get_unit_paths,
     load_error_tests,
     load_expand_tests,
-    load_quantity_tests,
     multilang,
 )
 
@@ -58,44 +56,7 @@ class ClassifierTest(unittest.TestCase):
         md.set_backend("auto")
 
     def _test_parse_classifier(self, lang="en_US", classifier_path=None):
-        parse_kwargs = {"lang": lang, "classifier_path": classifier_path}
-
-        all_tests = load_quantity_tests(False, lang=lang)
-        for test in sorted(all_tests, key=lambda x: len(x["req"])):
-            with self.subTest(input=test["req"]):
-                quants = p.parse(test["req"], **parse_kwargs)
-
-                self.assertEqual(
-                    len(test["res"]),
-                    len(quants),
-                    msg="Differing amount of quantities parsed, expected {}, "
-                    "got {}: {}, {}".format(
-                        len(test["res"]), len(quants), test["res"], quants
-                    ),
-                )
-                for index, quant in enumerate(quants):
-                    self.assertEqual(quant, test["res"][index])
-
-        classifier_tests = load_quantity_tests(True, lang)
-        correct = 0
-        total = len(classifier_tests)
-        error = []
-        for test in sorted(classifier_tests, key=lambda x: len(x["req"])):
-            quants = p.parse(test["req"], **parse_kwargs)
-            if quants == test["res"]:
-                correct += 1
-            else:
-                error.append((test, quants))
-        success_rate = correct / total
-        print("Disambiguation success rate at {:.2f}%".format(success_rate * 100))
-        self.assertGreaterEqual(
-            success_rate,
-            0.8,
-            "Disambiguation success rate was at {}%, below 80%.\nFailure at\n{}".format(
-                success_rate * 100,
-                "\n".join("{}: {}".format(test[0]["req"], test[1]) for test in error),
-            ),
-        )
+        check_quantity_tests(self, 0.8, lang, classifier_path=classifier_path)
 
     @multilang
     def test_parse_classifier(self, lang="en_US"):
