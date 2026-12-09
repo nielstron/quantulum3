@@ -107,3 +107,26 @@ class RangeParse(unittest.TestCase):
                 self.assertEqual((quantity.value, quantity.uncertainty), (5.5, 0.5))
                 self.assertEqual(quantity.surface, phrase)
                 self.assertEqual(quantity.span, (len(prefix), len(prefix + phrase)))
+
+    def test_spelled_out_one_starts_a_range(self):
+        """A bare "one" is no quantity, but the first bound of a range is"""
+        for text, expected in (
+            (
+                "I buy between one and two pounds cheese every week.",
+                ("between one and two pounds", 1.5, 0.5, "pound-mass"),
+            ),
+            ("It takes one to two hours.", ("one to two hours", 1.5, 0.5, "hour")),
+        ):
+            with self.subTest(text=text):
+                (q,) = p.parse(text)
+                self.assertEqual(
+                    (q.surface, q.value, q.uncertainty, q.unit.name), expected
+                )
+
+    def test_bare_one_outside_a_range_stays_dropped(self):
+        for text, expected in (
+            ("The difference between one and the other is 5 kg.", ["5 kg"]),
+            ("I was torn between that one and one called Discourse.", []),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([q.surface for q in p.parse(text)], expected)

@@ -659,8 +659,10 @@ def build_quantity(
         unit = units_.names["dimensionless"]
 
     # Discard irrelevant txt2float extractions, cardinal numbers, codes etc.
+    # A bare "one" is no measurement, unless it opens a range
     if (
-        surface.lower() in ["a", "an", "one"]
+        surface.lower() in ["a", "an"]
+        or (surface.lower() == "one" and not opens_between_range(text, item))
         or re.search(ORDINAL, surface)
         # codes like 12AB34, but not scientific notation like 1E3 or 2.5E-3
         or re.search(r"\d+(?!E[-+]?\d)[A-Z]+\d+", surface)
@@ -775,6 +777,30 @@ _BETWEEN_RANGE_PREFIX = re.compile(
 )
 
 
+def between_prefix(context, end):
+    """
+    The match of "between" and its qualifier that end at end, or None
+    """
+    # The marker and its optional qualifier occupy at most three words.
+    words = context[:end].rsplit(None, 3)
+    start = len(words[0]) if len(words) == 4 else 0
+    return _BETWEEN_RANGE_PREFIX.search(context, start, end)
+
+
+def opens_between_range(text, item):
+    """
+    Whether the amount of item is the first bound of a range with "between",
+    such as "one" in "between one and two pounds"
+    """
+    upper = re.match(r"\s+and\s+(\d+(?:,\d{3})*(?:\.\d+)?)", text[item.end("value") :])
+    # "one and one" is no range: "between that one and one called"
+    return bool(
+        upper
+        and float(upper[1].replace(",", "")) != 1
+        and between_prefix(text, item.start("value"))
+    )
+
+
 @load.cached
 def range_regexes():
     """
@@ -845,11 +871,7 @@ def is_ranged(quantity1, quantity2, context):
     ):
         return (quantity1.span[0], quantity2.span[1])
     if connective == "and":
-        # The marker and its optional qualifier occupy at most three words.
-        end = quantity1.span[0]
-        words = context[:end].rsplit(None, 3)
-        start = len(words[0]) if len(words) == 4 else 0
-        prefix = _BETWEEN_RANGE_PREFIX.search(context, start, end)
+        prefix = between_prefix(context, quantity1.span[0])
         if prefix:
             return (prefix.start(), quantity2.span[1])
     return None
