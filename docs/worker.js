@@ -2,6 +2,8 @@
 // the main thread, so loading and parsing never block typing.
 //
 // in:  {text, full}       out: {text, json} or {text, error}
+// in:  {text, call, ...}  out: the same with explained or error: what model
+//                          call `call` of `text` looked at (browser_backend.explain)
 // out: {status}           loading progress
 // out: {ready: version}   loaded and warmed up
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
@@ -31,19 +33,24 @@ await micropip.install(["num2words", "quantulum3"], deps=False)
   pyodide.FS.writeFile("/home/pyodide/browser_backend.py", source);
   backend = pyodide.pyimport("browser_backend");
   postMessage({status: "Loading the disambiguation model…"});
-  const modelPath = backend.MODEL_DIR.joinpath("model.onnx").as_posix();
-  session = await ort.InferenceSession.create(pyodide.FS.readFile(modelPath));
+  const model = backend.model_bytes();
+  session = await ort.InferenceSession.create(model.toJs());
+  model.destroy();
   postMessage({status: "Warming up…"});
   await parse(WARMUP, false);
   postMessage({ready: pyodide.runPython("import quantulum3; quantulum3.__version__")});
 }
 
-async function logits(inputs) {
+function feeds(inputs) {
   const feeds = {};
   for (const [name, values] of Object.entries(inputs)) {
     feeds[name] = new ort.Tensor("int64", BigInt64Array.from(values, BigInt), [1, values.length]);
   }
-  const out = await session.run(feeds);
+  return feeds;
+}
+
+async function logits(inputs) {
+  const out = await session.run(feeds(inputs), ["logits"]);
   return Array.from(out.logits.data);
 }
 
@@ -61,6 +68,15 @@ async function parse(text, full) {
   throw new Error("model calls did not converge after 10 rounds");
 }
 
+// the attention weights and values of a model call of `text`
+async function explain(text, call) {
+  await parse(text, false);  // the model calls of `text`, answered from the cache
+  const inputs = backend.explain_inputs(call).toJs({dict_converter: Object.fromEntries});
+  const names = backend.EXPLAIN_OUTPUTS.toJs();
+  const out = await session.run(feeds(inputs), names);
+  return backend.explain(call, names.map((n) => out[n].data), names.map((n) => out[n].dims));
+}
+
 // requests wait for loading, then run one at a time (they share the backend's state)
 let queue = init().catch((err) => {
   postMessage({status: "Loading failed: " + err});
@@ -70,9 +86,13 @@ let queue = init().catch((err) => {
 onmessage = ({data}) => {
   queue = queue.then(async () => {
     try {
-      postMessage({text: data.text, json: await parse(data.text, data.full)});
+      if ("call" in data) {
+        postMessage({...data, explained: await explain(data.text, data.call)});
+      } else {
+        postMessage({text: data.text, json: await parse(data.text, data.full)});
+      }
     } catch (err) {
-      postMessage({text: data.text, error: String(err)});
+      postMessage({...data, error: String(err)});
     }
   });
 };
