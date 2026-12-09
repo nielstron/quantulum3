@@ -1615,6 +1615,81 @@
     ]
   },
   {
+    "req": "The starter pitched 7 innings during her 29 inning scoreless streak",
+    "res": [
+      {
+        "value": 7,
+        "unit": "dimensionless",
+        "surface": "7"
+      },
+      {
+        "value": 29,
+        "unit": "dimensionless",
+        "surface": "29"
+      }
+    ]
+  },
+  {
+    "req": "The filter uses a 10 mH inductor, a 4.7 µH choke and a 22mH coil",
+    "res": [
+      {
+        "value": 10,
+        "unit": "millihenry",
+        "surface": "10 mH"
+      },
+      {
+        "value": 4.7,
+        "unit": "microhenry",
+        "surface": "4.7 µH"
+      },
+      {
+        "value": 22,
+        "unit": "millihenry",
+        "surface": "22mH"
+      }
+    ]
+  },
+  {
+    "req": "The board has a 10uF cap and a 68uH coil and draws 26 uA, like 3 UC labs found",
+    "res": [
+      {
+        "value": 10,
+        "unit": "microfarad",
+        "surface": "10uF"
+      },
+      {
+        "value": 68,
+        "unit": "microhenry",
+        "surface": "68uH"
+      },
+      {
+        "value": 26,
+        "unit": "microampere",
+        "surface": "26 uA"
+      },
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      }
+    ]
+  },
+  {
+    "req": "Each tablet has 500 ug of B12 and the filter stops particles above 5 um",
+    "res": [
+      {
+        "value": 500,
+        "unit": "microgram",
+        "surface": "500 ug"
+      },
+      {
+        "value": 5,
+        "unit": "micrometre",
+        "surface": "5 um"
+      }
+    ]
+  },
+  {
     "req": "The kiln reached 1,400 degrees C, about 2,550 deg F",
     "res": [
       {

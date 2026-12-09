@@ -277,7 +277,8 @@
     "URI": "Micrometre",
     "dimensions": [],
     "symbols": [
-      "\u00b5m"
+      "\u00b5m",
+      "um"
     ]
   },
   "light-year": {
@@ -539,7 +540,8 @@
     "dimensions": [],
     "symbols": [
       "\u00b5g",
-      "mcg"
+      "mcg",
+      "ug"
     ]
   },
   "atomic mass unit": {
@@ -1012,7 +1014,9 @@
     ],
     "symbols": [
       "\u00b5l",
-      "\u00b5L"
+      "\u00b5L",
+      "ul",
+      "uL"
     ]
   },
   "litre": {
@@ -2284,7 +2288,8 @@
     "dimensions": [],
     "symbols": [
       "\u03bcs",
-      "\u03bcsec"
+      "\u03bcsec",
+      "usec"
     ]
   },
   "nanosecond": {
@@ -3421,7 +3426,8 @@
     "URI": "Coulomb",
     "dimensions": [],
     "symbols": [
-      "\u00b5C"
+      "\u00b5C",
+      "uC"
     ]
   },
   "ampere-hour": {
@@ -3618,6 +3624,10 @@
     "dimensions": [],
     "symbols": [
       "H"
+    ],
+    "prefixes": [
+      "\u00b5",
+      "m"
     ]
   },
   "ampere-turn": {
@@ -3674,7 +3684,8 @@
     "URI": "Weber_(unit)",
     "dimensions": [],
     "symbols": [
-      "\u00b5Wb"
+      "\u00b5Wb",
+      "uWb"
     ]
   },
   "maxwell": {
