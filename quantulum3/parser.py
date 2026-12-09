@@ -522,7 +522,9 @@ def is_quote_artifact(orig_text, span):
     """
 
     res = False
-    cursor = re.finditer(r'["\'][^ .,:;?!()*+-].*?["\']', orig_text)
+    # an opening quote follows no letter or digit: the apostrophe in "I'm" and
+    # the primes in 6'2" are none
+    cursor = re.finditer(r'(?<!\w)["\'][^ .,:;?!()*+-].*?["\']', orig_text)
 
     for item in cursor:
         if span[0] <= item.span()[1] <= span[1]:

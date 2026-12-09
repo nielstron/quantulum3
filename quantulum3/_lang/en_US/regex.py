@@ -134,9 +134,9 @@ UNCERTAINTIES = {"plus minus", "plus or minus"}
 
 POWERS = {"squared": 2, "cubed": 3}
 # Exponents of units are single digits up to 5 ("m2", "s-1", "m^4", "m²"), so
-# "R200" or "$5" after a number are no powers
+# "R200" or "$5" after a number are no powers. Nor is a digit after a prime:
+# 6'2" is 6 feet 2 inches, 31'3" 31 minutes 3 seconds of arc
 EXPONENTS_REGEX = (
-    r"(?:(?:\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?(?:\ (?:{powers}))?)".format(
-        powers="|".join(POWERS.keys())
-    )
+    r"(?:(?:(?<!['′\"″”])\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?"
+    r"(?:\ (?:{powers}))?)".format(powers="|".join(POWERS.keys()))
 )

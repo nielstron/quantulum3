@@ -676,9 +676,11 @@ def units_regex(lang="en_US"):
         # ("€5Add to cart"), and it takes no operator without a unit ("-$5 per
         # share")
         # a degree sign may be followed by a compass direction ("15°E") or the
-        # minutes of a coordinate ("51°04′N")
+        # minutes of a coordinate ("51°04′N"), and a foot or minute prime by
+        # the inches or seconds (6'2", 31′3″)
         "".join(
-            "(?(unit%d)(?:(?!\\w)|(?<=°)(?=(?-i:[NSEW])(?!\\w)|\\d))|" % i
+            "(?(unit%d)(?:(?!\\w)|(?<=°)(?=(?-i:[NSEW])(?!\\w)|\\d)|(?<=['′])(?=\\d))|"
+            % i
             for i in range(1, 5)
         )
         + r"(?(prefix)(?!\d)|(?!\w))"
