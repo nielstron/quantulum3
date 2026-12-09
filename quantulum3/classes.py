@@ -45,7 +45,7 @@ class JSONMIxin(ABC):
 
 
 ###############################################################################
-class Entity(JSONMIxin, object):
+class Entity(JSONMIxin):
     """
     Class for an entity (e.g. "volume").
     """
@@ -70,9 +70,6 @@ class Entity(JSONMIxin, object):
             return self.name == other.name and self.dimensions == other.dimensions
         else:
             return False
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
 
     def __hash__(self):
         return hash(repr(self))
@@ -106,7 +103,7 @@ class Entity(JSONMIxin, object):
 
 
 ###############################################################################
-class Unit(JSONMIxin, object):
+class Unit(JSONMIxin):
     """
     Class for a unit (e.g. "gallon").
     """
@@ -167,9 +164,6 @@ class Unit(JSONMIxin, object):
         else:
             return False
 
-    def __ne__(self, other):
-        return not self.__eq__(other)
-
     def __hash__(self):
         return hash(repr(self))
 
@@ -223,7 +217,7 @@ class Unit(JSONMIxin, object):
 ###############################################################################
 
 
-class Quantity(JSONMIxin, object):
+class Quantity(JSONMIxin):
     """
     Class for a quantity (e.g. "4.2 gallons").
     """
@@ -278,9 +272,6 @@ class Quantity(JSONMIxin, object):
             )
         else:
             return False
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
 
     def __str__(self):
         return self.to_spoken(self.lang)

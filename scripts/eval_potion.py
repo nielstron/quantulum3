@@ -31,75 +31,34 @@ ROOT = Path(__file__).resolve().parent.parent
 TEST_DATA = ROOT / "data" / "test"
 
 
-def unit_candidates(surface):
-    units_ = load.units()
-    return (
-        units_.surfaces.get(surface)
-        or units_.symbols.get(surface)
-        or units_.surfaces_lower.get(surface.lower())
-        or units_.symbols_lower.get(surface.lower())
-    )
-
-
 def candidates_for(item):
     if item.get("key"):
         cands = load.entities().derived.get(tuple(map(tuple, item["key"])))
     else:
-        cands = unit_candidates(item["surface"])
+        cands = load.units().candidates(item["surface"])
     return sorted(cands, key=lambda c: c.name)
 
 
-def natural_items():
+def load_items(name, filename):
+    """
+    The items of one test set: an ambiguous surface (or entity key) in a
+    text, its gold reading, and the span of its quantity in the text.
+    """
     items = []
-    for x in json.load((TEST_DATA / "natural_sentences.json").open(encoding="utf-8")):
-        pos = x["text"].find(x["quantity"])
-        span = (pos, pos + len(x["quantity"])) if pos >= 0 else None
+    for x in json.load((TEST_DATA / filename).open(encoding="utf-8")):
+        surface = None if x.get("key") else x.get("surface")
         items.append(
             {
-                "set": "natural",
-                "text": x["text"],
-                "surface": x["surface"] if not x.get("key") else None,
-                "key": x.get("key"),
-                "gold": x["gold"],
-                "span": span,
-                "set_id": x["set_id"],
-            }
-        )
-    return items
-
-
-def challenge_items():
-    items = []
-    for x in json.load(
-        (TEST_DATA / "disambiguation_challenge.json").open(encoding="utf-8")
-    ):
-        surface = x.get("surface")
-        span = md.locate_quantity(x["text"], surface) if surface else None
-        items.append(
-            {
-                "set": "challenge",
+                "set": name,
                 "text": x["text"],
                 "surface": surface,
                 "key": x.get("key"),
                 "gold": x["gold"],
-                "span": span,
+                "span": md.locate_quantity(x["text"], x.get("quantity", surface)),
+                **({"set_id": x["set_id"]} if "set_id" in x else {}),
             }
         )
     return items
-
-
-def real_items():
-    return [
-        {
-            "set": "real",
-            "text": x["text"],
-            "surface": x["surface"],
-            "key": None,
-            "gold": x["gold"],
-            "span": md.locate_quantity(x["text"], x["quantity"]),
-        }
-        for x in json.load((TEST_DATA / "real_sentences.json").open(encoding="utf-8"))
-    ]
 
 
 def paired_items(items, per_set=8):
@@ -154,8 +113,15 @@ def main():
 
     model_dir = Path(args.model) if args.model else md.model_dir("potion", "en_US")
     backend = md.PotionBackend(model_dir, threads=args.threads)
-    natural, challenge = natural_items(), challenge_items()
-    items = natural + challenge + paired_items(natural + challenge) + real_items()
+    natural, challenge = load_items("natural", "natural_sentences.json"), load_items(
+        "challenge", "disambiguation_challenge.json"
+    )
+    items = (
+        natural
+        + challenge
+        + paired_items(natural + challenge)
+        + load_items("real", "real_sentences.json")
+    )
 
     rows = []
     for it in items:

@@ -10,16 +10,12 @@ from unittest.mock import patch
 from quantulum3 import load, parser
 from quantulum3._lang.en_US import load as en_us_load
 from quantulum3.load import (
-    _CACHE_DICT,
-    _CACHED_ENTITIES,
-    _CACHED_UNITS,
     CustomQuantities,
     Entities,
+    Sources,
     Units,
     cached,
     clear_cache,
-    clear_entities_cache,
-    clear_units_cache,
     entities,
     load_custom_entities,
     load_custom_units,
@@ -31,86 +27,53 @@ from .test_setup import multilang
 TOPDIR = os.path.dirname(__file__) or "."
 TEST_DATA_DIR = Path(TOPDIR) / "data"
 
+CALLS = []
+
 
 @cached
 def _test_function(*args, **kwargs):
+    CALLS.append((args, kwargs))
     return args, kwargs
 
 
-# pylint: disable=no-self-use
 class TestCached(unittest.TestCase):
     def setUp(self) -> None:
         clear_cache()
-
-    def _test_cached(self, func, *args, **kwargs):
-        """
-        Test that a cached function is accessed with same args and kwargs.
-        """
-        result = func(*args, **kwargs)
-
-        # we can't access the funcid directly (as we just get the id of `cached`)
-        # so we'll just get the value of the first key in the cache dict
-        # (which should be empty)
-        func_id = list(_CACHE_DICT.keys())[0]
-
-        self.assertEqual(len(_CACHE_DICT[func_id]), 1)
-        cached_result = func(*args, **kwargs)
-        self.assertEqual(len(_CACHE_DICT[func_id]), 1)
-        self.assertEqual(result, cached_result)
-
-    def test_clear_cache(self):
-        """
-        Test that the cache is cleared.
-        """
-        _test_function()
-        self.assertGreaterEqual(len(_CACHE_DICT), 1)
-        clear_cache()
-        self.assertEqual(len(_CACHE_DICT), 0)
-
-    def test_cached_language(self):
-        """
-        Test backwards compatable language based caching on old @cached decorator API.
-        """
-
-        @cached
-        def _lang_test_function(lang):
-            return lang
-
-        self._test_cached(_lang_test_function, "en_US")
+        CALLS.clear()
 
     def test_cached_same_args(self):
-        """
-        Test that a cached function is accessed with same args and kwargs.
-        """
-
-        self._test_cached(_test_function, 1, 2, 3, a=1, b=2, c=3)
+        result = _test_function(1, 2, 3, a=1, b=2, c=3)
+        self.assertEqual(result, _test_function(1, 2, 3, a=1, b=2, c=3))
+        self.assertEqual(len(CALLS), 1)
 
     def test_cached_different_args(self):
-        result = _test_function(1, 2, 3, a=1, b=2, c=3)
-        func_id = list(_CACHE_DICT.keys())[0]
-        self.assertEqual(len(_CACHE_DICT[func_id]), 1)
-        cached_result = _test_function("a", "b", "c", a="a", b="b", c="c")
-        self.assertEqual(len(_CACHE_DICT[func_id]), 2)
-        self.assertNotEqual(result, cached_result)
+        self.assertNotEqual(_test_function(1, a=1), _test_function("a", a="a"))
+        self.assertEqual(len(CALLS), 2)
+
+    def test_cached_equal_hashes(self):
+        """Arguments with the same hash are still cached apart"""
+        self.assertEqual(hash(-1), hash(-2))
+        self.assertEqual(_test_function(-1), ((-1,), {}))
+        self.assertEqual(_test_function(-2), ((-2,), {}))
 
     def test_cached_with_path(self):
-        self._test_cached(_test_function, Path("a"))
+        _test_function(Path("a"))
+        _test_function(Path("a"))
+        self.assertEqual(len(CALLS), 1)
+
+    def test_clear_cache(self):
+        _test_function()
+        clear_cache()
+        _test_function()
+        self.assertEqual(len(CALLS), 2)
 
 
-# pylint: disable=no-self-use
 class TestLoaders(unittest.TestCase):
     def setUp(self) -> None:
-        load.USE_CUSTOM_UNITS = False
-        load.USE_CUSTOM_ENTITIES = False
-        load.USE_GENERAL_UNITS = True
-        load.USE_LANGUAGE_UNITS = True
-        load.USE_LANGUAGE_ENTITIES = True
-        load.USE_ADDITIONAL_UNITS = True
-        load.USE_ADDITIONAL_ENTITIES = True
+        load.reset_quantities()
 
-        clear_cache()
-        clear_units_cache()
-        clear_entities_cache()
+    def tearDown(self) -> None:
+        load.reset_quantities()
 
     @multilang
     def test_load_units(self, lang="en_US"):
@@ -130,89 +93,84 @@ class TestLoaders(unittest.TestCase):
         """
         Test that the entities can be loaded with a custom path.
         """
-
         custom_entities = TEST_DATA_DIR / "entities.json"
-        lang = "en_US"
 
         load_custom_entities(custom_entities)
-        self.assertIsInstance(entities(lang=lang), Entities)
-        self.assertFalse(load.USE_GENERAL_ENTITIES)
-        self.assertFalse(load.USE_LANGUAGE_ENTITIES)
-        self.assertTrue(load.USE_ADDITIONAL_ENTITIES)
-        self.assertEqual(len(_CACHED_ENTITIES), 1)
+        self.assertEqual(
+            load.ENTITY_SOURCES,
+            Sources(general=False, per_language=False, custom=(custom_entities,)),
+        )
+        loaded = entities()
+        self.assertIsInstance(loaded, Entities)
+        self.assertIs(entities(), loaded)  # cached
 
-        # check caching
-        entities(lang=lang)
-        self.assertEqual(len(_CACHED_ENTITIES), 1)
-
-        # check cache updates with global variable change
-        load.USE_GENERAL_ENTITIES = True
-        entities(lang=lang)
-        self.assertEqual(len(_CACHED_ENTITIES), 2)
+        load_custom_entities(custom_entities, use_general_entities=True)
+        self.assertIsNot(entities(), loaded)  # reloaded
 
     def test_load_custom_units(self):
         """
         Test that the units can be loaded with a custom path.
         """
-        custom_unites = TEST_DATA_DIR / "units.json"
-        lang = "en_US"
+        custom_units = TEST_DATA_DIR / "units.json"
 
-        load_custom_units(custom_unites)
-        self.assertIsInstance(units(lang=lang), Units)
-        self.assertEqual(len(_CACHED_UNITS), 1)
+        load_custom_units(custom_units)
+        self.assertEqual(
+            load.UNIT_SOURCES,
+            Sources(general=False, per_language=False, custom=(custom_units,)),
+        )
+        loaded = units()
+        self.assertIsInstance(loaded, Units)
+        self.assertIs(units(), loaded)  # cached
 
-        # check caching
-        units(lang=lang)
-        self.assertEqual(len(_CACHED_UNITS), 1)
-
-        # check cache updates with global variable change
-        load.USE_GENERAL_UNITS = True
-        units(lang=lang)
-        self.assertEqual(len(_CACHED_UNITS), 2)
+        load_custom_units(custom_units, use_general_units=True)
+        self.assertIsNot(units(), loaded)  # reloaded
 
     def test_custom_quantities(self):
         """
-        Test custom units and entities are loaded via the context manager.
+        Test custom units and entities are loaded via the context manager, and
+        the previous ones are restored afterwards.
         """
         custom_units_path = TEST_DATA_DIR / "units.json"
         custom_entities_path = TEST_DATA_DIR / "entities.json"
 
-        # current state
-        general_units = load.USE_GENERAL_UNITS
-        general_entities = load.USE_GENERAL_ENTITIES
-        language_units = load.USE_LANGUAGE_UNITS
-        language_entities = load.USE_LANGUAGE_ENTITIES
-        additional_units = load.USE_ADDITIONAL_UNITS
-        additional_entities = load.USE_ADDITIONAL_ENTITIES
-        custom_entities = load.USE_CUSTOM_ENTITIES
-        custom_units = load.USE_CUSTOM_UNITS
-
         with CustomQuantities(custom_units_path, custom_entities_path):
             self.assertIsInstance(units(), Units)
             self.assertIsInstance(entities(), Entities)
+            self.assertEqual(
+                load.UNIT_SOURCES,
+                Sources(general=False, per_language=False, custom=(custom_units_path,)),
+            )
+            self.assertEqual(
+                load.ENTITY_SOURCES,
+                Sources(
+                    general=False, per_language=False, custom=(custom_entities_path,)
+                ),
+            )
 
-            # check default behaviour
-            assert load.USE_CUSTOM_UNITS == True
-            assert load.USE_CUSTOM_ENTITIES == True
-            assert load.USE_GENERAL_UNITS == False
-            assert load.USE_GENERAL_ENTITIES == False
-            assert load.USE_LANGUAGE_UNITS == False
-            assert load.USE_LANGUAGE_ENTITIES == False
-            assert load.USE_ADDITIONAL_UNITS == True
-            assert load.USE_ADDITIONAL_ENTITIES == True
+        self.assertEqual(load.UNIT_SOURCES, Sources())
+        self.assertEqual(load.ENTITY_SOURCES, Sources())
 
-        # check that the state is restored
-        assert load.USE_GENERAL_UNITS == general_units
-        assert load.USE_GENERAL_ENTITIES == general_entities
-        assert load.USE_LANGUAGE_UNITS == language_units
-        assert load.USE_LANGUAGE_ENTITIES == language_entities
-        assert load.USE_ADDITIONAL_UNITS == additional_units
-        assert load.USE_ADDITIONAL_ENTITIES == additional_entities
-        assert load.USE_CUSTOM_UNITS == custom_units
-        assert load.USE_CUSTOM_ENTITIES == custom_entities
+    def test_custom_quantities_parse(self):
+        """
+        Parsing inside and after CustomQuantities uses the units in effect,
+        also when parsing ran before (and cached its unit regexes).
+        """
+        schlurp = {"schlurp": {"entity": "dimensionless", "surfaces": ["schlurp"]}}
+        self.assertNotEqual(parser.parse("5 schlurp")[0].unit.name, "schlurp")
+        with CustomQuantities(
+            [schlurp], use_general_units=True, use_language_units=True
+        ):
+            self.assertEqual(parser.parse("5 schlurp")[0].unit.name, "schlurp")
+        self.assertNotIn("schlurp", units().names)
+        self.assertNotEqual(parser.parse("5 schlurp")[0].unit.name, "schlurp")
 
-        self.assertIsInstance(units(), Units)
-        self.assertIsInstance(entities(), Entities)
+    def test_reset_quantities_parse(self):
+        """reset_quantities brings back the default units for parsing"""
+        schlurp = {"schlurp": {"entity": "dimensionless", "surfaces": ["schlurp"]}}
+        load_custom_units([schlurp], use_general_units=True)
+        self.assertEqual(parser.parse("5 schlurp")[0].unit.name, "schlurp")
+        load.reset_quantities()
+        self.assertEqual(parser.parse("1 baker's dozen")[0].unit.name, "baker's dozen")
 
 
 class TestCommonWords(unittest.TestCase):
@@ -248,9 +206,7 @@ class TestKarat(unittest.TestCase):
             self.assertEqual({"karat"}, {c.name for c in u.surfaces[surface]})
         # British "9 carat gold" is purity, "a 2 carat diamond" is mass
         for surface in ("carat", "carats"):
-            self.assertEqual(
-                {"carat", "karat"}, {c.name for c in u.surfaces[surface]}
-            )
+            self.assertEqual({"carat", "karat"}, {c.name for c in u.surfaces[surface]})
 
     def test_karat_symbols_compete(self):
         """14kt, 18K and British 18ct gold: the model picks between the units."""
@@ -266,7 +222,7 @@ class TestKarat(unittest.TestCase):
                 )
 
     def test_lowercase_k_stays_ambiguous(self):
-        """"14k gold" reaches karat only through the lowercase symbols, so "5k"
+        """ "14k gold" reaches karat only through the lowercase symbols, so "5k"
         is not karat without the model."""
         u = units("en_US")
         self.assertFalse(u.symbols.get("k"))

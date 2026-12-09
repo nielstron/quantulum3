@@ -3001,5 +3001,15 @@
         "surface": "3 miles"
       }
     ]
+  },
+  {
+    "req": "The mast is 3*2⁴ m tall",
+    "res": [
+      {
+        "value": 48,
+        "unit": "metre",
+        "surface": "3*2⁴ m"
+      }
+    ]
   }
 ]

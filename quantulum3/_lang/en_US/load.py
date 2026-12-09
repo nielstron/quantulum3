@@ -7,7 +7,6 @@
 import json
 import os
 import warnings
-from builtins import open
 from collections import defaultdict
 
 import inflect

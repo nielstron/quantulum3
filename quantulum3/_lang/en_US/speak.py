@@ -35,12 +35,13 @@ def unit_to_spoken(unit, count=1):
         unit_string = load.pluralize(unit_string, count)
     else:
         # derived unit
-        denominator_dimensions = [i for i in unit.dimensions if i["power"] > 0]
-        denominator_string = parser.name_from_dimensions(denominator_dimensions, lang)
-        if denominator_string:
-            plural_denominator_string = load.pluralize(denominator_string)
+        # inflect the numerator: "kilograms per metre"
+        numerator_dimensions = [i for i in unit.dimensions if i["power"] > 0]
+        numerator_string = parser.name_from_dimensions(numerator_dimensions, lang)
+        if numerator_string:
+            plural_numerator_string = load.pluralize(numerator_string, count)
         else:
-            # in case the denominator is empty, its plural is, too
-            plural_denominator_string = denominator_string
-        unit_string = unit.name.replace(denominator_string, plural_denominator_string)
+            # in case the numerator is empty, its plural is, too
+            plural_numerator_string = numerator_string
+        unit_string = unit.name.replace(numerator_string, plural_numerator_string)
     return unit_string

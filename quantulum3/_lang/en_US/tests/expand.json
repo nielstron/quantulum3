@@ -30,5 +30,9 @@
   {
     "req": "The wrestler is 11st 6lb",
     "res": "The wrestler is eleven stone six pounds"
+  },
+  {
+    "req": "The rail weighs 1 kg/m",
+    "res": "The rail weighs one kilogram per metre"
   }
 ]

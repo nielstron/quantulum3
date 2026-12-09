@@ -15,7 +15,7 @@ tokenizers (``pip install quantulum3[potion]`` or ``quantulum3[classifier]``).
 Model files live in ``quantulum3/_lang/<lang>/potion`` and are built by
 ``scripts/build.py`` or ``quantulum3-training``. Without them (or without the
 runtime dependencies) quantulum3 falls back to a word-overlap heuristic
-(:mod:`quantulum3.no_classifier`).
+(`disambiguate.heuristic_choice`).
 
 Usage::
 
@@ -36,7 +36,6 @@ from . import language
 _LOGGER = logging.getLogger(__name__)
 
 _BACKEND = "auto"
-_LOADED = {}
 _BY_PATH = {}
 
 
@@ -58,25 +57,17 @@ def get_backend(lang="en_US") -> Optional["Backend"]:
     """The backend instance to use for `lang`, or None for the heuristic."""
     if _BACKEND is None or isinstance(_BACKEND, Backend):
         return _BACKEND
-    backend = _load("potion", lang)
-    if backend is not None:
-        return backend
+    # not cached while unavailable: files or dependencies may appear later,
+    # e.g. after running the build scripts
+    path = model_dir("potion", lang)
+    if path in _BY_PATH or PotionBackend.available(lang):
+        return load_backend(path)
     if _BACKEND != "auto":
         raise RuntimeError(
             "Disambiguation backend {!r} is not available for {}: install "
             "quantulum3[potion] and build its model files.".format(_BACKEND, lang)
         )
     return None
-
-
-def _load(name, lang):
-    """The loaded backend, or None if unavailable (not cached: files or
-    dependencies may appear later, e.g. after running the build scripts)."""
-    if (name, lang) not in _LOADED:
-        if not PotionBackend.available(lang):
-            return None
-        _LOADED[(name, lang)] = PotionBackend(model_dir(name, lang))
-    return _LOADED[(name, lang)]
 
 
 def load_backend(path) -> "Backend":
@@ -94,7 +85,6 @@ def load_backend(path) -> "Backend":
 
 
 def clear_cache():
-    _LOADED.clear()
     _BY_PATH.clear()
 
 
@@ -412,13 +402,7 @@ def train_potion(
     for e in examples:
         cands = None
         if e["surface"]:
-            s = e["surface"]
-            cs = (
-                units_.surfaces.get(s)
-                or units_.symbols.get(s)
-                or units_.surfaces_lower.get(s.lower())
-                or units_.symbols_lower.get(s.lower())
-            )
+            cs = units_.candidates(e["surface"])
             cands = sorted(c.name for c in cs) if cs else None
         if not cands or e["label"] not in cands:
             cands = sorted(competitors.get(e["label"], {e["label"]}))
@@ -578,8 +562,7 @@ def train_potion(
         json.dumps({"text_mode": "raw", "use_case": True, "quantized": bool(quantize)}),
         encoding="utf-8",
     )
-    _BY_PATH.pop(out_dir, None)
-    _LOADED.pop(("potion", lang), None)
+    clear_cache()
     return PotionBackend(out_dir)
 
 
@@ -628,14 +611,8 @@ def pair_augment(examples, rate: float = 0.5, seed: int = 0, lang: str = "en_US"
         """Examples that compete: same surface (or entity rivals)."""
         if e["surface"] is None:
             return (None, rivals.get(e["label"]))
-        s = e["surface"]
-        cands = (
-            units_.surfaces.get(s)
-            or units_.symbols.get(s)
-            or units_.surfaces_lower.get(s.lower())
-            or units_.symbols_lower.get(s.lower())
-        )
-        return (s, frozenset(c.name for c in cands) if cands else None)
+        cands = units_.candidates(e["surface"])
+        return (e["surface"], frozenset(c.name for c in cands) if cands else None)
 
     rng = random.Random(seed)
     groups = {}

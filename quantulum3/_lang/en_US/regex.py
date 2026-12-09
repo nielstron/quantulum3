@@ -132,8 +132,6 @@ TEXT_PATTERN = rf"""            # Pattern for extracting mixed digit-spelled num
 RANGES = {"to"}  # "and" in "between X and" will be converted to "to".
 UNCERTAINTIES = {"plus minus", "plus or minus"}
 
-CONJUNCTIONS = {"and", "or", "but"}
-
 POWERS = {"squared": 2, "cubed": 3}
 # Exponents of units are single digits up to 5 ("m2", "s-1", "m^4", "m²"), so
 # "R200" or "$5" after a number are no powers
