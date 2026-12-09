@@ -147,7 +147,9 @@ class CustomQuantities:
 def reject_duplicate_keys(object_pairs: List[Tuple[str, Any]]):
     """json object_pairs_hook: a name defined twice in one file is an error"""
     keys = [x[0] for x in object_pairs]
-    assert len(set(keys)) == len(keys), "Dictionary has entries with same name: {}".format(
+    assert len(set(keys)) == len(
+        keys
+    ), "Dictionary has entries with same name: {}".format(
         [object_pairs[i] for i, k in enumerate(keys) if keys.count(k) > 1]
     )
     return dict(object_pairs)
@@ -166,6 +168,7 @@ def _load_json_dict(path_or_string: Union[Path, str, dict]):
     if isinstance(path_or_string, Path) or path_or_string.endswith(".json"):
         path_or_string = Path(path_or_string).read_text(encoding="utf-8")
     return json.loads(path_or_string, object_pairs_hook=reject_duplicate_keys)
+
 
 ###############################################################################
 def to_int_iff_int(value):
@@ -308,7 +311,9 @@ def entities(lang: str = "en_US") -> Entities:
     lang : str
         Language code, loads the default and language specific entities.
     """
-    return Entities(ENTITY_SOURCES.definitions("entities.json", ADDITIONAL_ENTITIES, lang))
+    return Entities(
+        ENTITY_SOURCES.definitions("entities.json", ADDITIONAL_ENTITIES, lang)
+    )
 
 
 ###############################################################################
@@ -380,6 +385,23 @@ class Units:
 
     def __getitem__(self, name):
         return self.names[name]
+
+    def candidates(self, surface, prefix=False):
+        """
+        The units written as `surface`, exact matches first, or None.
+        `prefix`: the symbol is written before the amount, so it is a
+        currency ("R200" is rand, not roentgen).
+        """
+        if prefix:
+            return self.prefix_symbols.get(surface) or self.prefix_symbols_lower.get(
+                surface.lower()
+            )
+        return (
+            self.surfaces.get(surface)
+            or self.symbols.get(surface)
+            or self.surfaces_lower.get(surface.lower())
+            or self.symbols_lower.get(surface.lower())
+        )
 
     def load_unit(self, name, unit):
         obj = c.Unit(

@@ -206,9 +206,7 @@ class TestKarat(unittest.TestCase):
             self.assertEqual({"karat"}, {c.name for c in u.surfaces[surface]})
         # British "9 carat gold" is purity, "a 2 carat diamond" is mass
         for surface in ("carat", "carats"):
-            self.assertEqual(
-                {"carat", "karat"}, {c.name for c in u.surfaces[surface]}
-            )
+            self.assertEqual({"carat", "karat"}, {c.name for c in u.surfaces[surface]})
 
     def test_karat_symbols_compete(self):
         """14kt, 18K and British 18ct gold: the model picks between the units."""
@@ -224,7 +222,7 @@ class TestKarat(unittest.TestCase):
                 )
 
     def test_lowercase_k_stays_ambiguous(self):
-        """"14k gold" reaches karat only through the lowercase symbols, so "5k"
+        """ "14k gold" reaches karat only through the lowercase symbols, so "5k"
         is not karat without the model."""
         u = units("en_US")
         self.assertFalse(u.symbols.get("k"))
