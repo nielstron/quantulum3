@@ -110,9 +110,13 @@ def get_values(item, lang="en_US"):
     value = re.sub(
         r"(?<=\d)[%s](?=\d{3})" % reg.grouping_operators_regex(lang), "", value
     )
-    # Replace unusual exponents by e (including e)
+    # Scientific notation with "x10" and a normal or superscript exponent:
+    # "1.5x10^4", "1.5 x 10⁴" and "1.5x10e4" are 1.5e4
     value = re.sub(
-        r"(?<=\d)(%s)(e|E|10)\^?" % reg.multiplication_operators_regex(lang), "e", value
+        r"(?<=\d)\ ?(?:%s)\ ?(?:e|E|10)\^?([+-]?\d+|[⁺⁻]?[%s]+)"
+        % (reg.multiplication_operators_regex(lang), reg.unicode_superscript_regex()),
+        lambda match: "e" + match.group(1).translate(reg.SUPERSCRIPT_DIGITS),
+        value,
     )
     # calculate other exponents
     value, factors = resolve_exponents(value, lang)
@@ -189,7 +193,14 @@ def resolve_exponents(value, lang="en_US"):
         reg.number_pattern_groups(lang), value, re.IGNORECASE | re.VERBOSE
     )
     for item in matches:
-        if item.group("base") and item.group("exponent"):
+        if item.group("scale") and not item.group("base"):
+            # a power of the number itself: "10^4", "-2^3" is -(2^3)
+            number = item.group("number")
+            exp = float(item.group("exponent").translate(reg.SUPERSCRIPT_DIGITS))
+            sign = "-" if number.startswith("-") else ""
+            value = value.replace(number + item.group("scale"), sign + "1", 1)
+            factors.append(abs(float(number)) ** exp)
+        elif item.group("base") and item.group("exponent"):
             base = item.group("base")
             exp = item.group("exponent")
             if base in ["e", "E"]:
@@ -202,7 +213,7 @@ def resolve_exponents(value, lang="en_US"):
             if re.match(r"\d+\^?", base):
                 if not (
                     "^" in base
-                    or re.match(r"[%s]" % reg.unicode_superscript_regex(), exp)
+                    or re.match(r"[⁺⁻%s]" % reg.unicode_superscript_regex(), exp)
                 ):
                     factors.append(1)
                     continue
@@ -522,7 +533,12 @@ def is_quote_artifact(orig_text, span):
     """
 
     res = False
-    cursor = re.finditer(r'["\'][^ .,:;?!()*+-].*?["\']', orig_text)
+    # an opening quote follows no letter or digit: the apostrophe in "I'm" and
+    # the primes in 6'2" are none, nor does a contraction split off by a
+    # tokenizer ("the ship 's list") start one
+    cursor = re.finditer(
+        r'(?<!\w)["\'](?!(?:s|re|ve|d|ll|m)\b)[^ .,:;?!()*+-].*?["\']', orig_text
+    )
 
     for item in cursor:
         if span[0] <= item.span()[1] <= span[1]:

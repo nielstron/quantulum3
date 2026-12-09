@@ -629,11 +629,12 @@ def build_quantity(
     match = parser.is_quote_artifact(text, item.span())
     # only if the quote is still at the end (not cut off as part of a word)
     if match and surface.endswith(('"', "'")):
+        quote = surface[-1]
         surface, span = cut_surface(surface, span, -1)
-        if unit.original_dimensions and (
-            unit.original_dimensions[-1]["surface"] == '"'
-        ):
-            unit.original_dimensions = unit.original_dimensions[:-1]
+        # the quote is no unit either ("'5 m'" is no metre foot)
+        dims = unit.original_dimensions
+        if dims and dims[-1]["surface"] == quote:
+            unit.original_dimensions = dims[:-1]
         _LOGGER.debug("\tCorrect for quotes")
 
     if (
