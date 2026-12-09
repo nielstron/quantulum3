@@ -1646,7 +1646,7 @@ wheels = [
 
 [[package]]
 name = "quantulum3"
-version = "0.11.0"
+version = "0.11.1"
 source = { editable = "." }
 dependencies = [
     { name = "inflect" },
@@ -1692,14 +1692,12 @@ requires-dist = [
     { name = "huggingface-hub", marker = "extra == 'train'" },
     { name = "inflect" },
     { name = "num2words" },
-    { name = "numpy", marker = "extra == 'classifier'" },
     { name = "numpy", marker = "extra == 'potion'" },
     { name = "numpy", marker = "extra == 'train'" },
     { name = "onnx", marker = "extra == 'train'" },
-    { name = "onnxruntime", marker = "python_full_version < '3.15' and extra == 'classifier'" },
     { name = "onnxruntime", marker = "python_full_version < '3.15' and extra == 'potion'" },
     { name = "onnxruntime", marker = "python_full_version < '3.15' and extra == 'train'" },
-    { name = "tokenizers", marker = "extra == 'classifier'" },
+    { name = "quantulum3", extras = ["potion"], marker = "extra == 'classifier'" },
     { name = "tokenizers", marker = "extra == 'potion'" },
     { name = "tokenizers", marker = "extra == 'train'" },
     { name = "torch", marker = "extra == 'train'" },

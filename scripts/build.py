@@ -1,13 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
-import json
-import os
-from io import open
-
-from quantulum3 import model_disambiguation as md
-from quantulum3._lang.en_US import load
-
 """
 Build script, to be run before pushing changes if certain files are affected
 Make sure to run this from the project root folder
@@ -18,6 +9,12 @@ Currently this includes:
     - quantulum3/_lang/en_US/potion/ (needs quantulum3[train]): the int8 ONNX
       potion attention disambiguation backend
 """
+
+import json
+import os
+
+from quantulum3 import model_disambiguation as md
+from quantulum3._lang.en_US import load
 
 if __name__ == "__main__":
     # Create ready to parse json dict out of common word list
