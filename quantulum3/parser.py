@@ -58,8 +58,6 @@ def substitute_values(text, values):
 
 ###############################################################################
 def words_before_span(text, span, k):
-    if span[0] == 0:
-        return []
     return [w.strip().lower() for w in text[: span[0]].split()[-k:]]
 
 
@@ -103,9 +101,9 @@ def get_values(item, lang="en_US"):
     """
 
     def callback(pattern):
-        return " %s" % (reg.unicode_fractions()[pattern.group(0)])
+        return " %s" % (reg.UNICODE_FRACTIONS[pattern.group(0)])
 
-    fracs = r"|".join(reg.unicode_fractions())
+    fracs = r"|".join(reg.UNICODE_FRACTIONS)
 
     value = item.group("value")
     # Remove grouping operators
@@ -117,7 +115,7 @@ def get_values(item, lang="en_US"):
         r"(?<=\d)(%s)(e|E|10)\^?" % reg.multiplication_operators_regex(lang), "e", value
     )
     # calculate other exponents
-    value, factors = resolve_exponents(value)
+    value, factors = resolve_exponents(value, lang)
     _LOGGER.debug("After exponent resolution: {}".format(value))
 
     value = re.sub(fracs, callback, value)
@@ -208,9 +206,7 @@ def resolve_exponents(value, lang="en_US"):
                 ):
                     factors.append(1)
                     continue
-            for superscript, substitute in reg.unicode_superscript().items():
-                exp.replace(superscript, substitute)
-            exp = float(exp)
+            exp = float(exp.translate(reg.SUPERSCRIPT_DIGITS))
             base = float(base.replace("^", ""))
             factor = base**exp
             stripped = str(value).replace(item.group("scale"), "")
@@ -223,18 +219,6 @@ def resolve_exponents(value, lang="en_US"):
             factors.append(1)
             continue
     return value, factors
-
-
-###############################################################################
-def build_unit_name(dimensions, lang="en_US"):
-    """
-    Build the name of the unit from its dimensions.
-    """
-    name = _get_parser(lang).name_from_dimensions(dimensions)
-
-    _LOGGER.debug("\tUnit inferred name: %s", name)
-
-    return name
 
 
 ###############################################################################
@@ -255,7 +239,7 @@ def get_unit_from_dimensions(
     except KeyError:
         _LOGGER.debug("\tCould not find unit for: %s", key)
         unit = cls.Unit(
-            name=build_unit_name(dimensions, lang),
+            name=name_from_dimensions(dimensions, lang),
             dimensions=dimensions,
             entity=get_entity_from_dimensions(
                 dimensions, text, lang, classifier_path, context
@@ -274,15 +258,6 @@ def name_from_dimensions(dimensions, lang="en_US"):
         dimensions: List of dimensions
     """
     return _get_parser(lang).name_from_dimensions(dimensions)
-
-
-def infer_name(unit):
-    """
-    Return unit name based on dimensions
-    :return: new name of this unit
-    """
-    name = name_from_dimensions(unit.dimensions) if unit.dimensions else None
-    return name
 
 
 ###############################################################################
@@ -325,11 +300,11 @@ def get_entity_from_dimensions(
 
 
 ###############################################################################
-def parse_unit(item, unit, slash, lang="en_US"):
+def parse_unit(unit, slash, lang="en_US"):
     """
     Parse surface and power from unit text.
     """
-    return _get_parser(lang).parse_unit(item, unit, slash)
+    return _get_parser(lang).parse_unit(unit, slash)
 
 
 ###############################################################################
@@ -456,7 +431,7 @@ def get_unit(
             # Determine which unit follows
             if unit:
                 # the prefix may be spaced from the amount ("$ 100")
-                unit_surface, power = parse_unit(item, unit.strip(), slash, lang)
+                unit_surface, power = parse_unit(unit.strip(), slash, lang)
                 # Only symbols are glued into compound units ("kWh"); unit
                 # words are separated ("newton metre"). A glued chain with a
                 # word is a plain word: "milestone", "keystone" (k-ey-stone)
@@ -601,12 +576,7 @@ def clean_text(text, lang="en_US"):
 
 
 ###############################################################################
-def extract_range_ands(text, lang="en_US"):
-    return _get_parser(lang).extract_range_ands(text)
-
-
-###############################################################################
-def handle_consecutive_quantities(quantities, context):
+def handle_consecutive_quantities(quantities, context, lang="en_US"):
     """
     [45] and/or [50 mg] --> add unit to first [45 mg] [50 mg]
     between [44 mg] and [50 mg] --> range [47+/-3 mg]
@@ -622,8 +592,8 @@ def handle_consecutive_quantities(quantities, context):
             skip_next = False
             continue
         # "$20-$30 million" is 20 to 30 million
-        bound = range_bound(q1, q2)
-        range_span = is_ranged(bound, q2, context)
+        bound = range_bound(q1, q2, lang)
+        range_span = is_ranged(bound, q2, context, lang)
         if range_span:
             if q1.unit.name == q2.unit.name or q1.unit.name == "dimensionless":
                 if (
@@ -643,7 +613,7 @@ def handle_consecutive_quantities(quantities, context):
                         surface=surface,
                     )
                     skip_next = True
-        elif is_coordinated(q1, q2, context):
+        elif is_coordinated(q1, q2, context, lang):
             if q1.unit.name == "dimensionless":
                 q1 = q1.with_vals(unit=q2.unit)
         results.append(q1)
@@ -725,7 +695,7 @@ def parse(
     if verbose:  # pragma: no cover
         logging.root.setLevel(prev_level)
 
-    quantities = handle_consecutive_quantities(quantities, orig_text)
+    quantities = handle_consecutive_quantities(quantities, orig_text, lang)
     return quantities
 
 
@@ -750,20 +720,10 @@ def inline_parse(text, verbose=False):  # pragma: no cover
 ###############################################################################
 def inline_parse_and_replace(text, lang="en_US", verbose=False):  # pragma: no cover
     """
-    Parse text and replace with the standardised quantities as string
+    Parse text and replace the quantities with their standardised string,
+    which is their spoken form: the same as inline_parse_and_expand
     """
-
-    parsed = parse(text, lang=lang, verbose=verbose)
-
-    shift = 0
-    for quantity in parsed:
-        index_start = quantity.span[0] + shift
-        index_end = quantity.span[1] + shift
-        to_add = str(quantity)
-        text = text[0:index_start] + to_add + text[index_end:]
-        shift += len(to_add) - (quantity.span[1] - quantity.span[0])
-
-    return text
+    return inline_parse_and_expand(text, lang=lang, verbose=verbose)
 
 
 ###############################################################################

@@ -25,8 +25,9 @@ ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|(?:\d{1,3}(?:,\d{3})+|\d
 # The hour of a time of day, also a range of them: 5, 11.30, 1-5, 10 to 11
 HOURS = r"\d{1,2}(?:[.:]\d\d)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?)?"
 # Common words that are lowercase symbols of a unit rarely meant after a
-# number: "my" is no megayear, "at" no ampere-turn ("nine at halftime")
-WORD_NOT_UNIT = {"my": "megayear", "at": "ampere-turn"}
+# number: "in" is no inch, "my" no megayear, "at" no ampere-turn ("nine at
+# halftime")
+WORD_NOT_UNIT = {"in": "inch", "my": "megayear", "at": "ampere-turn"}
 ANGLES = ("degree angle", "minute of arc", "second of arc")
 
 
@@ -136,7 +137,6 @@ def split_spellout_sequence(text, span):
             should_split = True
         elif rank >= 3 and rank == prev_scale:
             should_split = True
-            prev_scale = rank
         if should_split and last_number_end > last_span_start:
             yield (
                 text[last_span_start:last_number_end],
@@ -260,7 +260,7 @@ def extract_spellout_values(text):
 
 
 ###############################################################################
-def parse_unit(_, unit, slash):
+def parse_unit(unit, slash):
     """
     Parse surface and power from unit text.
     """
@@ -270,13 +270,11 @@ def parse_unit(_, unit, slash):
     power_written = re.findall(r"\b(%s)\b" % "|".join(reg.powers(lang)), surface)
 
     if power:
-        power = [
-            reg.unicode_superscript()[i] if i in reg.unicode_superscript() else i
-            for i in power
-        ]
-        power = "".join(power)
-        new_power = -1 * int(power) if slash else int(power)
-        surface = re.sub(r"\^?-?[0-9%s]+" % reg.unicode_superscript(), "", surface)
+        power = int("".join(power).translate(reg.SUPERSCRIPT_DIGITS))
+        new_power = -power if slash else power
+        surface = re.sub(
+            r"\^?-?[0-9%s]+" % reg.unicode_superscript_regex(), "", surface
+        )
 
     elif power_written:
         exponent = reg.powers(lang)[power_written[0]]
@@ -340,6 +338,13 @@ def spells_common_word(dimensions):
 
 
 ###############################################################################
+def cut_surface(surface, span, end):
+    """`surface` cut to `surface[:end]`, and `span` shortened as much"""
+    cut = surface[:end]
+    return cut, (span[0], span[1] - (len(surface) - len(cut)))
+
+
+###############################################################################
 def build_quantity(
     orig_text, text, item, values, unit, surface, span, uncert, classifier_path=None
 ):
@@ -350,8 +355,6 @@ def build_quantity(
     # Re parse unit if a change occurred
 
     units_ = load.units(lang)
-
-    dimension_change = True
 
     # "kms" are kilometres, but with an exponent glued kilometre seconds:
     # "220 kms-1" is 220 km/s
@@ -381,7 +384,6 @@ def build_quantity(
         unit.original_dimensions = unit.dimensions
         surface = _absolute + surface
         span = (span[0] - len(_absolute), span[1])
-        dimension_change = True
 
     # Usually "$3T" does not stand for "dollar tesla"
     # this holds as well for "3k miles"
@@ -399,7 +401,6 @@ def build_quantity(
                 unit.original_dimensions = [
                     unit.original_dimensions[0]
                 ] + unit.original_dimensions[2:]
-                dimension_change = True
 
         elif unit.original_dimensions[0]["surface"] in reg.suffixes(lang).keys():
             # k/M etc is only applied if non-symbolic surfaces of other units
@@ -413,14 +414,11 @@ def build_quantity(
                 suffix = unit.original_dimensions[0]["surface"]
                 values = [value * reg.suffixes(lang)[suffix] for value in values]
                 unit.original_dimensions = unit.original_dimensions[1:]
-                dimension_change = True
 
     # Usually "1990s" stands for the decade, not the amount of seconds
     elif re.match(r"[1-2]\d\d0s", surface):
         unit.original_dimensions = []
-        dimension_change = True
-        surface = surface[:-1]
-        span = (span[0], span[1] - 1)
+        surface, span = cut_surface(surface, span, -1)
         _LOGGER.debug('\tCorrect for "1990s" pattern')
 
     # "the 60s", "the '60s", "her early 20s", "the high 50s": decades, ages
@@ -432,9 +430,7 @@ def build_quantity(
         flags=re.IGNORECASE,
     ):
         unit.original_dimensions = []
-        dimension_change = True
-        surface = surface[:-1]
-        span = (span[0], span[1] - 1)
+        surface, span = cut_surface(surface, span, -1)
         _LOGGER.debug("\tCorrect for decade or age pattern")
 
     # Usually "1am", "11.30 pm", "10:30 AM", "6 p.m." and "1-5am" stand for
@@ -465,48 +461,25 @@ def build_quantity(
     # When it comes to currencies, some users prefer the format ($99.99) instead of -$99.99
     # But not a conversion after an amount ("$5bn (£4bn)", "25 USD (€20)"), an
     # aside with a scale ("Bridge Projects ($2.5B)") or a plus ("(+5,00 €)")
-    try:
-        if (
-            len(values) == 1
-            and unit.entity.name == "currency"
-            and span[0] > 0
-            and orig_text[span[0] - 1] == "("
-            and orig_text[span[1]] == ")"
-            and values[0] >= 0
-            and not surface.startswith("+")
-            and not item.group("money_scale")
-            and not after_amount_regex().search(orig_text, 0, span[0] - 1)
-        ):
-            span = (span[0] - 1, span[1] + 1)
-            surface = "({})".format(surface)
-            values[0] = -values[0]
-    except IndexError:
-        pass
+    if (
+        len(values) == 1
+        and unit.entity.name == "currency"
+        and span[0] > 0
+        and orig_text[span[0] - 1] == "("
+        and orig_text[span[1] : span[1] + 1] == ")"
+        and values[0] >= 0
+        and not surface.startswith("+")
+        and not item.group("money_scale")
+        and not after_amount_regex().search(orig_text, 0, span[0] - 1)
+    ):
+        span = (span[0] - 1, span[1] + 1)
+        surface = "({})".format(surface)
+        values[0] = -values[0]
 
     # check if a unit without operators, actually is a common word
     pruned_common_word = unit.original_dimensions
     while pruned_common_word:
         pruned_common_word = False
-
-        # TODO quick hack that works, do remove and eventually merge with common word removal
-        # Usually "in" stands for the preposition, not inches
-        if (
-            unit.original_dimensions
-            and unit.original_dimensions[-1]["base"] == "inch"
-            and re.search(r" in$", surface)
-            and "/" not in surface
-            and not re.search(
-                r" in(\.|,|\?|!|$)",
-                orig_text[span[0] : min(len(orig_text), span[1] + 1)],
-            )
-        ):
-            unit.original_dimensions = unit.original_dimensions[:-1]
-            dimension_change = True
-            pruned_common_word = True
-            surface = surface[:-3]
-            span = (span[0], span[1] - 3)
-            _LOGGER.debug("\tCorrect for 'in' pattern")
-            continue
 
         # A capital letter of a dotted abbreviation is no unit symbol:
         # "21 U.S.C.", "500 B.C." (but "26 y.o." are years)
@@ -519,15 +492,13 @@ def build_quantity(
             and re.match(r"\.[A-Z]\.", orig_text[span[1] :])
         ):
             unit.original_dimensions = dims[:-1]
-            dimension_change = True
             pruned_common_word = True
-            span = (span[0], span[0] + cut.start())
-            surface = surface[: cut.start()]
+            surface, span = cut_surface(surface, span, cut.start())
             _LOGGER.debug("\tCorrect for '%s' of an abbreviation", letter)
             continue
 
-        # Usually "my" stands for the determiner, not megayear, and "at" for
-        # the preposition, not ampere-turn
+        # Usually "in" and "at" stand for the preposition, not inch and
+        # ampere-turn, and "my" for the determiner, not megayear
         word = re.search(r" (%s)$" % "|".join(WORD_NOT_UNIT), surface)
         if (
             word
@@ -540,10 +511,8 @@ def build_quantity(
             )
         ):
             unit.original_dimensions = unit.original_dimensions[:-1]
-            dimension_change = True
             pruned_common_word = True
-            surface = surface[:-3]
-            span = (span[0], span[1] - 3)
+            surface, span = cut_surface(surface, span, word.start())
             _LOGGER.debug("\tCorrect for '%s' pattern", word.group(1))
             continue
 
@@ -564,10 +533,8 @@ def build_quantity(
             unit.original_dimensions = dims[:-1]
             if dims[-2]["base"] not in ANGLES:
                 unit.original_dimensions[-1] = dict(dims[-2], base="degree angle")
-            dimension_change = True
             pruned_common_word = True
-            span = (span[0], span[0] + cut.start())
-            surface = surface[: cut.start()]
+            surface, span = cut_surface(surface, span, cut.start())
             _LOGGER.debug("\tCorrect for compass direction or turn after an angle")
             continue
 
@@ -583,7 +550,6 @@ def build_quantity(
             )
         ):
             unit.original_dimensions = dims[:-1] + [dict(dims[-1], base="degree angle")]
-            dimension_change = True
             pruned_common_word = True
             _LOGGER.debug("\tCorrect for a degree before a compass direction")
             continue
@@ -597,10 +563,8 @@ def build_quantity(
             )
             if plural and word and load.pluralize(word, lang=lang) == word:
                 unit.original_dimensions = unit.original_dimensions[:-1]
-                dimension_change = True
                 pruned_common_word = True
-                span = (span[0], span[0] + plural.start())
-                surface = surface[: plural.start()]
+                surface, span = cut_surface(surface, span, plural.start())
                 _LOGGER.debug("\tCorrect for plural of '%s'", word)
                 continue
 
@@ -636,10 +600,8 @@ def build_quantity(
                     continue
                 # with the "a" or "per" before a divided word
                 cut = re.sub(r"\s+(?:a|an|per)$", "", surface[: match.start()])
-                span = (span[0], span[0] + len(cut))
-                surface = cut
+                surface, span = cut_surface(surface, span, len(cut))
                 unit.original_dimensions = unit.original_dimensions[:start]
-                dimension_change = True
                 pruned_common_word = True
                 _LOGGER.debug(
                     "\tDetected common word '{}' and removed it".format(combination)
@@ -658,10 +620,8 @@ def build_quantity(
             match = re.search(r"[-\s]%s\b" % re.escape(symbol), surface)
             if not match:
                 continue
-            span = (span[0], span[0] + match.start())
-            surface = surface[: match.start()]
+            surface, span = cut_surface(surface, span, match.start())
             unit.original_dimensions = dims[:index]
-            dimension_change = True
             pruned_common_word = True
             _LOGGER.debug("\tCommon word '%s' after a unit word, removed it", symbol)
             break
@@ -669,13 +629,11 @@ def build_quantity(
     match = parser.is_quote_artifact(text, item.span())
     # only if the quote is still at the end (not cut off as part of a word)
     if match and surface.endswith(('"', "'")):
-        surface = surface[:-1]
-        span = (span[0], span[1] - 1)
+        surface, span = cut_surface(surface, span, -1)
         if unit.original_dimensions and (
             unit.original_dimensions[-1]["surface"] == '"'
         ):
             unit.original_dimensions = unit.original_dimensions[:-1]
-            dimension_change = True
         _LOGGER.debug("\tCorrect for quotes")
 
     if (
@@ -685,22 +643,19 @@ def build_quantity(
         and unit.original_dimensions[-1]["base"] == "count"
     ):
         unit.original_dimensions = unit.original_dimensions[:-1]
-        dimension_change = True
-        surface = surface[:-5]
-        span = (span[0], span[1] - 5)
+        surface, span = cut_surface(surface, span, -5)
         _LOGGER.debug('\tCorrect for "time"')
 
-    if dimension_change:
-        if unit.original_dimensions:
-            unit = parser.get_unit_from_dimensions(
-                unit.original_dimensions,
-                orig_text,
-                lang,
-                classifier_path,
-                context=(orig_text, span),
-            )
-        else:
-            unit = units_.names["dimensionless"]
+    if unit.original_dimensions:
+        unit = parser.get_unit_from_dimensions(
+            unit.original_dimensions,
+            orig_text,
+            lang,
+            classifier_path,
+            context=(orig_text, span),
+        )
+    else:
+        unit = units_.names["dimensionless"]
 
     # Discard irrelevant txt2float extractions, cardinal numbers, codes etc.
     if (
