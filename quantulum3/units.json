@@ -373,12 +373,14 @@
     "entity": "length",
     "URI": "Yard",
     "dimensions": [],
-    "symbols": [
-      "yd"
-    ],
+    "symbols": [],
     "subunit": [
       3,
       "foot"
+    ],
+    "abbreviations": [
+      "yd",
+      "yds"
     ]
   },
   "foot": {
@@ -389,13 +391,15 @@
     "URI": "Foot_(unit)",
     "dimensions": [],
     "symbols": [
-      "ft",
       "'",
       "\u2032"
     ],
     "subunit": [
       12,
       "inch"
+    ],
+    "abbreviations": [
+      "ft"
     ]
   },
   "cubit": {
@@ -424,10 +428,12 @@
     "URI": "Inch",
     "dimensions": [],
     "symbols": [
-      "in",
       "\"",
       "\u2033",
       "\u201d"
+    ],
+    "abbreviations": [
+      "in"
     ]
   },
   "\u00e5ngstr\u00f6m": {
@@ -576,13 +582,15 @@
     "URI": "Pound_(mass)",
     "dimensions": [],
     "symbols": [
-      "lb",
-      "lbm",
-      "lbs"
+      "lbm"
     ],
     "subunit": [
       16,
       "ounce"
+    ],
+    "abbreviations": [
+      "lb",
+      "lbs"
     ]
   },
   "ounce": {
@@ -593,9 +601,11 @@
     "URI": "Ounce",
     "dimensions": [],
     "symbols": [
-      "oz",
-      "ozs",
       "\u2125"
+    ],
+    "abbreviations": [
+      "oz",
+      "ozs"
     ]
   },
   "ton": {
@@ -1326,12 +1336,13 @@
     "entity": "mass",
     "URI": "Stone_(unit)",
     "dimensions": [],
-    "symbols": [
-      "st"
-    ],
+    "symbols": [],
     "subunit": [
       14,
       "pound-mass"
+    ],
+    "abbreviations": [
+      "st"
     ]
   },
   "peck": {
@@ -1375,7 +1386,8 @@
       "C",
       "\u00b0C",
       "deg C",
-      "\u00b0"
+      "\u00b0",
+      "\u00baC"
     ]
   },
   "degree fahrenheit": {
@@ -1392,7 +1404,8 @@
       "F",
       "\u00b0F",
       "deg F",
-      "\u00b0"
+      "\u00b0",
+      "\u00baF"
     ]
   },
   "degree rankine": {
@@ -2280,10 +2293,12 @@
     "dimensions": [],
     "symbols": [
       "s",
-      "sec",
-      "secs",
       "\"",
       "\u2033"
+    ],
+    "abbreviations": [
+      "sec",
+      "secs"
     ]
   },
   "millisecond": {
@@ -2332,14 +2347,19 @@
     "URI": "Minute",
     "dimensions": [],
     "symbols": [
-      "min",
-      "mins",
       "'",
       "\u2032"
     ],
     "subunit": [
       60,
       "second"
+    ],
+    "abbreviations": [
+      "min",
+      "mins"
+    ],
+    "compound_symbols": [
+      "m"
     ]
   },
   "hour": {
@@ -2351,13 +2371,15 @@
     "dimensions": [],
     "symbols": [
       "h",
-      "hr",
-      "hs",
-      "hrs"
+      "hs"
     ],
     "subunit": [
       60,
       "minute"
+    ],
+    "abbreviations": [
+      "hr",
+      "hrs"
     ]
   },
   "day": {
@@ -2642,7 +2664,12 @@
     "symbols": [
       "\u00b0",
       "deg",
-      "arcdeg"
+      "arcdeg",
+      "\u00ba"
+    ],
+    "subunit": [
+      60,
+      "minute of arc"
     ]
   },
   "radian": {
@@ -2687,6 +2714,10 @@
       "MOA",
       "arcmin",
       "amin"
+    ],
+    "subunit": [
+      60,
+      "second of arc"
     ]
   },
   "second of arc": {

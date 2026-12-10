@@ -51,9 +51,8 @@ class PrimeTest(unittest.TestCase):
         )
         md.set_backend(RecordingBackend("inch"))
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
-        # seconds of arc stay apart
         md.set_backend(RecordingBackend("second of arc"))
-        self.assertEqual(len(p.parse(self.DEFICIT)), 2)
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second of arc")])
 
     def test_without_model_feet_and_inches(self):
         md.set_backend(None)
@@ -87,14 +86,15 @@ class PrimeTest(unittest.TestCase):
         )
 
     def test_after_degrees(self):
+        # degrees, minutes and seconds of arc are one angle
         md.set_backend(None)
-        for text in (
-            "thence South 12 degrees 4' 7\" West",
-            "Latitude 40º 26' 6\" N",
-            "The angle is 51°4'30\"",
+        for text, surface, value in (
+            ("thence South 12 degrees 4' 7\" West", "12 degrees 4' 7\"", 43447),
+            ("Latitude 40º 26' 6\" N", "40º 26' 6\"", 145566),
+            ("The angle is 51°4'30\"", "51°4'30\"", 183870),
         ):
             with self.subTest(text=text):
-                self.assertTrue(all(not q.parts for q in p.parse(text)))
+                self.assertEqual(self.parse(text), [(surface, value, "second of arc")])
 
 
 class SpanTest(unittest.TestCase):
