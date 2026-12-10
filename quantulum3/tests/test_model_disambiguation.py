@@ -97,6 +97,90 @@ class PrimeTest(unittest.TestCase):
                 self.assertEqual(self.parse(text), [(surface, value, "second of arc")])
 
 
+class MinuteSymbolTest(unittest.TestCase):
+    """
+    "m" is a metre or a minute by the backend ("20m ago"), a minute before
+    seconds ("19m 26s"), by the glued symbols of a compound whatever the
+    backend ("3m20s", "3m20cm", "2h 5m")
+    """
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    def test_backend_decides(self):
+        backend = RecordingBackend("minute")
+        md.set_backend(backend)
+        self.assertEqual(
+            PrimeTest.parse("Phone got stolen 20m ago"), [("20m", 20, "minute")]
+        )
+        self.assertIn(("m", ["metre", "minute"]), [c[:3:2] for c in backend.calls])
+        md.set_backend(RecordingBackend("metre"))
+        self.assertEqual(PrimeTest.parse("a 12m tunnel"), [("12m", 12, "metre")])
+
+    def test_spaced_minutes_and_seconds(self):
+        text = "He finished the stage in 19m 26s"
+        md.set_backend(RecordingBackend("minute"))
+        self.assertEqual(PrimeTest.parse(text), [("19m 26s", 1166, "second")])
+        md.set_backend(RecordingBackend("metre"))
+        self.assertEqual(
+            PrimeTest.parse(text), [("19m", 19, "metre"), ("26s", 26, "second")]
+        )
+
+    def test_glued_symbols_tell_the_unit(self):
+        for pick in ("metre", "minute"):
+            md.set_backend(RecordingBackend(pick))
+            for text, expected in (
+                ("It took 3m20s", [("3m20s", 200, "second")]),
+                ("A 3m20cm pole", [("3m20cm", 320, "centimetre")]),
+                ("It took 2h 5m", [("2h 5m", 125, "minute")]),
+            ):
+                with self.subTest(pick=pick, text=text):
+                    self.assertEqual(PrimeTest.parse(text), expected)
+
+    def test_metre_in_derived_units(self):
+        md.set_backend(RecordingBackend("minute"))
+        for text, expected in (
+            ("The diffusivity is 1.5m2s-1", "square metre per second"),
+            ("It weighs 3 kg/m3", "kilogram per cubic metre"),
+            ("It dissipates 12 N m per revolution", "newton metre per turn"),
+            ("A sheet current of 67 kA/m", "kiloampere per metre"),
+            # a word cut from the unit leaves the backend's choice
+            ("He waited 5 m and left", "minute"),
+            ("It takes 20 m in total", "minute"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([q[2] for q in PrimeTest.parse(text)], [expected])
+
+
+class ChainTest(unittest.TestCase):
+    """
+    After a quantity of a chain, a symbol of a smaller unit of the chain is
+    that unit, whatever the backend chooses: "60 ° 25 ′" are minutes of arc,
+    "6ft 8″" inches, "1 hour 30 minutes" minutes of time
+    """
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    def test_chain_of_the_quantity_before(self):
+        for pick, text, expected in (
+            (
+                "minute",
+                "It sank at 60 ° 25 ′ N",
+                [("60 ° 25 ′", 3625, "minute of arc")],
+            ),
+            ("second", "A 6ft 8″ ceiling", [("6ft 8″", 80, "inch")]),
+            (
+                "minute of arc",
+                "The run took 1 hour 30 minutes",
+                [("1 hour 30 minutes", 90, "minute")],
+            ),
+        ):
+            with self.subTest(text=text):
+                md.set_backend(RecordingBackend(pick))
+                self.assertEqual(PrimeTest.parse(text), expected)
+
+
 class SpanTest(unittest.TestCase):
     def tearDown(self):
         md.set_backend("auto")

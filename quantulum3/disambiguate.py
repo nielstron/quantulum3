@@ -8,8 +8,24 @@ Ambiguous units/entities are resolved by the model backend from
 heuristic (`heuristic_choice`) when no model is available.
 """
 
+from collections import Counter
+
 from . import load
 from . import model_disambiguation as md
+
+
+@load.cached
+def training_words(lang="en_US"):
+    """
+    Per unit, how often each word occurs in its training examples, and their
+    length in characters
+    """
+    words, lengths = {}, {}
+    for example in load.training_set(lang):
+        unit = example["unit"]
+        words.setdefault(unit, Counter()).update(example["text"].split(" "))
+        lengths[unit] = lengths.get(unit, 0) + len(example["text"])
+    return words, lengths
 
 
 def heuristic_choice(candidates, text, lang="en_US"):
@@ -18,14 +34,13 @@ def heuristic_choice(candidates, text, lang="en_US"):
     words with `text`, relative to the length of the examples (in
     characters); the first candidate if none shares a word.
     """
-    examples = load.training_set(lang)
+    words, lengths = training_words(lang)
 
     def score(candidate):
-        count = total = 0
-        for example in examples:
-            if example["unit"] == candidate.name:
-                total += len(example["text"])
-                count += sum(word in text for word in example["text"].split(" "))
+        total = lengths.get(candidate.name, 0)
+        count = sum(
+            n for word, n in words.get(candidate.name, {}).items() if word in text
+        )
         return (count / total if total else 0, count)
 
     return max(candidates, key=score)
@@ -75,6 +90,21 @@ def disambiguate_unit(
     if not candidates:
         return "unk"
     return _choose(unit_surface, text, candidates, lang, context, classifier_path).name
+
+
+def derived_unit_base(unit_surface, base, lang="en_US"):
+    """
+    The unit of a symbol in a unit derived from others (with other units or a
+    power): of a symbol that is a time or a length, the length, as times are
+    written in full there ("N m", "kA/m" and "m2" are metres; minutes are
+    "m/min")
+    """
+    candidates = load.units(lang).candidates(unit_surface) or ()
+    times = {c.name for c in candidates if c.entity.name == "time"}
+    others = [c for c in candidates if c.name not in times]
+    if base in times and len(others) == 1 and others[0].entity.name == "length":
+        return others[0].name
+    return base
 
 
 ###############################################################################

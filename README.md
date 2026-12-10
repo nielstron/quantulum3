@@ -244,7 +244,7 @@ many great options out there:
 ### Training the disambiguation model
 
 The `potion` model is trained on usage sentences (`quantulum3/_lang/<language>/train/usage.json`) and on the cleaned Wikipedia paragraphs in `train/wiki.json`.
-The usage sentences are written by LLMs, except those with source `llm-real-<corpus>`: real web sentences with an ambiguous unit, labelled where two independent blind LLM passes chose the same unit.
+The usage sentences are written by LLMs, except those with source `llm-real-<corpus>`: real web sentences with an ambiguous unit, labelled where two independent blind LLM passes chose the same unit, and `cue-real-<corpus>`: real sentences labelled by a strict pattern of their context (e.g. "200 m" with "freestyle" is metres).
 
 Install the training dependencies (`pip install quantulum3[train]`) and use
 `quantulum3-training`, `quantulum3/scripts/train.py`, or `model_disambiguation.train_potion`:
@@ -364,8 +364,10 @@ Here is an example of an entry in *units.json*:
     "entity": "time",
     "URI": "Year",
     "dimensions": [],
-    "symbols": [ "a", "y", "yr" ],
-    "prefixes": [ "k", "M", "G", "T", "P", "E" ]
+    "symbols": [ "a", "y" ],
+    "prefixes": [ "k", "M", "G", "T", "P", "E" ],
+    "abbreviations": ["yr"],
+    "subunit": [365, "day"]
 }
 ```
 
@@ -376,22 +378,15 @@ Here is an example of an entry in *units.json*:
 - *entity* is the name of an entity in *entities.json*
 - *dimensions* follows the same schema as in *entities.json*, but the
     *base* is the name of another unit, not of another entity.
-- *symbols* is a list of possible symbols for that unit.
-- *abbreviations* is an optional list of symbols that may be written with
-    the dot of an abbreviation: "ft" in "6 ft. 2 in." (an SI symbol takes
-    no dot: "300 m. 20 cm of snow" are two sentences).
-- *prefixes* is an optional list. It can contain [Metric](https://en.wikipedia.org/wiki/Metric_prefix) and [Binary prefixes](https://en.wikipedia.org/wiki/Binary_prefix) and
+- *symbols*: list of symbols for that unit (e.g. `m` for `metre`).
+- *abbreviations* (optional): list of symbols that may be written with
+    the dot of an abbreviation (e.g. "ft" as in "6 ft. 2 in.")
+- *prefixes* (optional): can contain [Metric](https://en.wikipedia.org/wiki/Metric_prefix) and [Binary prefixes](https://en.wikipedia.org/wiki/Binary_prefix) and
     automatically generates according units. If you want to
     add specifics (like different surfaces) you need to create an entry for that
-    prefixes version on its own.
-- *subunit* is optional: how many of which smaller unit are one of this
-    unit in compound quantities like "6 ft 2 in" or "1 h 30 min":
-    `"foot": {..., "subunit": [12, "inch"]}`. Units with metric prefixes
-    need none: "1 m 20 cm" or "2 s 500 ms" are compounds by their prefixes.
-    Prime pairs (6'2", 3′20″) are the units of one compound written with a
-    prime (′) and a double prime (″) in their *symbols*.
-- *compound_symbols* is an optional list of symbols of the unit only in a
-    compound: "m" of a minute in "2h5m" (else a metre).
+    prefixed version.
+- *subunit* (optional): how many of which smaller unit are one of this
+    unit in compound quantities (e.g. `foot` has `[12, "inch"]`. If a metric prefix is provided, the unit does not have to be specified.
 
 All fields are case sensitive.
 

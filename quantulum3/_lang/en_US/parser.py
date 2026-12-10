@@ -446,6 +446,57 @@ def parse_unit(unit, slash):
 
 
 ###############################################################################
+def named_angle(dimension):
+    """
+    The angle unit (ANGLES) the surface of a unit dimension names, if only one:
+    "′" a minute of arc (not a foot), "°" a degree (not a temperature)
+    """
+    units_ = load.units(lang)
+    surface = dimension.get("surface", "")
+    names = {
+        unit.name
+        for unit in units_.symbols.get(surface, set())
+        | units_.surfaces_lower.get(surface.lower(), set())
+        if unit.name in ANGLES
+    }
+    return names.pop() if len(names) == 1 else None
+
+
+def chain_unit(before, dimension, value):
+    """
+    The unit of `dimension` in the chain (load.compound_sizes) of the
+    quantity right before it, at most a space apart, smaller than its unit
+    and `value` of it less than one of that unit: "25′" after "60°" are
+    minutes of arc, "30 minutes" after "1 hour" minutes of time, but "2h
+    500m" metres. None if the symbol of that quantity or of `dimension`
+    names no one such unit.
+    """
+    units_ = load.units(lang)
+    sizes = units_.compound_sizes
+
+    def chained(surface):
+        return {
+            unit.name
+            for unit in units_.symbols.get(surface, set())
+            | units_.surfaces_lower.get(surface.lower(), set())
+            if unit.name in sizes
+        }
+
+    previous = re.search(r"\d\s?([^\s\d]+)\s?\Z", before)
+    large = chained(previous.group(1)) if previous else set()
+    if len(large) != 1 or dimension["power"] != 1:
+        return None
+    large = large.pop()
+    small = {
+        name
+        for name in chained(dimension["surface"])
+        if sizes[name][0] == sizes[large][0]
+        and sizes[name][1] < sizes[large][1]
+        and value * sizes[name][1] < sizes[large][1]
+    }
+    return small.pop() if len(small) == 1 else None
+
+
 def is_degree(dimension):
     """
     Whether the surface of a unit dimension may name a degree angle, as "°"
@@ -996,13 +1047,27 @@ def build_quantity(
             _LOGGER.debug("\tCorrect for '%s' pattern", word.group(1))
             continue
 
-        # After an angle, N/S/E/W is a compass direction and "turn" the noun:
-        # "52°N" is 52° north (not degree newton), so is "a 90 degree turn".
-        # They also make a degree an angle, not a temperature
+        # After a quantity of a chain, a symbol of a smaller unit of the
+        # chain is that unit: "60° 25′" are 60 degrees 25 minutes of arc, "1
+        # hour 30 minutes" 90 minutes of time
         dims = unit.original_dimensions
+        chained = len(dims) == 1 and chain_unit(
+            orig_text[: span[0]], dims[0], abs(values[0])
+        )
+        if chained and chained != dims[0]["base"]:
+            unit.original_dimensions = [dict(dims[0], base=chained)]
+            pruned_common_word = True
+            _LOGGER.debug("\tCorrect for the chain of the quantity before")
+            continue
+
+        # After an angle, N/S/E/W is a compass direction and "turn" the noun:
+        # "52°N" is 52° north (not degree newton), "25′ N" 25 minutes of arc
+        # north, so is "a 90 degree turn". They also make the angle one, not a
+        # temperature or a foot
+        angle = dims[-2]["base"] if len(dims) > 1 else None
+        angle = angle if angle in ANGLES else len(dims) > 1 and named_angle(dims[-2])
         if (
-            len(dims) > 1
-            and (dims[-2]["base"] in ANGLES or is_degree(dims[-2]))
+            angle
             and dims[-1]["power"] == 1
             and (
                 dims[-1]["surface"] in ("N", "S", "E", "W")
@@ -1011,8 +1076,7 @@ def build_quantity(
         ):
             cut = re.search(r"[\s-]*%ss?$" % re.escape(dims[-1]["surface"]), surface)
             unit.original_dimensions = dims[:-1]
-            if dims[-2]["base"] not in ANGLES:
-                unit.original_dimensions[-1] = dict(dims[-2], base="degree angle")
+            unit.original_dimensions[-1] = dict(dims[-2], base=angle)
             pruned_common_word = True
             surface, span = cut_surface(surface, span, cut.start())
             _LOGGER.debug("\tCorrect for compass direction or turn after an angle")
@@ -1130,6 +1194,16 @@ def build_quantity(
         unit.original_dimensions = unit.original_dimensions[:-1]
         surface, span = cut_surface(surface, span, times.start())
         _LOGGER.debug('\tCorrect for "%s"', times.group().strip())
+
+    # In a unit derived from others (with other units or a power), a symbol
+    # that is a time or a length is the length: "N m", "kA/m" and "m2" are
+    # metres (minutes are written "min" there)
+    dims = unit.original_dimensions or []
+    if len(dims) > 1 or any(abs(d["power"]) != 1 for d in dims):
+        unit.original_dimensions = [
+            dict(d, base=dis.derived_unit_base(d.get("surface", ""), d["base"], lang))
+            for d in dims
+        ]
 
     if unit.original_dimensions:
         unit = parser.get_unit_from_dimensions(
