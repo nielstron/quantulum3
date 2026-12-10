@@ -4,6 +4,9 @@
 :mod:`Quantulum` tests.
 """
 
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -46,6 +49,27 @@ class ParsingTest(unittest.TestCase):
         with TemporaryDirectory() as empty:
             with self.assertRaises(FileNotFoundError):
                 disambiguate.disambiguate_unit("C", "0C", classifier_path=Path(empty))
+
+    def test_ambiguous_unit_is_deterministic(self):
+        """Ambiguous input resolves the same way whatever the hash seed (#163)."""
+        code = (
+            "from quantulum3 import model_disambiguation as md, parser\n"
+            "md.set_backend({backend})\n"
+            "print(parser.parse('1mw')[0].unit.name)"
+        )
+        for backend in ("None", "'auto'"):  # heuristic, then the default model
+            with self.subTest(backend=backend):
+                units = {
+                    subprocess.run(
+                        [sys.executable, "-c", code.format(backend=backend)],
+                        env={**os.environ, "PYTHONHASHSEED": str(seed)},
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout.strip()
+                    for seed in range(5)
+                }
+                self.assertEqual(len(units), 1, units)
 
 
 ###############################################################################
