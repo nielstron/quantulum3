@@ -22,6 +22,13 @@ the fork of [sohrabtowfighi](https://github.com/sohrabtowfighi/quantulum).
 
 ## User Guide
 
+### Why should I not just ask an LLM?
+
+quantum3 may be better if you require
+- **speed**: quantulum can handle massive text corpora at around 1ms per quantity worst case
+- **reliability**: quantum is based on reliable rules and deterministic regular expressions that you can freely adapt to your needs
+- **consistency**: results are always parsed the same, consistent and clean way
+
 ### Installation
 
 quantulum3 requires Python 3.11 or newer.
