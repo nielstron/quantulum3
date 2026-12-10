@@ -130,3 +130,56 @@ class RangeParse(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual([q.surface for q in p.parse(text)], expected)
+
+    def test_ranges_are_spoken_between_their_bounds(self):
+        for text, expected in (
+            ("I buy between one and two kg.", "I buy between one and two kilograms."),
+            ("It takes 3 to 4 hours.", "It takes between three and four hours."),
+            (
+                "It ranges from -5 to 5 °C.",
+                "It ranges between minus five and five degrees celsius.",
+            ),
+            (
+                "It is between 0.1 and 0.2 mm thick.",
+                "It is between zero point one and zero point two millimetres thick.",
+            ),
+            (
+                "It costs $100 to $200.",
+                "It costs between one hundred and two hundred dollars.",
+            ),
+            (
+                "It weighs 5 ± 0.5 kg.",
+                "It weighs between four point five and five point five kilograms.",
+            ),
+            # all the written digits, but none of the float error
+            (
+                "It is 1234567890123 to 1234567890125 m away.",
+                "It is between one trillion, two hundred thirty-four billion, "
+                "five hundred sixty-seven million, eight hundred ninety thousand, "
+                "one hundred twenty-three and one trillion, two hundred thirty-four "
+                "billion, five hundred sixty-seven million, eight hundred ninety "
+                "thousand, one hundred twenty-five metres away.",
+            ),
+            ("From 3 to 4 hours.", "Between three and four hours."),
+            ("Between 5 and 6 kg.", "Between five and six kilograms."),
+            (
+                "It costs $350 to $680.",
+                "It costs between three hundred fifty and six hundred eighty dollars.",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_whole_currency_amounts_are_spoken_without_cents(self):
+        for text, expected in (
+            ("It costs USD 200.", "It costs two hundred dollars."),
+            ("It costs $100.00.", "It costs one hundred dollars."),
+            ("It costs €5.", "It costs five euro."),
+            (
+                "It costs $1.1 million.",
+                "It costs one million, one hundred thousand dollars.",
+            ),
+            ("It costs $2.50.", "It costs two dollars, fifty cents."),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)

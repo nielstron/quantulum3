@@ -210,6 +210,8 @@ Quantulum classes include methods to convert them to a speakable unit.
 ten billion gigawatts
 >>> parser.inline_parse_and_expand("Gimme $1e10 now and also 1 TW and 0.5 J!")
 Gimme ten billion dollars now and also one terawatt and zero point five joules!
+>>> parser.inline_parse_and_expand("It takes from 3 to 4 hours.")
+It takes between three and four hours.
 ```
 
 
