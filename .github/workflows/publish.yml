@@ -1,6 +1,14 @@
 name: Publish
 
+# A push to dev that sets a version in pyproject.toml with no tag yet publishes
+# it to PyPI, then tags the commit and creates its GitHub release. A release
+# created by hand publishes too. The release this workflow creates starts no
+# workflow (it is made with the workflow's own token), so nothing is published
+# twice.
 on:
+  push:
+    branches: [dev]
+    paths: [pyproject.toml]
   release:
     types: [published]
   workflow_dispatch:
@@ -10,8 +18,33 @@ on:
         type: boolean
         default: false
 
+# One run at a time: a push queued behind a publish finds its tag
+concurrency:
+  group: publish
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      new: ${{ steps.version.outputs.new }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: version
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          tag=$(git ls-remote --tags origin "refs/tags/$version")
+          echo "version $version, tag: ${tag:-none}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "new=$([ -z "$tag" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: version
+    if: github.event_name != 'push' || needs.version.outputs.new == 'true'
     runs-on: [self-hosted, Linux, X64, mmuller]
     permissions:
       contents: read
@@ -67,7 +100,7 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'release'
+    if: github.event_name != 'workflow_dispatch'
     permissions:
       id-token: write
 
@@ -78,3 +111,16 @@ jobs:
           path: dist
 
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    needs: [version, publish]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
