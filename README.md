@@ -119,15 +119,8 @@ parses spelled-out numbers, ranges and uncertainties:
 0.1
 ```
 
-A compound quantity, such as `6'2"`, `6ft2in`, `6 ft 2 in` or `1 hour 30
-minutes`, is one quantity in its smallest unit, with the quantities it is
-written as in `parts`. A range of them is one quantity like any range. Primes
-are feet and inches or minutes and seconds by their numbers (`3'20"` is no
-3 feet 20 inches), by the part before them (`1 h 25' 8"`), minutes and
-seconds of arc after degrees (`65° 39′ 18″`) and, with a model backend, by
-their context (`6'2" tall`, a `2'10" deficit`, a `31' 30"` disk); without a
-model they are feet and inches:
-
+A compound quantity, such as `6ft 2in`, `1 hour 30 minutes` or `65° 39′ 18″` is parsed as a single quantity.
+To preserve precision, the unit is converted to the smallest unit.
 ```pycon
 >>> quant = parser.parse('He is 6\'2" tall and ran 1h30min')
 >>> quant
@@ -383,8 +376,10 @@ Here is an example of an entry in *units.json*:
 - *entity* is the name of an entity in *entities.json*
 - *dimensions* follows the same schema as in *entities.json*, but the
     *base* is the name of another unit, not of another entity.
-- *symbols* is a list of possible symbols and abbreviations for that
-    unit.
+- *symbols* is a list of possible symbols for that unit.
+- *abbreviations* is an optional list of symbols that may be written with
+    the dot of an abbreviation: "ft" in "6 ft. 2 in." (an SI symbol takes
+    no dot: "300 m. 20 cm of snow" are two sentences).
 - *prefixes* is an optional list. It can contain [Metric](https://en.wikipedia.org/wiki/Metric_prefix) and [Binary prefixes](https://en.wikipedia.org/wiki/Binary_prefix) and
     automatically generates according units. If you want to
     add specifics (like different surfaces) you need to create an entry for that
@@ -393,6 +388,10 @@ Here is an example of an entry in *units.json*:
     unit in compound quantities like "6 ft 2 in" or "1 h 30 min":
     `"foot": {..., "subunit": [12, "inch"]}`. Units with metric prefixes
     need none: "1 m 20 cm" or "2 s 500 ms" are compounds by their prefixes.
+    Prime pairs (6'2", 3′20″) are the units of one compound written with a
+    prime (′) and a double prime (″) in their *symbols*.
+- *compound_symbols* is an optional list of symbols of the unit only in a
+    compound: "m" of a minute in "2h5m" (else a metre).
 
 All fields are case sensitive.
 

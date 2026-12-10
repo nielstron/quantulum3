@@ -496,34 +496,59 @@ def spells_common_word(dimensions):
 
 
 ###############################################################################
-# Unit symbols written with the dot of an abbreviation: "6 ft. 2 in." (no SI
-# symbol: "300 m. 20 cm of snow" are two sentences)
-ABBREVIATED = r"(?<![^\W\d_])(?:ft|in|yds?|lbs?|oz|st|hrs?|mins?|secs?)\Z"
-# The units of primes: 6'2" are feet and inches, minutes and seconds or
-# minutes and seconds of arc
-PRIMES = ({"foot", "minute", "minute of arc"}, {"inch", "second", "second of arc"})
-# A prime pair (its second amount as group 1) and the words of a range with
-# it: "1'9" to 1'15"", "between 2'10" and 3'05""
-PRIME_PAIR = r"\d+\s?['′’]\s?(\d+(?:\.\d+)?)\s?[\"″”]"
+# A leading zero pads minutes and seconds, of time and of arc, to two digits:
+# 51' 03"
+SEXAGESIMAL = 60
+# The words of a range with a prime pair: "1'9" to 1'15"", "between 2'10" and
+# 3'05""
 RANGE_WORDS = r"\s*(?:to|and|[-–—−])\s*"
 
 
-def prime_seconds(value, amount):
+@load.cached
+def prime_pairs():
     """
-    Whether the second amount of a prime pair (its value, and as written) are
-    seconds: as many inches as a foot or more (3′20″), or a leading zero
-    (51' 03")
+    The units of prime pairs, a unit written with a prime and one with a double
+    prime (regex.prime_symbols) of one chain, and how many of the smaller are
+    one of the larger, in the order of the units: feet and inches (6'2"),
+    minutes and seconds (3′20″), minutes and seconds of arc (65° 39′ 18″)
     """
-    sizes = load.units(lang).compound_sizes
-    return bool(
-        value * sizes["inch"][1] >= sizes["foot"][1] or re.match(r"0\d", amount)
+    units = load.units(lang)
+    sizes = units.compound_sizes
+    large_units, small_units = (
+        [name for name, unit in units.names.items() if set(unit.symbols) & set(primes)]
+        for primes in reg.prime_symbols(lang)
     )
+    return [
+        (large, small, sizes[large][1] / sizes[small][1])
+        for large in large_units
+        for small in small_units
+        if large in sizes
+        and small in sizes
+        and sizes[large][0] == sizes[small][0]
+        and sizes[large][1] > sizes[small][1]
+    ]
+
+
+def prime_pair_regex():
+    """A prime pair, its second amount as group 1: 1'9", 3′05″"""
+    return r"\d+\s?[%s]\s?(\d+(?:\.\d+)?)\s?[%s]" % tuple(
+        re.escape(primes) for primes in reg.prime_symbols(lang)
+    )
+
+
+def prime_fits(count, value, amount):
+    """
+    Whether the second amount of a prime pair (its value, and as written) fits
+    a pair of `count`: less than one of the larger unit (no 20 inches: 3′20″),
+    a leading zero only in minutes and seconds (51' 03")
+    """
+    return value < count and (count == SEXAGESIMAL or not re.match(r"0\d", amount))
 
 
 def prime_units(quantity1, last, first, context, classifier_path, previous):
     """
     The units of the prime pair of `last` and `first` (see compound_units),
-    None if they are minutes and seconds of arc
+    None if its second amount fits no pair
     """
     # the part before the pair: of quantity1 or the quantity right before it
     lead = None
@@ -534,42 +559,65 @@ def prime_units(quantity1, last, first, context, classifier_path, previous):
     ):
         lead = (previous.parts or [previous])[-1]
     sizes = load.units(lang).compound_sizes
-    lead = lead and lead.unit.name
-    # minutes and seconds of arc after degrees: 65° 39′ 18″, 12 degrees 4' 7"
-    if lead == "degree angle" or re.search(r"[°º]\s*\Z", context[: last.span[0]]):
-        return None
-    # the chain of the part before: 3 days 2' 5", 1 h 25' 8", 1 yd 2' 3"
-    if lead in sizes and sizes[lead][0] == sizes["minute"][0]:
-        return "minute", "second"
-    if lead in sizes and sizes[lead][0] == sizes["foot"][0]:
-        return "foot", "inch"
-    # seconds if the second amount cannot be inches, also in a range with
-    # another pair: 1'9" to 1'15"
+    lead = lead and sizes.get(lead.unit.name)
+    pairs = prime_pairs()
+    # the chain of the part before: 65° 39′ 18″, 1 h 25' 8", 1 yd 2' 3"
+    for large, small, _ in pairs:
+        if lead and lead[0] == sizes[large][0]:
+            return large, small
+    # the pairs its second amount fits, and that of another pair in a range
+    # with it: 1'9" to 1'15" are minutes and seconds
     others = (
-        re.match(RANGE_WORDS + PRIME_PAIR, context[first.span[1] :]),
-        re.search(PRIME_PAIR + RANGE_WORDS + r"\Z", context[: last.span[0]]),
+        re.match(RANGE_WORDS + prime_pair_regex(), context[first.span[1] :]),
+        re.search(prime_pair_regex() + RANGE_WORDS + r"\Z", context[: last.span[0]]),
     )
-    seconds = prime_seconds(first.value, first.surface) or any(
-        other and prime_seconds(float(other.group(1)), other.group(1))
-        for other in others
-    )
-    # otherwise the model backend tells inches (6'2" tall) from seconds (a
-    # 2'10" deficit) and seconds of arc (a 31' 30" disk) by the context, the
-    # pair as one quantity; without a model they are feet and inches
+    amounts = [(first.value, first.surface)] + [
+        (float(other.group(1)), other.group(1)) for other in others if other
+    ]
+    pairs = [
+        pair
+        for pair in pairs
+        if all(prime_fits(pair[2], *amount) for amount in amounts)
+    ]
+    if not pairs:
+        return None
+    # the model backend tells inches (6'2" tall) from seconds (a 2'10" deficit)
+    # and seconds of arc (a 31' 30" disk) by the context, the pair as one
+    # quantity; without a model it is the first pair
     names = load.units(lang).names
-    candidates = [names["second"], names["second of arc"]]
-    if not seconds:
-        candidates.append(names["inch"])
-    unit = dis.model_choice(
+    unit = len(pairs) > 1 and dis.model_choice(
         first.surface.rstrip()[-1],
-        candidates,
+        [names[small] for _, small, _ in pairs],
         (context, (last.span[0], first.span[1])),
         lang,
         classifier_path,
     )
-    if unit is None:
-        return ("minute", "second") if seconds else ("foot", "inch")
-    return {"inch": ("foot", "inch"), "second": ("minute", "second")}.get(unit.name)
+    small = unit.name if unit else pairs[0][1]
+    return next(pair[:2] for pair in pairs if pair[1] == small)
+
+
+@load.cached
+def larger_words(name):
+    """
+    Regex of the names and letter symbols of the larger units of the chain of
+    unit `name` (load.compound_sizes): "feet", "ft", "yards", ... for "inch"
+    """
+    units = load.units(lang)
+    sizes = units.compound_sizes
+    larger = {
+        other
+        for other in sizes
+        if name in sizes
+        and sizes[other][0] == sizes[name][0]
+        and sizes[other][1] > sizes[name][1]
+    }
+    words = {
+        word
+        for table in (units.surfaces, units.symbols)
+        for word, word_units in table.items()
+        if word[:1].isalpha() and any(unit.name in larger for unit in word_units)
+    }
+    return "|".join(sorted(map(re.escape, words), key=len, reverse=True)) or "(?!)"
 
 
 def compound_units(quantity1, quantity2, context, classifier_path=None, previous=None):
@@ -587,17 +635,24 @@ def compound_units(quantity1, quantity2, context, classifier_path=None, previous
     Only the last part may have decimals: no 78.7'20". No fraction of the
     smaller unit (a "50 ft 3/4 in" hose), no sign before it (0′-8″).
 
-    Primes are minutes and seconds of arc after degrees (65° 39′ 18″), in
-    the chain of a part before (1 h 25' 8"), minutes and seconds if the
-    second amount cannot be inches (3′20″, 51' 03"), else the model backend
-    decides (see prime_units).
+    Primes are in the chain of a part before (65° 39′ 18″, 1 h 25' 8"), else
+    the pair its second amount fits (no inches: 3′20″, 51' 03") that the
+    model backend chooses (see prime_units).
     `classifier_path`: see parser.parse; `previous`: the quantity before
     quantity1
     """
     last = (quantity1.parts or [quantity1])[-1]
     first = (quantity2.parts or [quantity2])[0]
     gap = context[quantity1.span[1] : quantity2.span[0]]
-    dot = r"\.?" if re.search(ABBREVIATED, last.surface, re.IGNORECASE) else ""
+    # the dot of an abbreviation ("6 ft. 2 in."), not of a sentence ("300 m. 20
+    # cm of snow")
+    symbol = re.search(r"[^\W\d_]+\Z", last.surface)
+    abbreviations = load.units(lang).abbreviations.get(last.unit.name, [])
+    dot = (
+        r"\.?"
+        if symbol and symbol.group().lower() in {a.lower() for a in abbreviations}
+        else ""
+    )
     if (
         not re.fullmatch(dot + r"[ \xa0]?", gap)
         or quantity1.uncertainty is not None
@@ -610,11 +665,16 @@ def compound_units(quantity1, quantity2, context, classifier_path=None, previous
         )
     ):
         return None
-    if last.unit.name in PRIMES[0] and first.unit.name in PRIMES[1]:
-        if last.surface.rstrip()[-1:] in "'′’" and first.surface.rstrip()[-1:] in '"″”':
-            return prime_units(
-                quantity1, last, first, context, classifier_path, previous
-            )
+    # units written with primes, and written as primes, not "6 ft 2 in" (or
+    # as curly quotes: 6’2”)
+    single, double = reg.prime_symbols(lang)
+    if (
+        set(last.unit.symbols) & set(single)
+        and set(first.unit.symbols) & set(double)
+        and not last.surface.rstrip()[-1].isalnum()
+        and not first.surface.rstrip()[-1].isalnum()
+    ):
+        return prime_units(quantity1, last, first, context, classifier_path, previous)
     sizes = load.units(lang).compound_sizes
     large, small = last.unit.name, first.unit.name
     symbols = (
@@ -904,8 +964,8 @@ def build_quantity(
         # Usually "in" and "at" stand for the preposition, not inch and
         # ampere-turn, and "my" for the determiner, not megayear, also after
         # a divided unit ("5 m/s at noon", "10 km/h in town"), but not right
-        # after a division ("20 lb per in"), and after a fraction or feet "in"
-        # is inches ("2 1/2 in thick", "6 ft 2 in tall")
+        # after a division ("20 lb per in"), and after a fraction or a larger
+        # unit of its chain "in" is inches ("2 1/2 in thick", "6 ft 2 in tall")
         word = re.search(r" (%s)$" % "|".join(WORD_NOT_UNIT), surface)
         if (
             word
@@ -915,13 +975,14 @@ def build_quantity(
             and not re.search(r"\S\s*(?:%s)\s*$" % DIVISION, surface[: word.start()])
             and not (word.group(1) == "in" and "/" in item.group("value"))
             and not (
-                word.group(1) == "in"
-                and re.fullmatch(
+                re.fullmatch(
                     r"\d+(?:\.\d+)?(?: ?[%s])?" % reg.unicode_fractions_regex(),
                     surface[: word.start()],
                 )
                 and re.search(
-                    r"\d\s*(?:ft|feet|foot)\.?\s\Z", orig_text[: span[0]], re.I
+                    r"\d\s*(?:%s)\.?\s\Z" % larger_words(WORD_NOT_UNIT[word.group(1)]),
+                    orig_text[: span[0]],
+                    re.I,
                 )
             )
             and not re.search(
@@ -1123,7 +1184,11 @@ def clean_text(text):
 
     # A closing single quote between the numbers of feet and inches is their
     # prime: 6’2” (same length)
-    text = re.sub(r"(?<=\d)’(?=\s?\d+(?:\.\d+)?\s?[”\"″])", "'", text)
+    text = re.sub(
+        r"(?<=\d)’(?=\s?\d+(?:\.\d+)?\s?[%s])" % re.escape(reg.prime_symbols(lang)[1]),
+        "'",
+        text,
+    )
 
     # Currency amounts in European formats, in English with the same length
     # (spans stay): "€ 1.234,56" -> "€ 1 234.56", "CHF 41'260" -> "CHF 41 260",

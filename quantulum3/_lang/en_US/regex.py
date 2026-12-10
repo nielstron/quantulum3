@@ -137,13 +137,10 @@ UNCERTAINTIES = {"plus minus", "plus or minus"}
 
 POWERS = {"squared": 2, "cubed": 3}
 # Exponents of units are single digits up to 5 ("m2", "s-1", "m^4", "m²"), so
-# "R200" or "$5" after a number are no powers. Nor is a digit after a prime:
-# 6'2" is 6 feet 2 inches, 31'3" 31 minutes 3 seconds of arc
+# "R200" or "$5" after a number are no powers. Nor is a digit after the mark
+# of a unit of a compound: 6'2" is 6 feet 2 inches, 51°4'30" 51 degrees 4
+# minutes 30 seconds of arc
 EXPONENTS_REGEX = (
-    r"(?:(?:(?<!['′\"″”])\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?"
+    r"(?:(?:(?<![{{marks}}])\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?"
     r"(?:\ (?:{powers}))?)".format(powers="|".join(POWERS.keys()))
 )
-
-# Symbols of a unit only inside a compound: "m" is a minute after an hour or
-# before seconds ("2h5m", "3m20s"), else a metre ("3m20cm")
-COMPOUND_SYMBOLS = {"minute": ["m"]}

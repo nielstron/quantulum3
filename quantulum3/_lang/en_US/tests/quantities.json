@@ -1797,24 +1797,38 @@
     "req": "The station is at 51°04′N 11°07′W",
     "res": [
       {
-        "value": 51,
-        "unit": "degree angle",
-        "surface": "51°"
-      },
-      {
-        "value": 4,
+        "value": 3064,
         "unit": "minute of arc",
-        "surface": "04′"
+        "surface": "51°04′",
+        "parts": [
+          {
+            "value": 51,
+            "unit": "degree angle",
+            "surface": "51°"
+          },
+          {
+            "value": 4,
+            "unit": "minute of arc",
+            "surface": "04′"
+          }
+        ]
       },
       {
-        "value": 11,
-        "unit": "degree angle",
-        "surface": "11°"
-      },
-      {
-        "value": 7,
+        "value": 667,
         "unit": "minute of arc",
-        "surface": "07′"
+        "surface": "11°07′",
+        "parts": [
+          {
+            "value": 11,
+            "unit": "degree angle",
+            "surface": "11°"
+          },
+          {
+            "value": 7,
+            "unit": "minute of arc",
+            "surface": "07′"
+          }
+        ]
       }
     ]
   },
@@ -3902,19 +3916,26 @@
     "req": "The line runs North 65° 39′ 18″ West",
     "res": [
       {
-        "value": 65,
-        "unit": "degree angle",
-        "surface": "65°"
-      },
-      {
-        "value": 39,
-        "unit": "minute of arc",
-        "surface": "39′"
-      },
-      {
-        "value": 18,
+        "value": 236358,
         "unit": "second of arc",
-        "surface": "18″"
+        "surface": "65° 39′ 18″",
+        "parts": [
+          {
+            "value": 65,
+            "unit": "degree angle",
+            "surface": "65°"
+          },
+          {
+            "value": 39,
+            "unit": "minute of arc",
+            "surface": "39′"
+          },
+          {
+            "value": 18,
+            "unit": "second of arc",
+            "surface": "18″"
+          }
+        ]
       }
     ]
   },
@@ -4615,6 +4636,60 @@
             "value": 50,
             "unit": "millimetre",
             "surface": "50MM"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The pass went 5 yds. 2 ft. wide",
+    "res": [
+      {
+        "value": 17,
+        "unit": "foot",
+        "surface": "5 yds. 2 ft",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "yard",
+            "surface": "5 yds"
+          },
+          {
+            "value": 2,
+            "unit": "foot",
+            "surface": "2 ft"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It was 25ºC outside",
+    "res": [
+      {
+        "value": 25,
+        "unit": "degree Celsius",
+        "surface": "25ºC"
+      }
+    ]
+  },
+  {
+    "req": "The rope is 1 yd 2 in long",
+    "res": [
+      {
+        "value": 38,
+        "unit": "inch",
+        "surface": "1 yd 2 in",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "yard",
+            "surface": "1 yd"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2 in"
           }
         ]
       }

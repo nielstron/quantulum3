@@ -61,11 +61,11 @@ def compound_pairs(lang="en_US"):
     Unit symbols written glued as a compound quantity, a larger and a smaller
     one of the same chain (load.compound_sizes), and the names of their units:
     ("h", "m") -> ("hour", "minute"). The symbols are the letter symbols of
-    the loaded units (primes are handled apart: 6'2") and COMPOUND_SYMBOLS,
+    the loaded units (primes are handled apart: 6'2") and their
+    "compound_symbols",
     and in upper case if one has two letters or more: ("FT", "IN"), ("H",
     "MIN"), but no ("H", "S"), which is a formula ("2H2S").
     """
-    regex = _get_regex(lang)
     units = load.units(lang)
     chains = defaultdict(list)
     for name, (chain, size) in units.compound_sizes.items():
@@ -76,7 +76,7 @@ def compound_pairs(lang="en_US"):
             (
                 name,
                 [s for s in units.names[name].symbols if s.isalpha()]
-                + regex.COMPOUND_SYMBOLS.get(name, []),
+                + units.compound_symbols.get(name, []),
             )
             for _, name in sorted(chain, reverse=True)
         ]
@@ -106,6 +106,29 @@ def compound_pairs(lang="en_US"):
                         ) == (large, small):
                             pairs[key] = (large, small)
     return pairs
+
+
+@cached
+def prime_symbols(lang="en_US"):
+    """
+    The symbols of a prime and a double prime, of the units written with ′ and
+    with ″: ("'′", "\"″”"), 6'2", 31′ 3″
+    """
+    units = load.units(lang).names.values()
+    return tuple(
+        "".join(
+            sorted(
+                {
+                    symbol
+                    for unit in units
+                    if prime in unit.symbols
+                    for symbol in unit.symbols
+                    if len(symbol) == 1 and not symbol.isalnum()
+                }
+            )
+        )
+        for prime in "′″"
+    )
 
 
 @cached
@@ -748,7 +771,17 @@ def units_regex(lang="en_US"):
         reverse=True,
     )
 
-    exponent = exponents_regex(lang).format(superscripts=unicode_superscript_regex())
+    # no exponent after the mark of a unit of a compound: 6'2", 51°4'30"
+    marks = {
+        symbol
+        for name in units_.compound_sizes
+        for symbol in units_.names[name].symbols
+        if len(symbol) == 1 and not symbol.isalnum()
+    }
+    exponent = exponents_regex(lang).format(
+        superscripts=unicode_superscript_regex(),
+        marks=re.escape("".join(sorted(marks))),
+    )
     # a digit after the larger unit of a compound is the next number: "6ft2in",
     # and a dash the start of a range: before a compound ("30min-1h30min") or,
     # after a part, an amount with a unit ("5ft6in-5ft8in", "1h30min-3h"), no
@@ -851,8 +884,8 @@ def units_regex(lang="en_US"):
         # minutes of a coordinate ("51°04′N"), and a foot or minute prime by
         # the inches or seconds (6'2", 31′3″)
         "".join(
-            "(?(unit%d)(?:(?!\\w)|(?<=°)(?=(?-i:[NSEW])(?!\\w)|\\d)|(?<=['′])(?=\\d))|"
-            % i
+            "(?(unit%d)(?:(?!\\w)|(?<=°)(?=(?-i:[NSEW])(?!\\w)|\\d)|(?<=[%s])(?=\\d))|"
+            % (i, re.escape(prime_symbols(lang)[0]))
             for i in range(1, 5)
         )
         + r"(?(prefix)(?!\d)|(?!\w))"

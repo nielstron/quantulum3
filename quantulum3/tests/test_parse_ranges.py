@@ -22,8 +22,7 @@ class RangeParse(unittest.TestCase):
     def test_prime_then_digits(self):
         """
         A digit after a prime is the next part of a compound quantity, no
-        power: 6'2" are 74 inches. After degrees, minutes and seconds of arc
-        stay apart: 30°31'3"
+        power: 6'2" are 74 inches, 30°31'3" 109863 seconds of arc
         """
         tests = {
             "He was a 6'2\", 230-pound linebacker.": [
@@ -32,10 +31,10 @@ class RangeParse(unittest.TestCase):
             ],
             "He is 6′2″ tall": [(74, "6′2″")],
             "I'm 6'3\" and tall": [(75, "6'3\"")],
-            "at 30°31'3\" east": [(30, "30°"), (31, "31'"), (3, '3"')],
+            "at 30°31'3\" east": [(109863, "30°31'3\"")],
             # the possessive split off by a tokenizer opens no quotation
             # ending at the prime
-            "Weddell 's farthest south was 74 ° 15 ' .": [(74, "74 °"), (15, "15 '")],
+            "Weddell 's farthest south was 74 ° 15 ' .": [(4455, "74 ° 15 '")],
         }
         for text, expected in tests.items():
             with self.subTest(text=text):
