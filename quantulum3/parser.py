@@ -110,9 +110,17 @@ def get_values(item, lang="en_US"):
     fracs = r"|".join(reg.UNICODE_FRACTIONS)
 
     value = item.group("value")
-    # Remove grouping operators
+    # Remove grouping operators: before three digits ("1,234") or Indian, before
+    # twos and a last three ("12,34,567")
     value = re.sub(
-        r"(?<=\d)[%s](?=\d{3})" % reg.grouping_operators_regex(lang), "", value
+        r"(?<=\d)(?:[%s](?=\d{3})|[%s](?=(?:\d{2}[%s])+\d{3}))"
+        % (
+            reg.grouping_operators_regex(lang),
+            reg.indian_grouping_operators_regex(lang),
+            reg.indian_grouping_operators_regex(lang),
+        ),
+        "",
+        value,
     )
     # Scientific notation with "x10" and a normal or superscript exponent:
     # "1.5x10^4", "1.5 x 10⁴" and "1.5x10e4" are 1.5e4
