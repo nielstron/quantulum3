@@ -50,6 +50,15 @@ AMOUNT = r"(?:\d+%s(?:[%s]\d+)?|[%s]\d+)" % (
     NUMBER_MARKS,
     NUMBER_MARKS,
 )
+# The grouping operators of a comma list ("1,4,9"): not the space, which also
+# separates words
+LIST_OPERATORS = "".join(
+    re.escape(op) for op in sorted(reg.grouping_operators(lang)) if not op.isspace()
+)
+# Numbers joined by them without spaces: a list, or one number in digit groups
+NUMBER_RUN = re.compile(
+    r"(?<!\d)(?<!\d[%s])\d+(?:[%s]\d+)+(?!\d|[%s]\d)" % ((LIST_OPERATORS,) * 3)
+)
 # A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th,
 # also with thousands separators (3,000th) and misspelt (203th). Not 11st
 # or 4.1st (stone), which only contain "1st".
@@ -879,6 +888,33 @@ def clean_text(text):
         if other:
             start, end = other.span("number")
             text = text[:start] + english_number(other.group("number")) + text[end:]
+
+    # Numbers joined by commas that are no number in digit groups are a list
+    # ("{1,4,9,16}", "rgb(0,128,0)"), unless an amount ("$250,000,00"): their
+    # commas become ";" (the same length), so no number is grouped across them.
+    # Before a scale word, a comma and one or two digits are decimals ("1,5
+    # million"): the comma becomes the decimal point.
+    signs, letters = reg.currency_prefixes(lang)
+    currency = re.compile(
+        r"(?:%s|(?-i:%s))\s?[+-]?\Z" % ("|".join(signs), "|".join(letters))
+    )
+    grouped = r"\d{1,3}%s" % reg.digit_groups_regex(lang)
+    decimal = re.compile(
+        r"\d+[%s]\d{1,2}(?=\s+(?:%s)\b)" % (LIST_OPERATORS, "|".join(SCALES)),
+        re.IGNORECASE,
+    )
+    for run in NUMBER_RUN.finditer(text):
+        if re.fullmatch(grouped, run[0]) or currency.search(
+            text, max(0, run.start() - 12), run.start()
+        ):
+            continue
+        decimals = decimal.match(text, run.start())
+        if decimals and decimals.end() == run.end():
+            mark = sorted(reg.decimal_operators(lang))[0]
+        else:
+            mark = ";"
+        listed = re.sub("[%s]" % LIST_OPERATORS, mark, run[0])
+        text = text[: run.start()] + listed + text[run.end() :]
 
     return text
 
