@@ -754,6 +754,17 @@ def inline_parse_and_expand(text, lang="en_US", verbose=False):
         index_start = quantity.span[0] + shift
         index_end = quantity.span[1] + shift
         to_add = quantity.to_spoken()
+        # Keep spoken words apart from a word or number written right next
+        # to the quantity: 6'2" is "six feet two inches", not "six feettwo".
+        # A plural "s" stays attached: the 1920s
+        if text[index_start - 1 : index_start].isalnum() and to_add[:1].isalnum():
+            to_add = " " + to_add
+        if (
+            text[index_end : index_end + 1].isalnum()
+            and to_add[-1:].isalnum()
+            and not re.match(r"s\b", text[index_end:])
+        ):
+            to_add = to_add + " "
         text = text[0:index_start] + to_add + text[index_end:]
         shift += len(to_add) - (quantity.span[1] - quantity.span[0])
 

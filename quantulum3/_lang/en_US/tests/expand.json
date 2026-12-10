@@ -34,5 +34,9 @@
   {
     "req": "The rail weighs 1 kg/m",
     "res": "The rail weighs one kilogram per metre"
+  },
+  {
+    "req": "The ship reached 74°15′ south",
+    "res": "The ship reached seventy-four degrees fifteen minutes south"
   }
 ]
