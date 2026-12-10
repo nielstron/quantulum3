@@ -2778,6 +2778,141 @@
     ]
   },
   {
+    "req": "The squares are {1,4,9,16,25,36,49,64,81,100}.",
+    "res": [
+      {
+        "value": 1,
+        "unit": "dimensionless",
+        "surface": "1"
+      },
+      {
+        "value": 4,
+        "unit": "dimensionless",
+        "surface": "4"
+      },
+      {
+        "value": 9,
+        "unit": "dimensionless",
+        "surface": "9"
+      },
+      {
+        "value": 16,
+        "unit": "dimensionless",
+        "surface": "16"
+      },
+      {
+        "value": 25,
+        "unit": "dimensionless",
+        "surface": "25"
+      },
+      {
+        "value": 36,
+        "unit": "dimensionless",
+        "surface": "36"
+      },
+      {
+        "value": 49,
+        "unit": "dimensionless",
+        "surface": "49"
+      },
+      {
+        "value": 64,
+        "unit": "dimensionless",
+        "surface": "64"
+      },
+      {
+        "value": 81,
+        "unit": "dimensionless",
+        "surface": "81"
+      },
+      {
+        "value": 100,
+        "unit": "dimensionless",
+        "surface": "100"
+      }
+    ]
+  },
+  {
+    "req": "The sizes 5,10,100,1000 are sold.",
+    "res": [
+      {
+        "value": 5,
+        "unit": "dimensionless",
+        "surface": "5"
+      },
+      {
+        "value": 10,
+        "unit": "dimensionless",
+        "surface": "10"
+      },
+      {
+        "value": 100,
+        "unit": "dimensionless",
+        "surface": "100"
+      },
+      {
+        "value": 1000,
+        "unit": "dimensionless",
+        "surface": "1000"
+      }
+    ]
+  },
+  {
+    "req": "Angles in {0,90,180,270} only.",
+    "res": [
+      {
+        "value": 0,
+        "unit": "dimensionless",
+        "surface": "0"
+      },
+      {
+        "value": 90,
+        "unit": "dimensionless",
+        "surface": "90"
+      },
+      {
+        "value": 180,
+        "unit": "dimensionless",
+        "surface": "180"
+      },
+      {
+        "value": 270,
+        "unit": "dimensionless",
+        "surface": "270"
+      }
+    ]
+  },
+  {
+    "req": "It costs 1,234,567, which is a lot.",
+    "res": [
+      {
+        "value": 1234567,
+        "unit": "dimensionless",
+        "surface": "1,234,567"
+      }
+    ]
+  },
+  {
+    "req": "About 1,00,000, maybe more.",
+    "res": [
+      {
+        "value": 100000,
+        "unit": "dimensionless",
+        "surface": "1,00,000"
+      }
+    ]
+  },
+  {
+    "req": "About 1,5 million cows live there.",
+    "res": [
+      {
+        "value": 1500000,
+        "unit": "dimensionless",
+        "surface": "1,5 million"
+      }
+    ]
+  },
+  {
     "req": "It costs ₹2 lakh crore, ₹12 Lakh or INR 25,000 Crores.",
     "res": [
       {
