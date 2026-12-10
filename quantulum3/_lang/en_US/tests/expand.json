@@ -38,5 +38,21 @@
   {
     "req": "The ship reached 74°15′ south",
     "res": "The ship reached seventy-four degrees fifteen minutes south"
+  },
+  {
+    "req": "He is 6ft2in tall",
+    "res": "He is six feet two inches tall"
+  },
+  {
+    "req": "He is 6'2\" tall",
+    "res": "He is six feet two inches tall"
+  },
+  {
+    "req": "The run took 1h30min",
+    "res": "The run took one hour thirty minutes"
+  },
+  {
+    "req": "It took 2h 5m",
+    "res": "It took two hours five minutes"
   }
 ]

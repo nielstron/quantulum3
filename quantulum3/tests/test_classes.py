@@ -1,5 +1,7 @@
 import unittest
 
+from .. import model_disambiguation as md
+from .. import parser
 from ..classes import Entity, Quantity, Unit
 
 
@@ -103,3 +105,48 @@ class TestClasses(unittest.TestCase):
         quantity = self.q.with_vals(value=1e100, uncertainty=None)
         spoken = quantity.to_spoken()
         self.assertIsInstance(spoken, str)
+
+
+class TestCompoundQuantity(unittest.TestCase):
+    """A compound quantity and its parts: 6ft2in are 74 inches"""
+
+    def setUp(self):
+        md.set_backend(None)
+        self.q = parser.parse("He is 6ft2in tall")[0]
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    def test_parts(self):
+        self.assertEqual((self.q.value, self.q.unit.name), (74, "inch"))
+        self.assertEqual(
+            [(part.value, part.unit.name, part.surface) for part in self.q.parts],
+            [(6, "foot", "6ft"), (2, "inch", "2in")],
+        )
+
+    def test_round_trip(self):
+        ddict = self.q.to_dict(include_unit_dict=True, include_entity_dict=True)
+        self.assertEqual(len(ddict["parts"]), 2)
+        self.assertEqual(Quantity.from_dict(ddict), self.q)
+        json = self.q.to_json(include_unit_dict=True, include_entity_dict=True)
+        self.assertEqual(Quantity.from_json(json), self.q)
+
+    def test_dict_without_parts(self):
+        # dicts of older versions have no parts
+        ddict = self.q.to_dict(include_unit_dict=True, include_entity_dict=True)
+        del ddict["parts"]
+        self.assertIsNone(Quantity.from_dict(ddict).parts)
+
+    def test_with_vals(self):
+        # the parts stay with the amount, not with another one
+        self.assertEqual(self.q.with_vals(surface="x").parts, self.q.parts)
+        for changed in (
+            self.q.with_vals(value=80),
+            self.q.with_vals(uncertainty=2),
+            self.q.with_vals(parts=None),
+        ):
+            self.assertIsNone(changed.parts)
+        self.assertEqual(str(self.q.with_vals(value=80)), "eighty inches")
+
+    def test_spoken(self):
+        self.assertEqual(str(self.q), "six feet two inches")

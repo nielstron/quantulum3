@@ -24,6 +24,79 @@ class RecordingBackend(md.Backend):
         return names.index(self.pick) if self.pick in names else 0
 
 
+class PrimeTest(unittest.TestCase):
+    """
+    Primes whose second amount can be inches are feet and inches, minutes and
+    seconds or minutes and seconds of arc by the backend: 6'2" tall, a 2'10"
+    deficit, a 31' 30" disk
+    """
+
+    DEFICIT = "He exited T2 with a 2'10\" deficit"
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    @staticmethod
+    def parse(text):
+        return [(q.surface, q.value, q.unit.name) for q in p.parse(text)]
+
+    def test_backend_decides(self):
+        backend = RecordingBackend("second")
+        md.set_backend(backend)
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
+        # the backend chooses the unit of the second amount for the whole pair
+        self.assertIn(
+            ('"', ["inch", "second", "second of arc"], "2'10\""),
+            [(c[0], c[2], c[1][c[3][0] : c[3][1]]) for c in backend.calls],
+        )
+        md.set_backend(RecordingBackend("inch"))
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
+        # seconds of arc stay apart
+        md.set_backend(RecordingBackend("second of arc"))
+        self.assertEqual(len(p.parse(self.DEFICIT)), 2)
+
+    def test_without_model_feet_and_inches(self):
+        md.set_backend(None)
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
+
+    def test_amount_that_cannot_be_inches(self):
+        # 20 inches would be more than a foot: no inches to choose
+        backend = RecordingBackend("inch")
+        md.set_backend(backend)
+        self.assertEqual(
+            self.parse("He won with 3'20\" in hand"), [("3'20\"", 200, "second")]
+        )
+        self.assertIn(["second", "second of arc"], [c[2] for c in backend.calls])
+
+    def test_range_bounds_alike(self):
+        # 1'15" are seconds, so are the 1'9" of the range
+        md.set_backend(None)
+        quantity = p.parse("Lap times ranged from 1'9\" to 1'15\"")[0]
+        self.assertEqual(
+            (quantity.value, quantity.uncertainty, quantity.unit.name),
+            (72, 3, "second"),
+        )
+
+    def test_part_before_tells_chain(self):
+        md.set_backend(None)
+        self.assertEqual(
+            self.parse("It took 3 days 2' 5\""), [("3 days 2' 5\"", 259325, "second")]
+        )
+        self.assertEqual(
+            self.parse("The rope is 1 yd 2' 3\" long"), [("1 yd 2' 3\"", 63, "inch")]
+        )
+
+    def test_after_degrees(self):
+        md.set_backend(None)
+        for text in (
+            "thence South 12 degrees 4' 7\" West",
+            "Latitude 40º 26' 6\" N",
+            "The angle is 51°4'30\"",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(all(not q.parts for q in p.parse(text)))
+
+
 class SpanTest(unittest.TestCase):
     def tearDown(self):
         md.set_backend("auto")
@@ -99,6 +172,23 @@ class PotionTest(unittest.TestCase):
                 p.parse("The ship cruised at 20 kt across the bay.")[0].unit.name,
                 "knot",
             )
+        finally:
+            md.set_backend("auto")
+
+    def test_primes_feet_or_minutes(self):
+        md.set_backend("potion")
+        tests = {
+            "The triathlete exited T2 with a 2'10\" deficit.": (130, "second"),
+            "Her split for the first lap was 1'9\", a personal best.": (69, "second"),
+            "The lead over the peloton is 1'10\" with 20 km to go.": (70, "second"),
+            "A 6' 4\" shooting guard, he led the team in rebounds.": (76, "inch"),
+            "He is 5'10\" tall.": (70, "inch"),
+        }
+        try:
+            for text, expected in tests.items():
+                with self.subTest(text=text):
+                    quantity = p.parse(text)[0]
+                    self.assertEqual((quantity.value, quantity.unit.name), expected)
         finally:
             md.set_backend("auto")
 

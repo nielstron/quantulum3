@@ -217,9 +217,17 @@ class Unit(JSONMIxin):
 ###############################################################################
 
 
+# the default of Quantity.with_vals: keep the parts
+_KEEP = object()
+
+
 class Quantity(JSONMIxin):
     """
     Class for a quantity (e.g. "4.2 gallons").
+
+    A compound quantity ("6ft2in", "1 hour 30 minutes") is in its smallest
+    unit (74 inches, 90 minutes), and `parts` are the quantities it is written
+    as (6 feet, 2 inches), else `parts` is None.
     """
 
     def __init__(
@@ -230,6 +238,7 @@ class Quantity(JSONMIxin):
         span: Optional[Tuple[int, int]] = None,
         uncertainty: Optional[float] = None,
         lang="en_US",
+        parts: Optional[List["Quantity"]] = None,
     ):
         self.value = value
         self.unit = unit
@@ -237,6 +246,7 @@ class Quantity(JSONMIxin):
         self.span = span
         self.uncertainty = uncertainty
         self.lang = lang
+        self.parts = parts
 
     def with_vals(
         self,
@@ -246,7 +256,15 @@ class Quantity(JSONMIxin):
         span=None,
         uncertainty=None,
         lang=None,
+        parts=_KEEP,
     ):
+        """
+        A copy with the given values. The parts of a compound quantity stay
+        only if its value, unit and uncertainty do (or are given)
+        """
+        if parts is _KEEP:
+            same = value is None and unit is None and uncertainty is None
+            parts = self.parts if same else None
         return Quantity(
             value if value is not None else self.value,
             unit if unit is not None else self.unit,
@@ -254,6 +272,7 @@ class Quantity(JSONMIxin):
             span if span is not None else self.span,
             uncertainty if uncertainty is not None else self.uncertainty,
             lang if lang is not None else self.lang,
+            parts,
         )
 
     def __repr__(self):
@@ -269,6 +288,7 @@ class Quantity(JSONMIxin):
                 and self.surface == other.surface
                 and self.span == other.span
                 and self.uncertainty == other.uncertainty
+                and self.parts == other.parts
             )
         else:
             return False
@@ -281,6 +301,9 @@ class Quantity(JSONMIxin):
         Express quantity as a speakable string
         :return: Speakable version of this quantity
         """
+        if self.parts:
+            # "six feet two inches", not "seventy-four inches"
+            return " ".join(part.to_spoken(lang) for part in self.parts)
         return speak.quantity_to_spoken(self, lang or self.lang)
 
     def to_dict(
@@ -302,6 +325,11 @@ class Quantity(JSONMIxin):
             "span": self.span,
             "uncertainty": self.uncertainty,
             "lang": self.lang,
+            "parts": self.parts
+            and [
+                part.to_dict(include_unit_dict, include_entity_dict)
+                for part in self.parts
+            ],
         }
 
         if include_unit_dict:
@@ -325,4 +353,6 @@ class Quantity(JSONMIxin):
             span=tuple(ddict["span"]),
             uncertainty=ddict["uncertainty"],
             lang=ddict["lang"],
+            # dicts of older versions have no parts
+            parts=ddict.get("parts") and [cls.from_dict(p) for p in ddict["parts"]],
         )

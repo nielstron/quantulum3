@@ -621,6 +621,12 @@ def handle_consecutive_quantities(quantities, context, lang="en_US"):
             continue
         # "$20-$30 million" is 20 to 30 million
         bound = range_bound(q1, q2, lang)
+        # a bare number before a compound quantity is in its largest unit:
+        # "between 5 and 6 feet 2 inches" from 60 inches
+        if q1.unit.name == "dimensionless" and q2.parts:
+            sizes = load.units(lang).compound_sizes
+            size = sizes[q2.parts[0].unit.name][1] / sizes[q2.unit.name][1]
+            bound = bound.with_vals(value=bound.value * size)
         range_span = is_ranged(bound, q2, context, lang)
         if range_span:
             if q1.unit.name == q2.unit.name or q1.unit.name == "dimensionless":
@@ -633,6 +639,8 @@ def handle_consecutive_quantities(quantities, context, lang="en_US"):
                     value = (a.value + b.value) / 2.0
                     uncertainty = b.value - value
                     surface = context[range_span[0] : range_span[1]]
+                    # (a range of compound quantities, "5'6" to 6'2"", has
+                    # no parts)
                     q1 = q1.with_vals(
                         uncertainty=uncertainty,
                         value=value,
@@ -642,8 +650,9 @@ def handle_consecutive_quantities(quantities, context, lang="en_US"):
                     )
                     skip_next = True
         elif is_coordinated(q1, q2, context, lang):
+            # "2 or 2 hours 30 minutes" are 2 hours
             if q1.unit.name == "dimensionless":
-                q1 = q1.with_vals(unit=q2.unit)
+                q1 = q1.with_vals(unit=(q2.parts or [q2])[0].unit)
         results.append(q1)
     if not skip_next:
         results.append(quantities[-1])
@@ -692,7 +701,35 @@ def parse(
     text, shifts = substitute_values(text, values)
 
     quantities = []
+    previous_end, previous_part = None, False
+    compound_point = re.compile(reg.compound_regex(lang))
     for item in reg.units_regex(lang).finditer(text):
+        # A match right after a letter is the second part of a compound
+        # quantity ("2in" of "6ft2in"), only one after its first part (not
+        # after "A6ft"). One after a letter and a dash is the next amount of a
+        # range with a compound quantity, right after it ("6ft2in" of
+        # "5ft6in-6ft2in", not "COVID-19") or a compound itself ("1h30min" of
+        # "30min-1h30min")
+        start = item.start()
+        part = start > 0 and text[start - 1].isalpha()
+        dashed = (
+            start > 1
+            and text[start].isdigit()
+            and text[start - 1] == "-"
+            and text[start - 2].isalpha()
+        )
+        orphan = (part and start != previous_end) or (
+            dashed
+            and not (
+                start - 1 == previous_end
+                and (previous_part or compound_point.match(text, item.end()))
+            )
+        )
+        if orphan:
+            # nor are the parts after it: "2in" of "5ft-6ft2in"
+            previous_end, previous_part = None, False
+            continue
+        previous_end, previous_part = item.end(), part
         groups = dict([i for i in item.groupdict().items() if i[1] and i[1].strip()])
         _LOGGER.debug("Quantity found: %s", groups)
 
@@ -723,6 +760,9 @@ def parse(
     if verbose:  # pragma: no cover
         logging.root.setLevel(prev_level)
 
+    quantities = _get_parser(lang).merge_compounds(
+        quantities, orig_text, classifier_path
+    )
     quantities = handle_consecutive_quantities(quantities, orig_text, lang)
     return quantities
 

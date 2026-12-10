@@ -31,6 +31,13 @@ def heuristic_choice(candidates, text, lang="en_US"):
     return max(candidates, key=score)
 
 
+def _backend(lang, classifier_path):
+    """The model backend in `classifier_path`, else the default one, or None"""
+    if classifier_path is not None:
+        return md.load_backend(classifier_path)
+    return md.get_backend(lang)
+
+
 def _choose(surface, text, candidates, lang, context, classifier_path):
     """
     Pick one of the candidates: the only one, or with the backend in
@@ -43,10 +50,7 @@ def _choose(surface, text, candidates, lang, context, classifier_path):
     if len(candidates) == 1:
         return next(iter(candidates))
     candidates = sorted(candidates, key=lambda c: c.name)
-    if classifier_path is not None:
-        backend = md.load_backend(classifier_path)
-    else:
-        backend = md.get_backend(lang)
+    backend = _backend(lang, classifier_path)
     if backend is not None:
         ctx_text, span = context if context is not None else (text, None)
         return candidates[backend.choose(surface, ctx_text, candidates, span)]
@@ -71,6 +75,22 @@ def disambiguate_unit(
     if not candidates:
         return "unk"
     return _choose(unit_surface, text, candidates, lang, context, classifier_path).name
+
+
+###############################################################################
+def model_choice(surface, candidates, context, lang="en_US", classifier_path=None):
+    """
+    The one of `candidates` (units) that the model backend (see _choose)
+    chooses for a quantity with the unit symbol `surface`, None without a
+    model backend.
+    :param context: (text, span) of the quantity, see disambiguate_unit
+    """
+    backend = _backend(lang, classifier_path)
+    if backend is None:
+        return None
+    candidates = sorted(candidates, key=lambda c: c.name)
+    text, span = context
+    return candidates[backend.choose(surface, text, candidates, span)]
 
 
 ###############################################################################

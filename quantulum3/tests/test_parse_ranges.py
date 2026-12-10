@@ -6,6 +6,7 @@
 
 import unittest
 
+from quantulum3 import model_disambiguation as md
 from quantulum3 import parser as p
 
 
@@ -19,15 +20,18 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
 
     def test_prime_then_digits(self):
-        """A digit after a prime is the next quantity, no power: 6'2" """
+        """
+        A digit after a prime is the next part of a compound quantity, no
+        power: 6'2" are 74 inches. After degrees, minutes and seconds of arc
+        stay apart: 30°31'3"
+        """
         tests = {
             "He was a 6'2\", 230-pound linebacker.": [
-                (6, "6'"),
-                (2, '2"'),
+                (74, "6'2\""),
                 (230, "230-pound"),
             ],
-            "He is 6′2″ tall": [(6, "6′"), (2, "2″")],
-            "I'm 6'3\" and tall": [(6, "6'"), (3, '3"')],
+            "He is 6′2″ tall": [(74, "6′2″")],
+            "I'm 6'3\" and tall": [(75, "6'3\"")],
             "at 30°31'3\" east": [(30, "30°"), (31, "31'"), (3, '3"')],
             # the possessive split off by a tokenizer opens no quotation
             # ending at the prime
@@ -37,6 +41,19 @@ class RangeParse(unittest.TestCase):
             with self.subTest(text=text):
                 quantities = p.parse(text)
                 self.assertEqual([(q.value, q.surface) for q in quantities], expected)
+
+    def test_in_after_feet(self):
+        """
+        "in" right after an amount of feet is inches ("6 ft 2 in"), elsewhere
+        the word: "0 ″ W in the town" is no watt inch
+        """
+        quantities = p.parse("He is 6 ft 2 in tall")
+        self.assertEqual([(q.value, q.unit.name) for q in quantities], [(74, "inch")])
+        # only after a plain number of feet: no "3 cm in"
+        quantities = p.parse("The fence is 6 ft 3 cm in height")
+        self.assertEqual([q.surface for q in quantities], ["6 ft", "3 cm"])
+        quantities = p.parse("It lies at 33 ° 23 ′ 30 ″ N 112 ° 23 ′ 0 ″ W in the town")
+        self.assertNotIn(" in", quantities[-1].surface)
 
     def test_split_range(self):
         test_data = {
@@ -241,3 +258,31 @@ class RangeParse(unittest.TestCase):
         # the upper bound is 1 000, not 1: "between one and one" is no range
         (q,) = p.parse("between one and 1 000 people")
         self.assertEqual((q.value, q.uncertainty), (500.5, 499.5))
+
+
+class CompoundParse(unittest.TestCase):
+    """Compound quantities without a model backend, as in CI"""
+
+    def setUp(self):
+        md.set_backend(None)
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    def test_spoken_in_parts(self):
+        for text, expected in (
+            ("He is 6ft2in tall.", "He is six feet two inches tall."),
+            ("He is 6'2\" tall.", "He is six feet two inches tall."),
+            ("It took 2h 5m.", "It took two hours five minutes."),
+            (
+                "It took 1h30min-2h15min.",
+                "It took between ninety and one hundred thirty-five minutes.",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_spoken_parts_parse_back(self):
+        quantity = p.parse("He is 6ft2in tall")[0]
+        (spoken,) = p.parse(str(quantity))
+        self.assertEqual((spoken.value, spoken.unit), (quantity.value, quantity.unit))

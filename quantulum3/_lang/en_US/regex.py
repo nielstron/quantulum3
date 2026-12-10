@@ -143,3 +143,7 @@ EXPONENTS_REGEX = (
     r"(?:(?:(?<!['′\"″”])\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?"
     r"(?:\ (?:{powers}))?)".format(powers="|".join(POWERS.keys()))
 )
+
+# Symbols of a unit only inside a compound: "m" is a minute after an hour or
+# before seconds ("2h5m", "3m20s"), else a metre ("3m20cm")
+COMPOUND_SYMBOLS = {"minute": ["m"]}

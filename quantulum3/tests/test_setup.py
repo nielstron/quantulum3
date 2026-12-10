@@ -97,7 +97,7 @@ def add_type_equalities(testcase):
     def quantity_equality_func(first, second, msg=None):
         if first != second:
             if not msg:
-                diffs = {"value", "surface", "span", "uncertainty"}
+                diffs = {"value", "surface", "span", "uncertainty", "parts"}
                 for diff in diffs:
                     firstval = getattr(first, diff)
                     secondval = getattr(second, diff)
@@ -126,6 +126,47 @@ def add_type_equalities(testcase):
 
 
 ###############################################################################
+def quantity_from_test(item, req, lang="en_US", start=0):
+    """
+    The quantity of a result in quantities.json, at the first occurrence of
+    its surface in the request `req` from `start`, with its "parts" if it is a
+    compound quantity
+    """
+    if item["unit"] in load.units(lang).names:
+        unit = load.units(lang).names[item["unit"]]
+    else:
+        # a unit not in units.json: give its "entity" (and "dimensions")
+        entity = item["entity"]
+        if entity == "unknown":
+            derived = [
+                {
+                    "base": load.units(lang).names[i["base"]].entity.name,
+                    "power": i["power"],
+                }
+                for i in item["dimensions"]
+            ]
+            entity = cls.Entity(name="unknown", dimensions=derived)
+        else:
+            entity = load.entities(lang).names[entity]
+        unit = cls.Unit(
+            name=item["unit"],
+            dimensions=item.get("dimensions", []),
+            entity=entity,
+            lang=lang,
+        )
+    span = re.compile(re.escape(item["surface"])).search(req, start).span()
+    return cls.Quantity(
+        value=item["value"],
+        unit=unit,
+        surface=item["surface"],
+        span=span,
+        uncertainty=item.get("uncertainty"),
+        lang=lang,
+        parts=item.get("parts")
+        and [quantity_from_test(part, req, lang, span[0]) for part in item["parts"]],
+    )
+
+
 def load_quantity_tests(ambiguity=True, lang="en_US"):
     """
     Load all tests from quantities.json.
@@ -138,43 +179,9 @@ def load_quantity_tests(ambiguity=True, lang="en_US"):
         tests = json.load(testfile)
 
     for test in tests:
-        res = []
-        for item in test["res"]:
-            if item["unit"] in load.units(lang).names:
-                unit = load.units(lang).names[item["unit"]]
-            else:
-                # a unit not in units.json: give its "entity" (and "dimensions")
-                entity = item["entity"]
-                if entity == "unknown":
-                    derived = [
-                        {
-                            "base": load.units(lang).names[i["base"]].entity.name,
-                            "power": i["power"],
-                        }
-                        for i in item["dimensions"]
-                    ]
-                    entity = cls.Entity(name="unknown", dimensions=derived)
-                else:
-                    entity = load.entities(lang).names[entity]
-                unit = cls.Unit(
-                    name=item["unit"],
-                    dimensions=item.get("dimensions", []),
-                    entity=entity,
-                    lang=lang,
-                )
-            # the first occurrence of the surface in the request
-            span = re.search(re.escape(item["surface"]), test["req"]).span()
-            res.append(
-                cls.Quantity(
-                    value=item["value"],
-                    unit=unit,
-                    surface=item["surface"],
-                    span=span,
-                    uncertainty=item.get("uncertainty"),
-                    lang=lang,
-                )
-            )
-        test["res"] = res
+        test["res"] = [
+            quantity_from_test(item, test["req"], lang) for item in test["res"]
+        ]
 
     return tests
 
@@ -294,6 +301,18 @@ class SetupTest(unittest.TestCase):
             r[0].unit.name, "schlurp", "Custom unit was not removed correctly"
         )
 
+    def test_custom_subunit(self):
+        """A subunit makes compound quantities"""
+        load.add_custom_unit(name="mile", subunit=[1760, "yard"])
+        try:
+            self.assertEqual(
+                [(q.value, q.unit.name) for q in p.parse("3 miles 200 yards")],
+                [(5480, "yard")],
+            )
+        finally:
+            load.remove_custom_unit(name="mile")
+        self.assertEqual(len(p.parse("3 miles 200 yards")), 2)
+
     def test_custom_entity(self):
         """Test if custom units work"""
         load.add_custom_entity(name="crazy new test entity")
@@ -309,6 +328,8 @@ class SetupTest(unittest.TestCase):
             self.fail("Custom entity was not correctly removed")
         except KeyError:
             pass
+        # (its unit would not load in the next tests)
+        load.remove_custom_unit(name="schlurp")
 
     @multilang(["en_US"])
     def test_common_words(self, lang):
