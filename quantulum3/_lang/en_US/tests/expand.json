@@ -50,5 +50,9 @@
   {
     "req": "The run took 1h30min",
     "res": "The run took one hour thirty minutes"
+  },
+  {
+    "req": "It took 2h 5m",
+    "res": "It took two hours five minutes"
   }
 ]

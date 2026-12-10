@@ -436,14 +436,19 @@ def compound_dimension(orig_text, span, surface):
     "3m" before "20cm" metres. None if the quantity is no such part.
     """
     pairs = reg.compound_pairs(lang)
-    part = re.fullmatch(r"\d+(?:\.\d+)?([^\W\d_]+)", surface)
+    part = re.fullmatch(r"(\d+(?:\.\d+)?)([^\W\d_]+)", surface)
     if not part:
         return None
-    symbol = part.group(1)
-    before = re.search(r"\d([^\W\d_]+)\Z", orig_text[: span[0]])
+    symbol = part.group(2)
+    # a space may come before the smaller part ("2h 5m"), which is less than
+    # one of the larger unit: "2h 500m" are metres
+    before = re.search(r"\d([^\W\d_]+)\.?[ \xa0]?\Z", orig_text[: span[0]])
     after = re.match(r"\d+(?:\.\d+)?([^\W\d_]+)", orig_text[span[1] :])
     if before and (before.group(1).lower(), symbol.lower()) in pairs:
-        name = pairs[before.group(1).lower(), symbol.lower()][1]
+        large, name = pairs[before.group(1).lower(), symbol.lower()]
+        sizes = reg.compound_sizes(lang)
+        if float(part.group(1)) * sizes[name][1] >= sizes[large][1]:
+            return None
     elif after and (symbol.lower(), after.group(1).lower()) in pairs:
         name = pairs[symbol.lower(), after.group(1).lower()][0]
     else:
@@ -483,13 +488,15 @@ def compound_units(quantity1, quantity2, context, classifier_path=None):
         or not first.surface[:1].isdigit()
     ):
         return None
+    sizes = reg.compound_sizes(lang)
     if last.surface.rstrip()[-1:] in "'′" and first.surface.rstrip()[-1:] in '"″':
         before = context[: last.span[0]]
         if re.search(r"°\s*\Z", before):
             return None
         amount = first.surface.rstrip(' "″')
         if (
-            first.value >= 12
+            # as many inches as a foot or more
+            first.value * sizes["inch"][1] >= sizes["foot"][1]
             or re.match(r"0\d", amount)
             or re.search(r"\d\s*(?:h|hrs?|hours?)\.?\s*\Z", before, re.I)
         ):
@@ -506,7 +513,6 @@ def compound_units(quantity1, quantity2, context, classifier_path=None):
         if scores is None or scores[0] >= scores[1]:
             return "foot", "inch"
         return "minute", "second"
-    sizes = reg.compound_sizes(lang)
     large, small = last.unit.name, first.unit.name
     if (
         large in sizes
@@ -538,10 +544,13 @@ def merge_compound(quantity1, quantity2, units, context):
     unit = parts[-1].unit
     # the sign of the first amount is the sign of all: -1h30min
     sign = -1 if parts[0].value < 0 else 1
-    value = sum(abs(part.value) * sizes[part.unit.name][1] for part in parts)
+    # exact in the written decimals: 24h51.14min are 1491.14 minutes
+    value = sum(
+        Fraction(repr(abs(part.value))) * sizes[part.unit.name][1] for part in parts
+    )
     span = (quantity1.span[0], quantity2.span[1])
     return cls.Quantity(
-        value=sign * value / sizes[unit.name][1],
+        value=float(sign * value / sizes[unit.name][1]),
         unit=unit,
         surface=context[span[0] : span[1]],
         span=span,

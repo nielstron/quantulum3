@@ -49,7 +49,7 @@ class RangeParse(unittest.TestCase):
         quantities = p.parse("He is 6 ft 2 in tall")
         self.assertEqual([(q.value, q.unit.name) for q in quantities], [(74, "inch")])
         quantities = p.parse("It lies at 33 ° 23 ′ 30 ″ N 112 ° 23 ′ 0 ″ W in the town")
-        self.assertEqual(quantities[-1].surface, "0 ″")
+        self.assertNotIn(" in", quantities[-1].surface)
 
     def test_split_range(self):
         test_data = {

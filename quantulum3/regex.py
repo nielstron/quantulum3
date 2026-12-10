@@ -59,12 +59,24 @@ def compound_pairs(lang="en_US"):
     """
     Unit symbols written glued as a compound quantity, a larger and a smaller
     one of the same chain (COMPOUND_UNITS), and the names of their units:
-    ("h", "m") -> ("hour", "minute")
+    ("h", "m") -> ("hour", "minute"). The symbols are the letter symbols of
+    the loaded units (primes are handled apart: 6'2") and COMPOUND_SYMBOLS.
     """
+    regex = _get_regex(lang)
+    names = load.units(lang).names
     pairs = {}
-    for chain in _get_regex(lang).COMPOUND_UNITS:
-        for index, (large, large_symbols, _) in enumerate(chain):
-            for small, small_symbols, _ in chain[index + 1 :]:
+    for chain in regex.COMPOUND_UNITS:
+        symbols = [
+            (
+                name,
+                [s for s in names[name].symbols if s.isalpha()]
+                + regex.COMPOUND_SYMBOLS.get(name, []),
+            )
+            for name, _ in chain
+            if name in names
+        ]
+        for index, (large, large_symbols) in enumerate(symbols):
+            for small, small_symbols in symbols[index + 1 :]:
                 for large_symbol in large_symbols:
                     for small_symbol in small_symbols:
                         pairs[large_symbol, small_symbol] = (large, small)
@@ -80,7 +92,7 @@ def compound_sizes(lang="en_US"):
     return {
         name: (index, size)
         for index, chain in enumerate(_get_regex(lang).COMPOUND_UNITS)
-        for name, _, size in chain
+        for name, size in chain
     }
 
 
@@ -615,14 +627,18 @@ def compound_regex(lang="en_US"):
         amount,
         amount,
     )
-    return r"(?:%s)" % "|".join(
-        r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
-        % (
-            re.escape(large),
-            "|".join(re.escape(s) for s in sorted(smalls, key=len, reverse=True)),
-            end,
+    # without loaded chain units (custom units) no point: (?!) never matches
+    return r"(?:%s)" % (
+        "|".join(
+            r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
+            % (
+                re.escape(large),
+                "|".join(re.escape(s) for s in sorted(smalls, key=len, reverse=True)),
+                end,
+            )
+            for large, smalls in smaller.items()
         )
-        for large, smalls in smaller.items()
+        or "(?!)"
     )
 
 
@@ -745,7 +761,8 @@ def units_regex(lang="en_US"):
         "|".join(
             r"(?<=\d%s-)" % re.escape(small)
             for small in sorted({small for _, small in compound_pairs(lang)})
-        ),
+        )
+        or "(?!)",
         currency_prefix_regex(lang),
         no_prefix,
         range_pattern(lang),

@@ -142,25 +142,18 @@ EXPONENTS_REGEX = (
 )
 
 # Units of one compound quantity, written one after the other from the largest
-# to the smallest ("6ft2in", "1 hour 30 minutes"), with their symbols and their
-# size in the smallest unit of their chain: 6ft2in are 6 * 12 + 2 = 74 inches.
-# Glued, the digit after the larger symbol is no exponent (6ft2in are no square
-# foot inches). "m" is a minute after an hour or before seconds ("2h5m",
-# "3m20s"), a metre after kilometres or before centimetres
+# to the smallest ("6ft2in", "1 hour 30 minutes"), and their size in the
+# smallest unit of their chain: 6ft2in are 6 * 12 + 2 = 74 inches. Glued, they
+# are written with the letter symbols of the units (regex.compound_pairs), and
+# the digit after the larger symbol is no exponent (6ft2in are no square foot
+# inches)
 COMPOUND_UNITS = [
-    [
-        ("day", ["d"], 86400),
-        ("hour", ["h", "hr", "hrs"], 3600),
-        ("minute", ["min", "mins", "m"], 60),
-        ("second", ["s", "sec", "secs"], 1),
-    ],
-    [("yard", ["yd"], 36), ("foot", ["ft"], 12), ("inch", ["in"], 1)],
-    [
-        ("kilometre", ["km"], 1000000),
-        ("metre", ["m"], 1000),
-        ("centimetre", ["cm"], 10),
-        ("millimetre", ["mm"], 1),
-    ],
-    [("stone", ["st"], 224), ("pound-mass", ["lb", "lbs"], 16), ("ounce", ["oz"], 1)],
-    [("kilogram", ["kg"], 1000), ("gram", ["g"], 1)],
+    [("day", 86400), ("hour", 3600), ("minute", 60), ("second", 1)],
+    [("yard", 36), ("foot", 12), ("inch", 1)],
+    [("kilometre", 1000000), ("metre", 1000), ("centimetre", 10), ("millimetre", 1)],
+    [("stone", 224), ("pound-mass", 16), ("ounce", 1)],
+    [("kilogram", 1000), ("gram", 1)],
 ]
+# Symbols of a unit only inside a compound: "m" is a minute after an hour or
+# before seconds ("2h5m", "3m20s"), else a metre ("3m20cm")
+COMPOUND_SYMBOLS = {"minute": ["m"]}

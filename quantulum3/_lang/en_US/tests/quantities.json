@@ -3731,5 +3731,150 @@
         ]
       }
     ]
+  },
+  {
+    "req": "It took 2h 5m",
+    "res": [
+      {
+        "value": 125,
+        "unit": "minute",
+        "surface": "2h 5m",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "hour",
+            "surface": "2h"
+          },
+          {
+            "value": 5,
+            "unit": "minute",
+            "surface": "5m"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It is 1h 30m 15s",
+    "res": [
+      {
+        "value": 5415,
+        "unit": "second",
+        "surface": "1h 30m 15s",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1h"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30m"
+          },
+          {
+            "value": 15,
+            "unit": "second",
+            "surface": "15s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Bolt ran the 100m 9.58s",
+    "res": [
+      {
+        "value": 100,
+        "unit": "metre",
+        "surface": "100m"
+      },
+      {
+        "value": 9.58,
+        "unit": "second",
+        "surface": "9.58s"
+      }
+    ]
+  },
+  {
+    "req": "We climbed 2h 500m up",
+    "res": [
+      {
+        "value": 2,
+        "unit": "hour",
+        "surface": "2h"
+      },
+      {
+        "value": 500,
+        "unit": "metre",
+        "surface": "500m"
+      }
+    ]
+  },
+  {
+    "req": "It took 24h51.14min",
+    "res": [
+      {
+        "value": 1491.14,
+        "unit": "minute",
+        "surface": "24h51.14min",
+        "parts": [
+          {
+            "value": 24,
+            "unit": "hour",
+            "surface": "24h"
+          },
+          {
+            "value": 51.14,
+            "unit": "minute",
+            "surface": "51.14min"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It took 1hs30min",
+    "res": [
+      {
+        "value": 90,
+        "unit": "minute",
+        "surface": "1hs30min",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1hs"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30min"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It weighs 1kg5gm",
+    "res": [
+      {
+        "value": 1005,
+        "unit": "gram",
+        "surface": "1kg5gm",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "kilogram",
+            "surface": "1kg"
+          },
+          {
+            "value": 5,
+            "unit": "gram",
+            "surface": "5gm"
+          }
+        ]
+      }
+    ]
   }
 ]
