@@ -151,13 +151,35 @@ class RangeParse(unittest.TestCase):
                 "It weighs 5 ± 0.5 kg.",
                 "It weighs between four point five and five point five kilograms.",
             ),
+            # all the written digits, but none of the float error
+            (
+                "It is 1234567890123 to 1234567890125 m away.",
+                "It is between one trillion, two hundred thirty-four billion, "
+                "five hundred sixty-seven million, eight hundred ninety thousand, "
+                "one hundred twenty-three and one trillion, two hundred thirty-four "
+                "billion, five hundred sixty-seven million, eight hundred ninety "
+                "thousand, one hundred twenty-five metres away.",
+            ),
             ("From 3 to 4 hours.", "Between three and four hours."),
             ("Between 5 and 6 kg.", "Between five and six kilograms."),
-            ("It costs USD 200.", "It costs two hundred dollars, zero cents."),
             (
                 "It costs $350 to $680.",
                 "It costs between three hundred fifty and six hundred eighty dollars.",
             ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_whole_currency_amounts_are_spoken_without_cents(self):
+        for text, expected in (
+            ("It costs USD 200.", "It costs two hundred dollars."),
+            ("It costs $100.00.", "It costs one hundred dollars."),
+            ("It costs €5.", "It costs five euro."),
+            (
+                "It costs $1.1 million.",
+                "It costs one million, one hundred thousand dollars.",
+            ),
+            ("It costs $2.50.", "It costs two dollars, fifty cents."),
         ):
             with self.subTest(text=text):
                 self.assertEqual(p.inline_parse_and_expand(text), expected)

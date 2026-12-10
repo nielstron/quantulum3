@@ -4,6 +4,8 @@
 :mod:`Quantulum` class to spoken conversion.
 """
 
+import math
+
 from ... import load, parser
 from . import lang
 
@@ -18,10 +20,12 @@ def quantity_to_spoken(quantity):
     count = quantity.value
     words = load.number_to_words(count)
     if quantity.uncertainty:
-        # the bounds as written, without the float error of value ± uncertainty
+        # The written bounds are a few float roundings away from value ±
+        # uncertainty (midpoint, difference, sum): at most 4 ulps
+        error = 4 * math.ulp(max(abs(count), quantity.uncertainty))
         low, count = (
-            float("%.12g" % bound)
-            for bound in (count - quantity.uncertainty, count + quantity.uncertainty)
+            shortest_decimal(count + sign * quantity.uncertainty, error)
+            for sign in (-1, 1)
         )
         # no "and" within a bound: "between three hundred fifty and four hundred"
         words = "between {} and {}".format(
@@ -29,6 +33,19 @@ def quantity_to_spoken(quantity):
         )
     unit_string = quantity.unit.to_spoken(count)
     return "{}{}{}".format(words, " " if len(unit_string) else "", unit_string)
+
+
+###############################################################################
+def shortest_decimal(number, error):
+    """
+    The decimal with the fewest significant digits within error of number:
+    0.1 for 0.09999999999999999
+    """
+    # 17 significant digits give number itself
+    for digits in range(1, 18):
+        decimal = float("%.*g" % (digits, number))
+        if abs(decimal - number) <= error:
+            return decimal
 
 
 ###############################################################################

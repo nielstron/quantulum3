@@ -28,11 +28,14 @@ def quantity_to_spoken(quantity, lang):
         and not quantity.uncertainty
     ):
         try:
-            return num2words.num2words(
+            spoken = num2words.num2words(
                 count, lang=lang, to="currency", currency=quantity.unit.currency_code
             )
         except NotImplementedError:
             pass
+        else:
+            # num2words names zero cents, too: "five dollars, zero cents"
+            return spoken if round(count * 100) % 100 else spoken.rsplit(",", 1)[0]
     return _get_speak(lang).quantity_to_spoken(quantity)
 
 
