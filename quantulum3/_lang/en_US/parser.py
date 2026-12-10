@@ -26,29 +26,36 @@ NUMBER_MARKS = "".join(
     for op in sorted(reg.grouping_operators(lang) | set(reg.decimal_operators(lang)))
     if not op.isspace()
 )
-# The grouping operators that do: a space groups the digits only before a
-# group of three ("1 500")
-SPACE_GROUPING = "".join(op for op in reg.grouping_operators(lang) if op.isspace())
-# A number written in digits: "2,000.5", "2 000", "3"
-WRITTEN_NUMBER = r"(?:\d{1,3}(?:[%s]\d{3})+|\d+)(?:[%s]\d+)?" % (
-    reg.grouping_operators_regex(lang),
+# A number written in digits: "2,000.5", "2 000", "12,34,567", "3"
+WRITTEN_NUMBER = r"\d+%s(?:[%s]\d+)?" % (
+    reg.digit_groups_regex(lang),
     reg.decimal_operators_regex(lang),
 )
 # Not within another number or a word: not "34" of "12,34", "5" of "1.5" or
 # "1" of "a1"
 NOT_IN_NUMBER = r"(?<![\w%s])" % NUMBER_MARKS
-# A digit of an amount or a mark in any role ("1,500.50", also European
-# "1.500,50"), or a space before a digit group ("1 500")
-AMOUNT_DIGIT = r"(?:[\d%s]|[%s](?=\d{3}(?!\d)))" % (NUMBER_MARKS, SPACE_GROUPING)
+# An amount in digits with the operators in either role: digit groups
+# ("1,500", "1 500", "1,00,000", European "1.500"), then decimals ("1,500.50",
+# European "1.500,50"), or only decimals (".5")
+AMOUNT = r"(?:\d+%s(?:[%s]\d+)?|[%s]\d+)" % (
+    reg.digit_groups_regex(
+        lang,
+        thousands="".join(
+            re.escape(op)
+            for op in sorted(
+                reg.grouping_operators(lang) | set(reg.decimal_operators(lang))
+            )
+        ),
+    ),
+    NUMBER_MARKS,
+    NUMBER_MARKS,
+)
 # A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th,
 # also with thousands separators (3,000th) and misspelt (203th). Not 11st
 # or 4.1st (stone), which only contain "1st".
-ORDINAL = (
-    r"(?<![\d%s])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|(?:\d{1,3}(?:[%s]\d{3})+|\d+)th)\b"
-    % (
-        NUMBER_MARKS,
-        reg.grouping_operators_regex(lang),
-    )
+ORDINAL = r"(?<![\d%s])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|\d+%sth)\b" % (
+    NUMBER_MARKS,
+    reg.digit_groups_regex(lang),
 )
 # The hour of a time of day, also a range of them: 5, 11.30, 1-5, 10 to 11
 HOURS = r"\d{1,2}(?:[.:]\d\d)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?)?"
@@ -73,8 +80,7 @@ def after_amount_regex(prefix=False):
     """
     if prefix:
         return re.compile(
-            r"(?P<symbol>%s)%s*\d\w{0,3}\s+\Z"
-            % (reg.currency_prefix_regex(lang), AMOUNT_DIGIT),
+            r"(?P<symbol>%s)%s\w{0,3}\s+\Z" % (reg.currency_prefix_regex(lang), AMOUNT),
             re.IGNORECASE,
         )
     signs, letters = reg.currency_prefixes(lang)
@@ -210,11 +216,11 @@ def extract_spellout_values(text):
     )
     # "a" after a scaled amount divides it ("$5m a year", "$5-10m a year")
     scaled_amount = re.compile(
-        r"(?:%s)[+-]?%s+(?:-%s+)?%s\ \Z"
+        r"(?:%s)[+-]?%s(?:-%s)?%s\ \Z"
         % (
             reg.currency_prefix_regex(lang),
-            AMOUNT_DIGIT,
-            AMOUNT_DIGIT,
+            AMOUNT,
+            AMOUNT,
             reg.money_scale_regex(lang),
         ),
         re.IGNORECASE,

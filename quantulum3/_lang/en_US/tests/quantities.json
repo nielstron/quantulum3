@@ -2707,6 +2707,77 @@
     ]
   },
   {
+    "req": "It costs ₹1,29,346.",
+    "res": [
+      {
+        "value": 129346,
+        "unit": "indian rupee",
+        "surface": "₹1,29,346"
+      }
+    ]
+  },
+  {
+    "req": "About 1,00,000 people came.",
+    "res": [
+      {
+        "value": 100000,
+        "unit": "dimensionless",
+        "surface": "1,00,000"
+      }
+    ]
+  },
+  {
+    "req": "It costs INR 12,34,567.50 now.",
+    "res": [
+      {
+        "value": 1234567.5,
+        "unit": "indian rupee",
+        "surface": "INR 12,34,567.50"
+      }
+    ]
+  },
+  {
+    "req": "Only the 1,00,000th visitor won",
+    "res": []
+  },
+  {
+    "req": "It costs ₹1,00,000 -₹2,00,000.",
+    "res": [
+      {
+        "value": 150000,
+        "unit": "indian rupee",
+        "surface": "₹1,00,000 -₹2,00,000",
+        "uncertainty": 50000
+      }
+    ]
+  },
+  {
+    "req": "between 1,00,000 and 2,00,000 people",
+    "res": [
+      {
+        "value": 150000,
+        "unit": "dimensionless",
+        "surface": "between 1,00,000 and 2,00,000",
+        "uncertainty": 50000
+      }
+    ]
+  },
+  {
+    "req": "He scored 1,29 points",
+    "res": [
+      {
+        "value": 1,
+        "unit": "dimensionless",
+        "surface": "1"
+      },
+      {
+        "value": 29,
+        "unit": "dimensionless",
+        "surface": "29"
+      }
+    ]
+  },
+  {
     "req": "It costs ₹2 lakh crore, ₹12 Lakh or INR 25,000 Crores.",
     "res": [
       {

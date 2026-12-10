@@ -107,6 +107,9 @@ DIVISION_OPERATORS = {" per ", " a "}
 NEGATIVES = {"minus", "negative"}
 
 GROUPING_OPERATORS = {",", " "}
+# Grouping operators also used in India, in twos before the last three digits
+# for lakh and crore: 12,34,567
+INDIAN_GROUPING_OPERATORS = {","}
 DECIMAL_OPERATORS = {"."}
 
 DIGIT_WORDS = {word: str(digit) for digit, word in enumerate(UNITS[:10])}
