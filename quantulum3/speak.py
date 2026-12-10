@@ -21,7 +21,12 @@ def quantity_to_spoken(quantity, lang):
     :return: Speakable version of this quantity
     """
     count = quantity.value
-    if quantity.unit.entity.name == "currency" and quantity.unit.currency_code:
+    # a range names the currency once, after both bounds (in the language part)
+    if (
+        quantity.unit.entity.name == "currency"
+        and quantity.unit.currency_code
+        and not quantity.uncertainty
+    ):
         try:
             return num2words.num2words(
                 count, lang=lang, to="currency", currency=quantity.unit.currency_code

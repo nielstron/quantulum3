@@ -841,6 +841,15 @@ def range_scales():
     )
 
 
+def range_opening(text, quantity):
+    """
+    The "from " that opens a range at the end of text ("from 3 to 4 hours"),
+    which the spoken range replaces: "between three and four hours"
+    """
+    opening = re.search(r"\bfrom\s+\Z", text, re.IGNORECASE)
+    return opening[0] if quantity.uncertainty and opening else ""
+
+
 def range_bound(quantity1, quantity2):
     """
     The first amount of a range of a currency where only the second one has a

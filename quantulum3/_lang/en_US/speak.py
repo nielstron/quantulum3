@@ -11,14 +11,24 @@ from . import lang
 ###############################################################################
 def quantity_to_spoken(quantity):
     """
-    Express quantity as a speakable string
+    Express quantity as a speakable string, with an uncertainty as a range:
+    "between one and two kilograms"
     :return: Speakable version of this quantity
     """
     count = quantity.value
+    words = load.number_to_words(count)
+    if quantity.uncertainty:
+        # the bounds as written, without the float error of value ± uncertainty
+        low, count = (
+            float("%.12g" % bound)
+            for bound in (count - quantity.uncertainty, count + quantity.uncertainty)
+        )
+        # no "and" within a bound: "between three hundred fifty and four hundred"
+        words = "between {} and {}".format(
+            *(load.number_to_words(b).replace(" and ", " ") for b in (low, count))
+        )
     unit_string = quantity.unit.to_spoken(count)
-    return "{}{}{}".format(
-        load.number_to_words(count), " " if len(unit_string) else "", unit_string
-    )
+    return "{}{}{}".format(words, " " if len(unit_string) else "", unit_string)
 
 
 ###############################################################################

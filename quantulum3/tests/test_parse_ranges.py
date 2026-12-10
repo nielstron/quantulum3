@@ -130,3 +130,34 @@ class RangeParse(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual([q.surface for q in p.parse(text)], expected)
+
+    def test_ranges_are_spoken_between_their_bounds(self):
+        for text, expected in (
+            ("I buy between one and two kg.", "I buy between one and two kilograms."),
+            ("It takes 3 to 4 hours.", "It takes between three and four hours."),
+            (
+                "It ranges from -5 to 5 °C.",
+                "It ranges between minus five and five degrees celsius.",
+            ),
+            (
+                "It is between 0.1 and 0.2 mm thick.",
+                "It is between zero point one and zero point two millimetres thick.",
+            ),
+            (
+                "It costs $100 to $200.",
+                "It costs between one hundred and two hundred dollars.",
+            ),
+            (
+                "It weighs 5 ± 0.5 kg.",
+                "It weighs between four point five and five point five kilograms.",
+            ),
+            ("From 3 to 4 hours.", "Between three and four hours."),
+            ("Between 5 and 6 kg.", "Between five and six kilograms."),
+            ("It costs USD 200.", "It costs two hundred dollars, zero cents."),
+            (
+                "It costs $350 to $680.",
+                "It costs between three hundred fifty and six hundred eighty dollars.",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
