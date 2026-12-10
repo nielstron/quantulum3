@@ -143,3 +143,97 @@ class RangeParse(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual([q.surface for q in p.parse(text)], expected)
+
+    def test_ranges_are_spoken_between_their_bounds(self):
+        for text, expected in (
+            ("I buy between one and two kg.", "I buy between one and two kilograms."),
+            ("It takes 3 to 4 hours.", "It takes between three and four hours."),
+            (
+                "It ranges from -5 to 5 °C.",
+                "It ranges between minus five and five degrees celsius.",
+            ),
+            (
+                "It is between 0.1 and 0.2 mm thick.",
+                "It is between zero point one and zero point two millimetres thick.",
+            ),
+            (
+                "It costs $100 to $200.",
+                "It costs between one hundred and two hundred dollars.",
+            ),
+            (
+                "It weighs 5 ± 0.5 kg.",
+                "It weighs between four point five and five point five kilograms.",
+            ),
+            # all the written digits, but none of the float error
+            (
+                "It is 1234567890123 to 1234567890125 m away.",
+                "It is between one trillion, two hundred thirty-four billion, "
+                "five hundred sixty-seven million, eight hundred ninety thousand, "
+                "one hundred twenty-three and one trillion, two hundred thirty-four "
+                "billion, five hundred sixty-seven million, eight hundred ninety "
+                "thousand, one hundred twenty-five metres away.",
+            ),
+            ("From 3 to 4 hours.", "Between three and four hours."),
+            ("Between 5 and 6 kg.", "Between five and six kilograms."),
+            (
+                "It costs $350 to $680.",
+                "It costs between three hundred fifty and six hundred eighty dollars.",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_whole_currency_amounts_are_spoken_without_cents(self):
+        for text, expected in (
+            ("It costs USD 200.", "It costs two hundred dollars."),
+            ("It costs $100.00.", "It costs one hundred dollars."),
+            ("It costs €5.", "It costs five euro."),
+            (
+                "It costs $1.1 million.",
+                "It costs one million, one hundred thousand dollars.",
+            ),
+            ("It costs $2.50.", "It costs two dollars, fifty cents."),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_the_scale_of_the_upper_bound_scales_the_lower_one(self):
+        for text, expected in (
+            ("between 2 and 3 million people", ("between 2 and 3 million", 2.5e6, 5e5)),
+            ("2 to 3 billion years", ("2 to 3 billion years", 2.5e9, 5e8)),
+            ("2-3 million people", ("2-3 million", 2.5e6, 5e5)),
+            ("2 - 3 million people", ("2 - 3 million", 2.5e6, 5e5)),
+            ("2.5-3.5 thousand km", ("2.5-3.5 thousand km", 3000, 500)),
+            ("50-60 thousand km", ("50-60 thousand km", 55000, 5000)),
+            ("2,000-3,000 million", ("2,000-3,000 million", 2.5e9, 5e8)),
+            ("2,000 to 3,000 million", ("2,000 to 3,000 million", 2.5e9, 5e8)),
+            ("two to three hundred people", ("two to three hundred", 250, 50)),
+            ("$2-3 million", ("$2-3 million", 2.5e6, 5e5)),
+            ("between $2 and $3 million", ("between $2 and $3 million", 2.5e6, 5e5)),
+            ("$5-10m a year", ("$5-10m a year", 7.5e6, 2.5e6)),
+        ):
+            with self.subTest(text=text):
+                (q,) = p.parse(text)
+                self.assertEqual((q.surface, q.value, q.uncertainty), expected)
+
+    def test_a_lower_bound_of_no_scaled_range_keeps_its_value(self):
+        for text, expected in (
+            ("between 999 and 1 million people", [(500499.5, 499500.5)]),
+            ("from 500 to 2 thousand km", [(1250, 750)]),
+            # no range from a number to itself
+            ("one to one hundred days", [(50.5, 49.5)]),
+            ("from 1 to 1 million", [(500000.5, 499999.5)]),
+            # no range with an em dash
+            ("on Jan 10—83 million", [(10, None), (83e6, None)]),
+        ):
+            with self.subTest(text=text):
+                quantities = p.parse(text)
+                self.assertEqual(
+                    [(q.value, q.uncertainty) for q in quantities], expected
+                )
+
+    def test_a_falling_scaled_range_is_read_like_an_unscaled_one(self):
+        # a falling dash is no range (a score: "3-1"), a falling "between" is
+        self.assertEqual(p.parse("252-201 million years ago"), [])
+        (q,) = p.parse("between 745 and 735 million years")
+        self.assertEqual((q.value, q.uncertainty), (740e6, 5e6))

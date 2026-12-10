@@ -36,6 +36,10 @@
     "res": "The rail weighs one kilogram per metre"
   },
   {
+    "req": "The ship reached 74°15′ south",
+    "res": "The ship reached seventy-four degrees fifteen minutes south"
+  },
+  {
     "req": "He is 6ft2in tall",
     "res": "He is six feet two inches tall"
   },

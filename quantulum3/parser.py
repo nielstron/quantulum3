@@ -70,6 +70,10 @@ def is_ranged(quantity1, quantity2, context, lang="en_US"):
     return _get_parser(lang).is_ranged(quantity1, quantity2, context)
 
 
+def range_opening(text, quantity, lang="en_US"):
+    return _get_parser(lang).range_opening(text, quantity)
+
+
 def range_bound(quantity1, quantity2, lang="en_US"):
     return _get_parser(lang).range_bound(quantity1, quantity2)
 
@@ -778,8 +782,24 @@ def inline_parse_and_expand(text, lang="en_US", verbose=False):
     for quantity in parsed:
         index_start = quantity.span[0] + shift
         index_end = quantity.span[1] + shift
+        # a range is spoken "between x and y", also in place of its "from"
+        index_start -= len(range_opening(text[:index_start], quantity, lang))
         to_add = quantity.to_spoken()
+        # A capitalized word stays capitalized: "Between", "From", "One"
+        if re.match(r"[A-Z][a-z]", text[index_start:index_end]):
+            to_add = to_add[:1].upper() + to_add[1:]
+        # Keep spoken words apart from a word or number written right next
+        # to the quantity: 6'2" is "six feet two inches", not "six feettwo".
+        # A plural "s" stays attached: the 1920s
+        if text[index_start - 1 : index_start].isalnum() and to_add[:1].isalnum():
+            to_add = " " + to_add
+        if (
+            text[index_end : index_end + 1].isalnum()
+            and to_add[-1:].isalnum()
+            and not re.match(r"s\b", text[index_end:])
+        ):
+            to_add = to_add + " "
         text = text[0:index_start] + to_add + text[index_end:]
-        shift += len(to_add) - (quantity.span[1] - quantity.span[0])
+        shift += len(to_add) - (index_end - index_start)
 
     return text
