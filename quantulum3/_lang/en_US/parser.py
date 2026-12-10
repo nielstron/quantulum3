@@ -6,7 +6,6 @@
 
 import copy
 import logging
-import math
 import re
 from fractions import Fraction
 
@@ -368,13 +367,6 @@ def compound_dimension(orig_text, span, surface):
 
 
 ###############################################################################
-# Log-odds of feet and inches against minutes and seconds for primes whose
-# second amount can be inches ("6'4"", "2'10""): 45 to 1 in the test and
-# training texts. The model has to find minutes and seconds likelier by more
-# than that
-FEET_PRIOR = math.log(45)
-
-
 def compound_units(quantity1, quantity2, context, classifier_path=None):
     """
     The units of the last part of quantity1 and the first part of quantity2 if
@@ -388,8 +380,8 @@ def compound_units(quantity1, quantity2, context, classifier_path=None):
     Primes are minutes and seconds if the second amount cannot be inches
     (3′20″, 51' 03") or after hours (1 h 25' 8"), and minutes and seconds of
     arc after degrees (65° 39′ 18″). Otherwise the model backend tells feet
-    and inches (6'2" tall, 15' 5" vault) from minutes and seconds (a 2'10"
-    deficit), with FEET_PRIOR; without a model they are feet and inches.
+    and inches (6'2" tall) from minutes and seconds (a 2'10" deficit) by the
+    context; without a model they are feet and inches.
     `classifier_path`: see parser.parse
     """
     last = (quantity1.parts or [quantity1])[-1]
@@ -426,7 +418,7 @@ def compound_units(quantity1, quantity2, context, classifier_path=None):
             lang,
             classifier_path,
         )
-        if scores is None or scores[0] - scores[1] + FEET_PRIOR > 0:
+        if scores is None or scores[0] >= scores[1]:
             return "foot", "inch"
         return "minute", "second"
     sizes = reg.compound_sizes(lang)

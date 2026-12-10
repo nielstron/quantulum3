@@ -58,9 +58,9 @@ class PrimeTest(unittest.TestCase):
     def parse(text):
         return [(q.surface, q.value, q.unit.name) for q in p.parse(text)]
 
-    def test_backend_decides_against_feet_prior(self):
+    def test_backend_decides(self):
         backend = ScoringBackend(
-            {"minute": -0.1, "second": -0.1, "foot": -5.0, "inch": -5.0}
+            {"minute": -1.0, "second": -1.0, "foot": -2.0, "inch": -2.0}
         )
         md.set_backend(backend)
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
@@ -70,9 +70,8 @@ class PrimeTest(unittest.TestCase):
         ][0]
         self.assertEqual((surface, text), ("2'10\"", self.DEFICIT))
         self.assertEqual(text[span[0] : span[1]], "2'10\"")
-        # not sure enough against the prior of feet and inches
         md.set_backend(
-            ScoringBackend({"minute": -1.0, "second": -1.0, "foot": -2.0, "inch": -2.0})
+            ScoringBackend({"minute": -2.0, "second": -2.0, "foot": -1.0, "inch": -1.0})
         )
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
 
@@ -176,13 +175,14 @@ class PotionTest(unittest.TestCase):
         tests = {
             "The triathlete exited T2 with a 2'10\" deficit.": (130, "second"),
             "Her split for the first lap was 1'9\", a personal best.": (69, "second"),
+            "The lead over the peloton is 1'10\" with 20 km to go.": (70, "second"),
             "A 6' 4\" shooting guard, he led the team in rebounds.": (76, "inch"),
             "He is 5'10\" tall.": (70, "inch"),
         }
         try:
             for text, expected in tests.items():
                 with self.subTest(text=text):
-                    (quantity,) = p.parse(text)
+                    quantity = p.parse(text)[0]
                     self.assertEqual((quantity.value, quantity.unit.name), expected)
         finally:
             md.set_backend("auto")
