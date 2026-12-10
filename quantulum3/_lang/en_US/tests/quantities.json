@@ -3687,5 +3687,49 @@
         "surface": "2.6 Mb"
       }
     ]
+  },
+  {
+    "req": "He is 6 ft 2 in tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6 ft 2 in",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6 ft"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2 in"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He is 6 ft. 2 in. tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6 ft. 2 in",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6 ft"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2 in"
+          }
+        ]
+      }
+    ]
   }
 ]

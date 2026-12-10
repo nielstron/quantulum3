@@ -41,6 +41,16 @@ class RangeParse(unittest.TestCase):
                 quantities = p.parse(text)
                 self.assertEqual([(q.value, q.surface) for q in quantities], expected)
 
+    def test_in_after_feet(self):
+        """
+        "in" right after an amount of feet is inches ("6 ft 2 in"), elsewhere
+        the word: "0 ″ W in the town" is no watt inch
+        """
+        quantities = p.parse("He is 6 ft 2 in tall")
+        self.assertEqual([(q.value, q.unit.name) for q in quantities], [(74, "inch")])
+        quantities = p.parse("It lies at 33 ° 23 ′ 30 ″ N 112 ° 23 ′ 0 ″ W in the town")
+        self.assertEqual(quantities[-1].surface, "0 ″")
+
     def test_split_range(self):
         test_data = {
             "1-2": {"separator": "-", "expected": ["1", "2"]},

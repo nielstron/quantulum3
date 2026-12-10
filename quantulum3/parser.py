@@ -733,7 +733,9 @@ def parse(
     if verbose:  # pragma: no cover
         logging.root.setLevel(prev_level)
 
-    quantities = _get_parser(lang).merge_compounds(quantities, orig_text)
+    quantities = _get_parser(lang).merge_compounds(
+        quantities, orig_text, classifier_path
+    )
     quantities = handle_consecutive_quantities(quantities, orig_text, lang)
     return quantities
 

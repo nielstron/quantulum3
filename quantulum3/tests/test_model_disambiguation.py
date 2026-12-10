@@ -24,6 +24,75 @@ class RecordingBackend(md.Backend):
         return names.index(self.pick) if self.pick in names else 0
 
 
+class ScoringBackend(md.Backend):
+    """
+    Gives each unit its log-probability in `log_probs` (-10 for the others)
+    and records what it was given.
+    """
+
+    def __init__(self, log_probs):
+        self.log_probs = log_probs
+        self.calls = []
+
+    def scores(self, surface, text, candidates, span=None):
+        self.calls.append((surface, text, [c.name for c in candidates], span))
+        return [self.log_probs.get(c.name, -10.0) for c in candidates]
+
+    def choose(self, surface, text, candidates, span=None):
+        scores = self.scores(surface, text, candidates, span)
+        return scores.index(max(scores))
+
+
+class PrimeTest(unittest.TestCase):
+    """
+    Primes whose second amount can be inches are feet and inches or minutes
+    and seconds by the backend: 6'2" tall, a 2'10" deficit
+    """
+
+    DEFICIT = "He exited T2 with a 2'10\" deficit"
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    @staticmethod
+    def parse(text):
+        return [(q.surface, q.value, q.unit.name) for q in p.parse(text)]
+
+    def test_backend_decides_against_feet_prior(self):
+        backend = ScoringBackend(
+            {"minute": -0.1, "second": -0.1, "foot": -5.0, "inch": -5.0}
+        )
+        md.set_backend(backend)
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
+        # the backend scores both chains of units for the whole pair
+        surface, text, _, span = [
+            c for c in backend.calls if c[2] == ["foot", "inch", "minute", "second"]
+        ][0]
+        self.assertEqual((surface, text), ("2'10\"", self.DEFICIT))
+        self.assertEqual(text[span[0] : span[1]], "2'10\"")
+        # not sure enough against the prior of feet and inches
+        md.set_backend(
+            ScoringBackend({"minute": -1.0, "second": -1.0, "foot": -2.0, "inch": -2.0})
+        )
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
+
+    def test_backend_choosing_only(self):
+        # a backend without scores decides by its choice
+        md.set_backend(RecordingBackend("second"))
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
+
+    def test_without_model_feet_and_inches(self):
+        md.set_backend(None)
+        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
+
+    def test_amount_that_cannot_be_inches(self):
+        # 20 inches would be more than a foot, whatever the backend says
+        md.set_backend(ScoringBackend({"foot": 0.0, "inch": 0.0}))
+        self.assertEqual(
+            self.parse("He won with 3'20\" in hand"), [("3'20\"", 200, "second")]
+        )
+
+
 class SpanTest(unittest.TestCase):
     def tearDown(self):
         md.set_backend("auto")
@@ -99,6 +168,22 @@ class PotionTest(unittest.TestCase):
                 p.parse("The ship cruised at 20 kt across the bay.")[0].unit.name,
                 "knot",
             )
+        finally:
+            md.set_backend("auto")
+
+    def test_primes_feet_or_minutes(self):
+        md.set_backend("potion")
+        tests = {
+            "The triathlete exited T2 with a 2'10\" deficit.": (130, "second"),
+            "Her split for the first lap was 1'9\", a personal best.": (69, "second"),
+            "A 6' 4\" shooting guard, he led the team in rebounds.": (76, "inch"),
+            "He is 5'10\" tall.": (70, "inch"),
+        }
+        try:
+            for text, expected in tests.items():
+                with self.subTest(text=text):
+                    (quantity,) = p.parse(text)
+                    self.assertEqual((quantity.value, quantity.unit.name), expected)
         finally:
             md.set_backend("auto")
 

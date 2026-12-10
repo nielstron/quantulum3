@@ -8,6 +8,8 @@ Ambiguous units/entities are resolved by the model backend from
 heuristic (`heuristic_choice`) when no model is available.
 """
 
+import math
+
 from . import load
 from . import model_disambiguation as md
 
@@ -31,6 +33,13 @@ def heuristic_choice(candidates, text, lang="en_US"):
     return max(candidates, key=score)
 
 
+def _backend(lang, classifier_path):
+    """The model backend in `classifier_path`, else the default one, or None"""
+    if classifier_path is not None:
+        return md.load_backend(classifier_path)
+    return md.get_backend(lang)
+
+
 def _choose(surface, text, candidates, lang, context, classifier_path):
     """
     Pick one of the candidates: the only one, or with the backend in
@@ -43,10 +52,7 @@ def _choose(surface, text, candidates, lang, context, classifier_path):
     if len(candidates) == 1:
         return next(iter(candidates))
     candidates = sorted(candidates, key=lambda c: c.name)
-    if classifier_path is not None:
-        backend = md.load_backend(classifier_path)
-    else:
-        backend = md.get_backend(lang)
+    backend = _backend(lang, classifier_path)
     if backend is not None:
         ctx_text, span = context if context is not None else (text, None)
         return candidates[backend.choose(surface, ctx_text, candidates, span)]
@@ -71,6 +77,33 @@ def disambiguate_unit(
     if not candidates:
         return "unk"
     return _choose(unit_surface, text, candidates, lang, context, classifier_path).name
+
+
+###############################################################################
+def chain_scores(surface, chains, context, lang="en_US", classifier_path=None):
+    """
+    Log-probabilities that a quantity is written in each chain of units, the
+    probability of all its units: feet and inches or minutes and seconds for
+    6'2". By the model backend (see _choose), None without one.
+    :param context: (text, span) of the quantity, see disambiguate_unit
+    """
+    backend = _backend(lang, classifier_path)
+    if backend is None:
+        return None
+    text, span = context
+    units = [unit for chain in chains for unit in chain]
+    scores = dict(
+        zip((u.name for u in units), backend.scores(surface, text, units, span))
+    )
+    return [_log_sum([scores[unit.name] for unit in chain]) for chain in chains]
+
+
+def _log_sum(values):
+    """log(sum(exp(values))), without overflow"""
+    top = max(values)
+    if top == -math.inf:
+        return top
+    return top + math.log(sum(math.exp(value - top) for value in values))
 
 
 ###############################################################################

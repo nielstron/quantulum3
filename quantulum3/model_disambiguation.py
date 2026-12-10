@@ -26,6 +26,7 @@ Usage::
 
 import json
 import logging
+import math
 import re
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -146,6 +147,20 @@ class Backend(ABC):
         :param span: (start, end) of the quantity in `text`, if known
         """
 
+    def scores(
+        self,
+        surface: Optional[str],
+        text: str,
+        candidates: Sequence,
+        span: Optional[Tuple[int, int]] = None,
+    ) -> List[float]:
+        """
+        Log-probabilities of the candidates (see choose). A backend without
+        them gives 0 for the one it chooses and -inf for the others.
+        """
+        chosen = self.choose(surface, text, candidates, span)
+        return [0.0 if i == chosen else -math.inf for i in range(len(candidates))]
+
 
 ###############################################################################
 def _read_safetensors(path):
@@ -259,18 +274,25 @@ class PotionBackend(Backend):
         case = np.asarray([_token_case(text[s:e]) for s, e in offsets[lo:hi]], np.int64)
         return base + (case,)
 
-    def choose(self, surface, text, candidates, span=None) -> int:
+    def scores(self, surface, text, candidates, span=None) -> List[float]:
+        np = self.np
         feat = self.featurize(self.tokenizer, text, span, with_case=self.use_case)
         feed = {"ids": feat[0][None], "flags": feat[1][None], "rel": feat[2][None]}
         if self.use_case:
             feed["case"] = feat[3][None]
         logits = self.session.run(["logits"], feed)[0][0]
-        return _scores_to_choice(
-            [
-                logits[self.labels.index(c.name)] if c.name in self.labels else -1e9
-                for c in candidates
-            ]
-        )
+        log_probs = logits - np.logaddexp.reduce(logits)
+        return [
+            (
+                float(log_probs[self.labels.index(c.name)])
+                if c.name in self.labels
+                else -math.inf
+            )
+            for c in candidates
+        ]
+
+    def choose(self, surface, text, candidates, span=None) -> int:
+        return _scores_to_choice(self.scores(surface, text, candidates, span))
 
 
 def _build_pat_torch(n_labels, emb, cfg=None):
