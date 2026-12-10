@@ -8,6 +8,7 @@ import functools
 import json
 from collections import defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, List, Tuple, Union
 
@@ -198,35 +199,36 @@ def number_to_words(count, lang="en_US"):
 
 
 ###############################################################################
+# Metric and binary prefixes: their word and size
 METRIC_PREFIXES = {
-    "Y": "yotta",
-    "Z": "zetta",
-    "E": "exa",
-    "P": "peta",
-    "T": "tera",
-    "G": "giga",
-    "M": "mega",
-    "k": "kilo",
-    "h": "hecto",
-    "da": "deca",
-    "d": "deci",
-    "c": "centi",
-    "m": "milli",
-    "µ": "micro",
-    "n": "nano",
-    "p": "pico",
-    "f": "femto",
-    "a": "atto",
-    "z": "zepto",
-    "y": "yocto",
-    "Ki": "kibi",
-    "Mi": "mebi",
-    "Gi": "gibi",
-    "Ti": "tebi",
-    "Pi": "pebi",
-    "Ei": "exbi",
-    "Zi": "zebi",
-    "Yi": "yobi",
+    "Y": ("yotta", Fraction(10) ** 24),
+    "Z": ("zetta", Fraction(10) ** 21),
+    "E": ("exa", Fraction(10) ** 18),
+    "P": ("peta", Fraction(10) ** 15),
+    "T": ("tera", Fraction(10) ** 12),
+    "G": ("giga", Fraction(10) ** 9),
+    "M": ("mega", Fraction(10) ** 6),
+    "k": ("kilo", Fraction(10) ** 3),
+    "h": ("hecto", Fraction(10) ** 2),
+    "da": ("deca", Fraction(10) ** 1),
+    "d": ("deci", Fraction(10) ** -1),
+    "c": ("centi", Fraction(10) ** -2),
+    "m": ("milli", Fraction(10) ** -3),
+    "µ": ("micro", Fraction(10) ** -6),
+    "n": ("nano", Fraction(10) ** -9),
+    "p": ("pico", Fraction(10) ** -12),
+    "f": ("femto", Fraction(10) ** -15),
+    "a": ("atto", Fraction(10) ** -18),
+    "z": ("zepto", Fraction(10) ** -21),
+    "y": ("yocto", Fraction(10) ** -24),
+    "Ki": ("kibi", Fraction(2) ** 10),
+    "Mi": ("mebi", Fraction(2) ** 20),
+    "Gi": ("gibi", Fraction(2) ** 30),
+    "Ti": ("tebi", Fraction(2) ** 40),
+    "Pi": ("pebi", Fraction(2) ** 50),
+    "Ei": ("exbi", Fraction(2) ** 60),
+    "Zi": ("zebi", Fraction(2) ** 70),
+    "Yi": ("yobi", Fraction(2) ** 80),
 }
 
 
@@ -341,6 +343,50 @@ def get_derived_units(names):
 
 
 ###############################################################################
+def compound_sizes(unit_dict):
+    """
+    Units of compound quantities ("6ft2in", "1 hour 30 minutes", "1 m 20 cm")
+    and their chain and size in the smallest unit of their chain: "foot" ->
+    (chain, 12). A chain are the units linked by their "subunit", how many of
+    which smaller unit are one of them ("foot": [12, "inch"]), and the units
+    of a unit with metric prefixes: a kilometre is 1000 metres, a metre 100
+    centimetres.
+    """
+    # links[a][b]: how many b are one a
+    links = defaultdict(dict)
+    for name, unit in unit_dict.items():
+        if "subunit" in unit:
+            count, small = unit["subunit"]
+            links[name][small] = Fraction(count)
+            links[small][name] = 1 / Fraction(count)
+        for word, size in METRIC_PREFIXES.values():
+            base = name[len(word) :]
+            if (
+                name.startswith(word)
+                and base in unit_dict
+                and unit_dict[base]["entity"] == unit["entity"]
+            ):
+                links[name][base] = size
+                links[base][name] = 1 / size
+    sizes, chains = {}, 0
+    for start in links:
+        if start in sizes:
+            continue
+        chain, todo = {start: Fraction(1)}, [start]
+        while todo:
+            name = todo.pop()
+            for other, count in links[name].items():
+                if other not in chain:
+                    chain[other] = chain[name] / count
+                    todo.append(other)
+                assert chain[other] == chain[name] / count, (name, other)
+        smallest = min(chain.values())
+        sizes.update({name: (chains, size / smallest) for name, size in chain.items()})
+        chains += 1
+    return sizes
+
+
+###############################################################################
 class Units:
     def __init__(self, unit_dict_json: List[Union[str, Path, dict]], lang="en_US"):
         """
@@ -378,6 +424,7 @@ class Units:
             self.load_unit(name, unit)
 
         self.derived = get_derived_units(self.names)
+        self.compound_sizes = compound_sizes(unit_dict)
 
         # surfaces of all units
         self.surfaces_all = self.surfaces.copy()
@@ -450,14 +497,14 @@ class Units:
                 len(unit["dimensions"]) <= 1
             ), "Prefixing not supported for multiple dimensions in {}".format(name)
 
-            uri = METRIC_PREFIXES[prefix].capitalize() + unit["URI"].lower()
+            uri = METRIC_PREFIXES[prefix][0].capitalize() + unit["URI"].lower()
             # we usually do not want the "_(unit)" postfix for prefixed units
             uri = uri.replace("_(unit)", "")
 
             # "u" is the usual way to type µ: "10uF"
             symbols = ["u", prefix] if prefix == "µ" else [prefix]
-            yield METRIC_PREFIXES[prefix] + name, {
-                "surfaces": [METRIC_PREFIXES[prefix] + i for i in unit["surfaces"]],
+            yield METRIC_PREFIXES[prefix][0] + name, {
+                "surfaces": [METRIC_PREFIXES[prefix][0] + i for i in unit["surfaces"]],
                 "entity": unit["entity"],
                 "URI": uri,
                 "dimensions": [],

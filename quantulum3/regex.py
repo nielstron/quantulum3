@@ -5,6 +5,7 @@
 """
 
 import re
+from collections import defaultdict
 
 from . import language, load
 from .load import cached
@@ -58,49 +59,53 @@ def exponents_regex(lang="en_US"):
 def compound_pairs(lang="en_US"):
     """
     Unit symbols written glued as a compound quantity, a larger and a smaller
-    one of the same chain (COMPOUND_UNITS), and the names of their units:
+    one of the same chain (load.compound_sizes), and the names of their units:
     ("h", "m") -> ("hour", "minute"). The symbols are the letter symbols of
     the loaded units (primes are handled apart: 6'2") and COMPOUND_SYMBOLS,
     and in upper case if one has two letters or more: ("FT", "IN"), ("H",
     "MIN"), but no ("H", "S"), which is a formula ("2H2S").
     """
     regex = _get_regex(lang)
-    names = load.units(lang).names
+    units = load.units(lang)
+    chains = defaultdict(list)
+    for name, (chain, size) in units.compound_sizes.items():
+        chains[chain].append((size, name))
     pairs = {}
-    for chain in regex.COMPOUND_UNITS:
+    for chain in chains.values():
         symbols = [
             (
                 name,
-                [s for s in names[name].symbols if s.isalpha()]
+                [s for s in units.names[name].symbols if s.isalpha()]
                 + regex.COMPOUND_SYMBOLS.get(name, []),
             )
-            for name, _ in chain
-            if name in names
+            for _, name in sorted(chain, reverse=True)
         ]
+        # the unit of a symbol in upper case: the only unit with it, or the
+        # only one writing it in lower case ("MM" are millimetres, not
+        # megametres)
+        owners, lower = defaultdict(set), defaultdict(set)
+        for name, unit_symbols in symbols:
+            for symbol in unit_symbols:
+                owners[symbol.upper()].add(name)
+                if symbol.islower():
+                    lower[symbol.upper()].add(name)
+        upper = {
+            symbol: min(names if len(names) == 1 else lower[symbol])
+            for symbol, names in owners.items()
+            if len(names) == 1 or len(lower[symbol]) == 1
+        }
         for index, (large, large_symbols) in enumerate(symbols):
             for small, small_symbols in symbols[index + 1 :]:
                 for large_symbol in large_symbols:
                     for small_symbol in small_symbols:
                         pairs[large_symbol, small_symbol] = (large, small)
-                        if len(large_symbol + small_symbol) > 2:
-                            pairs[large_symbol.upper(), small_symbol.upper()] = (
-                                large,
-                                small,
-                            )
+                        key = large_symbol.upper(), small_symbol.upper()
+                        if len("".join(key)) > 2 and (
+                            upper.get(key[0]),
+                            upper.get(key[1]),
+                        ) == (large, small):
+                            pairs[key] = (large, small)
     return pairs
-
-
-@cached
-def compound_sizes(lang="en_US"):
-    """
-    Units of a compound quantity (COMPOUND_UNITS) and their chain and size in
-    the smallest unit of their chain: "foot" -> (1, 12)
-    """
-    return {
-        name: (index, size)
-        for index, chain in enumerate(_get_regex(lang).COMPOUND_UNITS)
-        for name, size in chain
-    }
 
 
 @cached
@@ -652,28 +657,51 @@ def compound_regex(lang="en_US"):
     Only a third part ("1h30m15s") or the next amount of a range
     ("5ft6in-6ft2in") may follow it.
     """
-    smaller = {}
-    for large, small in compound_pairs(lang):
-        smaller.setdefault(large, []).append(small)
     amount = r"\d*(?:\.\d+)?[^\W\d_]"
     end = r"(?![^\W\d]|[\^/⁺⁻%s]|-\d(?!%s)|\d(?!%s))" % (
         unicode_superscript_regex(),
         amount,
         amount,
     )
-    # in the case of the symbols, and without loaded chain units (custom
-    # units) no point: (?!) never matches
-    return r"(?-i:%s)" % (
+    # the smaller symbols after each set of larger ones: ("km", "m") ->
+    # ["cm", "mm", ...]
+    larger = defaultdict(set)
+    for large, small in compound_pairs(lang):
+        larger[small].add(large)
+    smaller = defaultdict(list)
+    for small, larges in larger.items():
+        smaller[frozenset(larges)].append(small)
+    # first, cheaply: between a letter and a number with a unit; then, in the
+    # case of the symbols, a larger and a smaller symbol (lookbehinds of one
+    # width each). Without loaded chain units (custom units) no point: (?!)
+    # never matches
+    return r"(?<=[^\W\d_])(?=\d+(?:\.\d+)?[^\W\d_]+%s)(?-i:%s)" % (
+        end,
         "|".join(
-            r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
-            % (
-                re.escape(large),
-                "|".join(re.escape(s) for s in sorted(smalls, key=len, reverse=True)),
-                end,
-            )
-            for large, smalls in smaller.items()
+            r"(?:%s)(?=\d+(?:\.\d+)?(?:%s)(?![^\W\d]))"
+            % (_lookbehind(larges, r"\d%s"), _alternatives(smalls))
+            for larges, smalls in smaller.items()
         )
-        or "(?!)"
+        or "(?!)",
+    )
+
+
+def _alternatives(strings):
+    """Regex of any of `strings`, the longest first"""
+    return "|".join(re.escape(s) for s in sorted(strings, key=len, reverse=True))
+
+
+def _lookbehind(strings, pattern="%s"):
+    """
+    Lookbehind for any of `strings` in `pattern`, one for each length (Python
+    lookbehinds have a fixed width)
+    """
+    widths = defaultdict(list)
+    for string in strings:
+        widths[len(string)].append(string)
+    return "|".join(
+        r"(?<=%s)" % (pattern % "(?:%s)" % _alternatives(widths[width]))
+        for width in sorted(widths)
     )
 
 
@@ -759,16 +787,17 @@ def units_regex(lang="en_US"):
     )
     # nor divided by a spaced amount ("R$ 10 a R$ 20" is a range in Portuguese)
     amount = r"(?(prefix)(?!(?:%s)[+-]?\.?\d))" % currency_prefix_regex(lang)
+    # (the operator looks ahead for a unit: its optional exponent would add
+    # nothing but a copy of the compound regex)
     operators_units = ""
     for i in range(1, 5):
         operators_units += r"""
-        (?:(?P<operator%d>%s(?=%s(%s)%s))?               # Operator + Unit (%d)
+        (?:(?P<operator%d>%s(?=%s(%s)))?                 # Operator + Unit (%d)
            (?P<unit%d>(?(prefix)(?(operator%d)|(?!)))(?:%s)%s)?)""" % (
             i,
             operator,
             amount,
             all_units,
-            exponent,
             i,
             i,
             i,
@@ -802,11 +831,12 @@ def units_regex(lang="en_US"):
     """ % (
         compound,
         # the smaller unit of a compound and a dash, not any word: "xenon-135"
-        "|".join(
-            r"(?<=\d%s-)" % re.escape(small)
-            for small in sorted({small for _, small in compound_pairs(lang)})
-        )
-        or "(?!)",
+        # (first, cheaply: after a letter and a dash)
+        r"(?<=[^\W\d_]-)(?:%s)"
+        % (
+            _lookbehind({small for _, small in compound_pairs(lang)}, r"\d%s-")
+            or "(?!)"
+        ),
         currency_prefix_regex(lang),
         no_prefix,
         range_pattern(lang),

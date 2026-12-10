@@ -301,6 +301,18 @@ class SetupTest(unittest.TestCase):
             r[0].unit.name, "schlurp", "Custom unit was not removed correctly"
         )
 
+    def test_custom_subunit(self):
+        """A subunit makes compound quantities"""
+        load.add_custom_unit(name="mile", subunit=[1760, "yard"])
+        try:
+            self.assertEqual(
+                [(q.value, q.unit.name) for q in p.parse("3 miles 200 yards")],
+                [(5480, "yard")],
+            )
+        finally:
+            load.remove_custom_unit(name="mile")
+        self.assertEqual(len(p.parse("3 miles 200 yards")), 2)
+
     def test_custom_entity(self):
         """Test if custom units work"""
         load.add_custom_entity(name="crazy new test entity")
@@ -316,6 +328,8 @@ class SetupTest(unittest.TestCase):
             self.fail("Custom entity was not correctly removed")
         except KeyError:
             pass
+        # (its unit would not load in the next tests)
+        load.remove_custom_unit(name="schlurp")
 
     @multilang(["en_US"])
     def test_common_words(self, lang):

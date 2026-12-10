@@ -4418,5 +4418,71 @@
         ]
       }
     ]
+  },
+  {
+    "req": "It took 2 s 500 ms",
+    "res": [
+      {
+        "value": 2500,
+        "unit": "millisecond",
+        "surface": "2 s 500 ms",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "second",
+            "surface": "2 s"
+          },
+          {
+            "value": 500,
+            "unit": "millisecond",
+            "surface": "500 ms"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Add 5g300mg of salt",
+    "res": [
+      {
+        "value": 5300,
+        "unit": "milligram",
+        "surface": "5g300mg",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "gram",
+            "surface": "5g"
+          },
+          {
+            "value": 300,
+            "unit": "milligram",
+            "surface": "300mg"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "A 1M50MM pipe",
+    "res": [
+      {
+        "value": 1050,
+        "unit": "millimetre",
+        "surface": "1M50MM",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "metre",
+            "surface": "1M"
+          },
+          {
+            "value": 50,
+            "unit": "millimetre",
+            "surface": "50MM"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -389,6 +389,10 @@ Here is an example of an entry in *units.json*:
     automatically generates according units. If you want to
     add specifics (like different surfaces) you need to create an entry for that
     prefixes version on its own.
+- *subunit* is optional: how many of which smaller unit are one of this
+    unit in compound quantities like "6 ft 2 in" or "1 h 30 min":
+    `"foot": {..., "subunit": [12, "inch"]}`. Units with metric prefixes
+    need none: "1 m 20 cm" or "2 s 500 ms" are compounds by their prefixes.
 
 All fields are case sensitive.
 

@@ -624,7 +624,7 @@ def handle_consecutive_quantities(quantities, context, lang="en_US"):
         # a bare number before a compound quantity is in its largest unit:
         # "between 5 and 6 feet 2 inches" from 60 inches
         if q1.unit.name == "dimensionless" and q2.parts:
-            sizes = reg.compound_sizes(lang)
+            sizes = load.units(lang).compound_sizes
             size = sizes[q2.parts[0].unit.name][1] / sizes[q2.unit.name][1]
             bound = bound.with_vals(value=bound.value * size)
         range_span = is_ranged(bound, q2, context, lang)

@@ -8,7 +8,6 @@ Ambiguous units/entities are resolved by the model backend from
 heuristic (`heuristic_choice`) when no model is available.
 """
 
-
 from . import load
 from . import model_disambiguation as md
 

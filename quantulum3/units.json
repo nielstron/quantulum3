@@ -375,6 +375,10 @@
     "dimensions": [],
     "symbols": [
       "yd"
+    ],
+    "subunit": [
+      3,
+      "foot"
     ]
   },
   "foot": {
@@ -388,6 +392,10 @@
       "ft",
       "'",
       "\u2032"
+    ],
+    "subunit": [
+      12,
+      "inch"
     ]
   },
   "cubit": {
@@ -571,6 +579,10 @@
       "lb",
       "lbm",
       "lbs"
+    ],
+    "subunit": [
+      16,
+      "ounce"
     ]
   },
   "ounce": {
@@ -1316,6 +1328,10 @@
     "dimensions": [],
     "symbols": [
       "st"
+    ],
+    "subunit": [
+      14,
+      "pound-mass"
     ]
   },
   "peck": {
@@ -2320,6 +2336,10 @@
       "mins",
       "'",
       "\u2032"
+    ],
+    "subunit": [
+      60,
+      "second"
     ]
   },
   "hour": {
@@ -2334,6 +2354,10 @@
       "hr",
       "hs",
       "hrs"
+    ],
+    "subunit": [
+      60,
+      "minute"
     ]
   },
   "day": {
@@ -2345,6 +2369,10 @@
     "dimensions": [],
     "symbols": [
       "d"
+    ],
+    "subunit": [
+      24,
+      "hour"
     ]
   },
   "week": {

@@ -505,7 +505,7 @@ def prime_seconds(value, amount):
     seconds: as many inches as a foot or more (3′20″), or a leading zero
     (51' 03")
     """
-    sizes = reg.compound_sizes(lang)
+    sizes = load.units(lang).compound_sizes
     return bool(
         value * sizes["inch"][1] >= sizes["foot"][1] or re.match(r"0\d", amount)
     )
@@ -524,7 +524,7 @@ def prime_units(quantity1, last, first, context, classifier_path, previous):
         r"\.?[ \xa0]?", context[previous.span[1] : quantity1.span[0]]
     ):
         lead = (previous.parts or [previous])[-1]
-    sizes = reg.compound_sizes(lang)
+    sizes = load.units(lang).compound_sizes
     lead = lead and lead.unit.name
     # minutes and seconds of arc after degrees: 65° 39′ 18″, 12 degrees 4' 7"
     if lead == "degree angle" or re.search(r"[°º]\s*\Z", context[: last.span[0]]):
@@ -568,7 +568,7 @@ def compound_units(quantity1, quantity2, context, classifier_path=None, previous
     The units of the last part of quantity1 and the first part of quantity2 if
     they are written as one compound quantity, at most a space (and the dot of
     an abbreviation) apart, a larger and a smaller unit of one chain
-    (regex.compound_sizes): "6ft2in", "1 hour 30 minutes", "6' 2"", "6 ft. 2
+    (load.compound_sizes): "6ft2in", "1 hour 30 minutes", "6' 2"", "6 ft. 2
     in.". None otherwise.
 
     Glued unit symbols tell the units (regex.compound_pairs): "3m20s" are
@@ -606,7 +606,7 @@ def compound_units(quantity1, quantity2, context, classifier_path=None, previous
             return prime_units(
                 quantity1, last, first, context, classifier_path, previous
             )
-    sizes = reg.compound_sizes(lang)
+    sizes = load.units(lang).compound_sizes
     large, small = last.unit.name, first.unit.name
     symbols = (
         re.fullmatch(r"[-−]?\d+([^\W\d_]+)", last.surface),
@@ -640,7 +640,7 @@ def merge_compound(quantity1, quantity2, units, context):
     in the smallest unit: 6ft2in are 74 inches
     """
     names = load.units(lang).names
-    sizes = reg.compound_sizes(lang)
+    sizes = load.units(lang).compound_sizes
     parts1 = quantity1.parts or [quantity1]
     parts2 = quantity2.parts or [quantity2]
     parts = (
@@ -693,7 +693,9 @@ def merge_compounds(quantities, context, classifier_path=None):
                 if not units:
                     break
                 _LOGGER.debug("\tCompound quantity: %s and %s", *units)
-                results[-2:] = [merge_compound(results[-2], results[-1], units, context)]
+                results[-2:] = [
+                    merge_compound(results[-2], results[-1], units, context)
+                ]
         quantities = results
     results = []
     for quantity in quantities:
