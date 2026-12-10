@@ -680,7 +680,16 @@ def parse(
     text, shifts = substitute_values(text, values)
 
     quantities = []
+    previous_end = None
     for item in reg.units_regex(lang).finditer(text):
+        # A match right after a letter is the second part of a compound
+        # quantity ("2in" of "6ft2in"), only one after its first part (not
+        # after "A6ft" or the "-6ft" of a range)
+        start = item.start()
+        orphan = start > 0 and text[start - 1].isalpha() and start != previous_end
+        previous_end = item.end()
+        if orphan:
+            continue
         groups = dict([i for i in item.groupdict().items() if i[1] and i[1].strip()])
         _LOGGER.debug("Quantity found: %s", groups)
 

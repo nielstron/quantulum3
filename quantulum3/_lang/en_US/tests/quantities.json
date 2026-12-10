@@ -3114,5 +3114,188 @@
         "surface": "2.5 x 10^6 J"
       }
     ]
+  },
+  {
+    "req": "He is 6ft2in tall",
+    "res": [
+      {
+        "value": 6,
+        "unit": "foot",
+        "surface": "6ft"
+      },
+      {
+        "value": 2,
+        "unit": "inch",
+        "surface": "2in"
+      }
+    ]
+  },
+  {
+    "req": "He is 5ft6in tall",
+    "res": [
+      {
+        "value": 5,
+        "unit": "foot",
+        "surface": "5ft"
+      },
+      {
+        "value": 6,
+        "unit": "inch",
+        "surface": "6in"
+      }
+    ]
+  },
+  {
+    "req": "The run took 1h30min",
+    "res": [
+      {
+        "value": 1,
+        "unit": "hour",
+        "surface": "1h"
+      },
+      {
+        "value": 30,
+        "unit": "minute",
+        "surface": "30min"
+      }
+    ]
+  },
+  {
+    "req": "It took 2h5m",
+    "res": [
+      {
+        "value": 2,
+        "unit": "hour",
+        "surface": "2h"
+      },
+      {
+        "value": 5,
+        "unit": "minute",
+        "surface": "5m"
+      }
+    ]
+  },
+  {
+    "req": "She finished in 1h30m15s",
+    "res": [
+      {
+        "value": 1,
+        "unit": "hour",
+        "surface": "1h"
+      },
+      {
+        "value": 30,
+        "unit": "minute",
+        "surface": "30m"
+      },
+      {
+        "value": 15,
+        "unit": "second",
+        "surface": "15s"
+      }
+    ]
+  },
+  {
+    "req": "The song lasts 3m20s",
+    "res": [
+      {
+        "value": 3,
+        "unit": "minute",
+        "surface": "3m"
+      },
+      {
+        "value": 20,
+        "unit": "second",
+        "surface": "20s"
+      }
+    ]
+  },
+  {
+    "req": "The cable is 3m20cm long",
+    "res": [
+      {
+        "value": 3,
+        "unit": "metre",
+        "surface": "3m"
+      },
+      {
+        "value": 20,
+        "unit": "centimetre",
+        "surface": "20cm"
+      }
+    ]
+  },
+  {
+    "req": "The baby weighed 7lb4oz",
+    "res": [
+      {
+        "value": 7,
+        "unit": "pound-mass",
+        "surface": "7lb"
+      },
+      {
+        "value": 4,
+        "unit": "ounce",
+        "surface": "4oz"
+      }
+    ]
+  },
+  {
+    "req": "He weighs 12st4lb",
+    "res": [
+      {
+        "value": 12,
+        "unit": "stone",
+        "surface": "12st"
+      },
+      {
+        "value": 4,
+        "unit": "pound-mass",
+        "surface": "4lb"
+      }
+    ]
+  },
+  {
+    "req": "The flat has 800ft2 of floor space",
+    "res": [
+      {
+        "value": 800,
+        "unit": "square foot",
+        "surface": "800ft2"
+      }
+    ]
+  },
+  {
+    "req": "The lake covers 4263km2",
+    "res": [
+      {
+        "value": 4263,
+        "unit": "square kilometre",
+        "surface": "4263km2"
+      }
+    ]
+  },
+  {
+    "req": "The diffusivity is 1.5m2s-1",
+    "res": [
+      {
+        "value": 1.5,
+        "unit": "square metre per second",
+        "surface": "1.5m2s-1",
+        "entity": "kinematic viscosity",
+        "dimensions": [
+          {
+            "base": "metre",
+            "power": 2,
+            "surface": "m"
+          },
+          {
+            "base": "second",
+            "power": -1,
+            "surface": "s"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -343,6 +343,29 @@ def spells_common_word(dimensions):
 
 
 ###############################################################################
+def compound_dimension(orig_text, span, surface):
+    """
+    Unit dimension of a glued part of a compound quantity, by the unit
+    symbols of the parts (regex.compound_pairs): "5m" after "2h" are minutes,
+    "3m" before "20cm" metres. None if the quantity is no such part.
+    """
+    pairs = reg.compound_pairs(lang)
+    part = re.fullmatch(r"\d+(?:\.\d+)?([^\W\d_]+)", surface)
+    if not part:
+        return None
+    symbol = part.group(1)
+    before = re.search(r"\d([^\W\d_]+)\Z", orig_text[: span[0]])
+    after = re.match(r"\d+(?:\.\d+)?([^\W\d_]+)", orig_text[span[1] :])
+    if before and (before.group(1), symbol) in pairs:
+        name = pairs[before.group(1), symbol][1]
+    elif after and (symbol, after.group(1)) in pairs:
+        name = pairs[symbol, after.group(1)][0]
+    else:
+        return None
+    return {"base": name, "power": 1, "surface": symbol}
+
+
+###############################################################################
 def cut_surface(surface, span, end):
     """`surface` cut to `surface[:end]`, and `span` shortened as much"""
     cut = surface[:end]
@@ -660,6 +683,13 @@ def build_quantity(
         unit.original_dimensions = unit.original_dimensions[:-1]
         surface, span = cut_surface(surface, span, times.start())
         _LOGGER.debug('\tCorrect for "%s"', times.group().strip())
+
+    # A part of a compound quantity is in the unit of its chain: "2h5m" are 2
+    # hours and 5 minutes (no metres), "3m20s" 3 minutes and 20 seconds
+    dimension = compound_dimension(orig_text, span, surface)
+    if dimension:
+        unit.original_dimensions = [dimension]
+        _LOGGER.debug("\tPart of a compound quantity: %s", dimension["base"])
 
     if unit.original_dimensions:
         unit = parser.get_unit_from_dimensions(

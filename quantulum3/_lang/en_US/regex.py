@@ -140,3 +140,26 @@ EXPONENTS_REGEX = (
     r"(?:(?:(?<!['′\"″”])\^?\-?[1-5¹²³⁴⁵](?![0-9{{superscripts}}]))?"
     r"(?:\ (?:{powers}))?)".format(powers="|".join(POWERS.keys()))
 )
+
+# Units written glued after a larger unit of the same chain, as quantities of
+# their own, from the largest to the smallest, with their symbols: "6ft2in" is
+# 6 ft and 2 in (not square foot inches), "1h30min" 1 h and 30 min, "3m20cm" 3
+# m and 20 cm. "m" is a minute after an hour or before seconds ("2h5m",
+# "3m20s"), a metre after kilometres or before centimetres
+COMPOUND_UNITS = [
+    [
+        ("day", ["d"]),
+        ("hour", ["h", "hr", "hrs"]),
+        ("minute", ["min", "mins", "m"]),
+        ("second", ["s", "sec", "secs"]),
+    ],
+    [("yard", ["yd"]), ("foot", ["ft"]), ("inch", ["in"])],
+    [
+        ("kilometre", ["km"]),
+        ("metre", ["m"]),
+        ("centimetre", ["cm"]),
+        ("millimetre", ["mm"]),
+    ],
+    [("stone", ["st"]), ("pound-mass", ["lb", "lbs"]), ("ounce", ["oz"])],
+    [("kilogram", ["kg"]), ("gram", ["g"])],
+]

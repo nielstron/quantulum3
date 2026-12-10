@@ -55,6 +55,23 @@ def exponents_regex(lang="en_US"):
 
 
 @cached
+def compound_pairs(lang="en_US"):
+    """
+    Unit symbols written glued as a compound quantity, a larger and a smaller
+    one of the same chain (COMPOUND_UNITS), and the names of their units:
+    ("h", "m") -> ("hour", "minute")
+    """
+    pairs = {}
+    for chain in _get_regex(lang).COMPOUND_UNITS:
+        for index, (large, large_symbols) in enumerate(chain):
+            for small, small_symbols in chain[index + 1 :]:
+                for large_symbol in large_symbols:
+                    for small_symbol in small_symbols:
+                        pairs[large_symbol, small_symbol] = (large, small)
+    return pairs
+
+
+@cached
 def ranges(lang="en_US"):
     ranges_ = {"-"}
     ranges_.update(_get_regex(lang).RANGES)
@@ -566,6 +583,34 @@ def number_lookbehind(lang="en_US"):
 
 ###############################################################################
 @cached
+def compound_regex(lang="en_US"):
+    """
+    Regex of the point between two glued parts of a compound quantity (see
+    compound_pairs), after a number and the larger unit symbol, before a
+    number and the smaller one: "6ft|2in", "1h|30min", "3m|20cm". Not if the
+    smaller unit has an exponent or another unit after it: "1.5m2s-1" are
+    square metres per second, "5min30s/km" no compound. Only a third part
+    may follow it: "1h30m15s".
+    """
+    smaller = {}
+    for large, small in compound_pairs(lang):
+        smaller.setdefault(large, []).append(small)
+    end = r"(?![^\W\d]|[\^/⁺⁻%s]|-\d|\d(?!\d*(?:\.\d+)?[^\W\d_]))" % (
+        unicode_superscript_regex()
+    )
+    return r"(?-i:%s)" % "|".join(
+        r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
+        % (
+            re.escape(large),
+            "|".join(re.escape(s) for s in sorted(smalls, key=len, reverse=True)),
+            end,
+        )
+        for large, smalls in smaller.items()
+    )
+
+
+###############################################################################
+@cached
 def units_regex(lang="en_US"):
     """
     Build a compiled regex object. Groups of the extracted items, with 4
@@ -608,6 +653,9 @@ def units_regex(lang="en_US"):
     )
 
     exponent = exponents_regex(lang).format(superscripts=unicode_superscript_regex())
+    # a digit after the larger unit of a compound is the next number: "6ft2in"
+    compound = compound_regex(lang)
+    exponent = r"(?:(?!%s)%s)?" % (compound, exponent)
 
     all_ops = "|".join([r"{}".format(re.escape(i)) for i in op_keys])
     # symbols that only match in their case, and not glued to a letter before:
@@ -664,21 +712,24 @@ def units_regex(lang="en_US"):
     )
 
     pattern = r"""
-        (?<!\w)                                     # "begin" of word
+        (?:%s                                       # second part of a compound
+        |(?<!\w)                                    # "begin" of word
         (?P<prefix>%s)?                           # Currency: $100, USD 100
-        (?(prefix)|%s)
+        (?(prefix)|%s))
         (?P<value>%s)                             # Number
         (?(prefix)%s(?P<money_scale>%s)?)         # Scale: $5m, $2.5 bn
         -?
         %s
-        %s                                          # "end" of word
+        (?:%s|%s)                                   # "end" of word or compound
     """ % (
+        compound,
         currency_prefix_regex(lang),
         no_prefix,
         range_pattern(lang),
         whole,
         money_scale_regex(lang),
         operators_units,
+        compound,
         # without a unit, an amount may be glued to the next word in web text
         # ("€5Add to cart"), and it takes no operator without a unit ("-$5 per
         # share")
