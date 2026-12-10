@@ -245,6 +245,27 @@ def grouping_operators_regex(lang="en_US"):
 
 
 @cached
+def indian_grouping_operators_regex(lang="en_US"):
+    return "".join(_get_regex(lang).INDIAN_GROUPING_OPERATORS)
+
+
+@cached
+def digit_groups_regex(lang="en_US", thousands=None):
+    """
+    Regex of the digit groups of a whole number after its first digits, maybe
+    none: in threes ("1,234,567", "1 234 567") or, in India, in twos before
+    the last three, after at most two first digits ("12,34,567"). thousands:
+    the operators before a group of three, by default the grouping operators.
+    """
+    indian = indian_grouping_operators_regex(lang)
+    return r"(?:(?<!\d{3})(?:[%s]\d{2})+[%s]\d{3}|(?:[%s]\d{3})*)" % (
+        indian,
+        indian,
+        thousands or grouping_operators_regex(lang),
+    )
+
+
+@cached
 def decimal_operators(lang="en_US"):
     return _get_regex(lang).DECIMAL_OPERATORS
 
@@ -267,7 +288,7 @@ NUM_PATTERN = r"""
     (?{number}              # required number
         [+-]?                  #   optional sign
         (\.?\d+|[{unicode_fract}])     #   required digits or unicode fraction
-        (?:[{grouping}]\d{{3}})*         #   allowed grouping
+        {groups}                         #   allowed grouping
         (?{decimals}[{decimal_operators}]\d+)?    #   optional decimals
     )
     (?{scale}               # optional exponent
@@ -295,7 +316,7 @@ def _number_pattern(lang, groups):
     names = ("number", "decimals", "scale", "base", "exponent", "fraction")
     return NUM_PATTERN.format(
         **{name: "P<%s>" % name if groups else ":" for name in names},
-        grouping=grouping_operators_regex(lang),
+        groups=digit_groups_regex(lang),
         multipliers=multiplication_operators_regex(lang),
         superscript=unicode_superscript_regex(),
         unicode_fract=unicode_fractions_regex(),
@@ -397,13 +418,18 @@ def money_amount_regex(lang="en_US", shaped=False):
     """
     grouping = grouping_operators_regex(lang)
     decimal = decimal_operators_regex(lang)
+    # Indian grouping: 1,00,000
+    indian = r"\d{1,2}(?:[%s]\d{2})+[%s]\d{3}(?!\d)" % (
+        (indian_grouping_operators_regex(lang),) * 2
+    )
     if shaped:
         return (
-            r"(?=\d{1,3}(?:[%s]\d{3})+(?!\d)|\d{2,}[%s]\d{2}(?!\d)"
+            r"(?=\d{1,3}(?:[%s]\d{3})+(?!\d)|%s|\d{2,}[%s]\d{2}(?!\d)"
             r"|\d{1,3}(?:\ \d{3})+[%s]\d{2}(?!\d)|\d{4,}[%s]0(?!\d)"
             r"|\d+(?:[%s]\d+)?%s(?!\ ?[=<>≈]))"
             % (
                 grouping.replace(" ", ""),
+                indian,
                 decimal,
                 decimal,
                 decimal,
@@ -412,10 +438,11 @@ def money_amount_regex(lang="en_US", shaped=False):
             )
         )
     return (
-        r"(?!0\d|\d{1,2}:\d)(?=\d{2}|\d{1,3}[%s]\d{3}(?!\d)|\d+[%s]\d{2}(?!\d)"
+        r"(?!0\d|\d{1,2}:\d)(?=\d{2}|\d{1,3}[%s]\d{3}(?!\d)|%s|\d+[%s]\d{2}(?!\d)"
         r"|\d+(?:[%s]\d+)?%s|\d+[%s]-(?!\w))"
         % (
             grouping,
+            indian,
             decimal,
             decimal,
             money_scale_regex(lang),
@@ -755,8 +782,9 @@ def units_regex(lang="en_US"):
         "(?!%s)" % i for i in _after_symbol(currency_prefixes(lang)[0])
     )
     # With a prefix, the whole number is the amount: not "$2" of "$2.5bn"
-    whole = r"(?!\d|[%s]\d|[%s]\d{3}(?!\d))" % (
+    whole = r"(?!\d|[%s]\d|(?:[%s]\d{2})*[%s]\d{3}(?!\d))" % (
         decimal_operators_regex(lang),
+        indian_grouping_operators_regex(lang),
         grouping_operators_regex(lang),
     )
 

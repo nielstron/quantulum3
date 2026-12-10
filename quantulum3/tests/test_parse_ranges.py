@@ -211,6 +211,9 @@ class RangeParse(unittest.TestCase):
             ("50-60 thousand km", ("50-60 thousand km", 55000, 5000)),
             ("2,000-3,000 million", ("2,000-3,000 million", 2.5e9, 5e8)),
             ("2,000 to 3,000 million", ("2,000 to 3,000 million", 2.5e9, 5e8)),
+            # the language's grouping operators: a space, too
+            ("2 000-3 000 million", ("2 000-3 000 million", 2.5e9, 5e8)),
+            ("2 000 to 3 000 million", ("2 000 to 3 000 million", 2.5e9, 5e8)),
             ("two to three hundred people", ("two to three hundred", 250, 50)),
             ("$2-3 million", ("$2-3 million", 2.5e6, 5e5)),
             ("between $2 and $3 million", ("between $2 and $3 million", 2.5e6, 5e5)),
@@ -241,6 +244,20 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse("252-201 million years ago"), [])
         (q,) = p.parse("between 745 and 735 million years")
         self.assertEqual((q.value, q.uncertainty), (740e6, 5e6))
+
+    def test_a_suffix_scales_the_uncertainty_like_the_value(self):
+        for text, expected in (
+            ("2-3k miles", ("2-3k miles", 2500, 500)),
+            ("5-10K dollars", ("5-10K dollars", 7500, 2500)),
+        ):
+            with self.subTest(text=text):
+                (q,) = p.parse(text)
+                self.assertEqual((q.surface, q.value, q.uncertainty), expected)
+
+    def test_a_grouped_upper_bound_opens_a_spelled_range(self):
+        # the upper bound is 1 000, not 1: "between one and one" is no range
+        (q,) = p.parse("between one and 1 000 people")
+        self.assertEqual((q.value, q.uncertainty), (500.5, 499.5))
 
 
 class CompoundParse(unittest.TestCase):
