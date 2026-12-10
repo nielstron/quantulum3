@@ -1441,15 +1441,21 @@
     "req": "The wrestler is 11st 6lb",
     "res": [
       {
-        "value": 11,
-        "unit": "stone",
-        "surface": "11st",
-        "entity": "mass"
-      },
-      {
-        "value": 6,
+        "value": 160,
         "unit": "pound-mass",
-        "surface": "6lb"
+        "surface": "11st 6lb",
+        "parts": [
+          {
+            "value": 11,
+            "unit": "stone",
+            "surface": "11st"
+          },
+          {
+            "value": 6,
+            "unit": "pound-mass",
+            "surface": "6lb"
+          }
+        ]
       }
     ]
   },
@@ -1468,15 +1474,21 @@
     "req": "She weighs 9 stone 4 pounds",
     "res": [
       {
-        "value": 9,
-        "unit": "stone",
-        "surface": "9 stone",
-        "entity": "mass"
-      },
-      {
-        "value": 4,
+        "value": 130,
         "unit": "pound-mass",
-        "surface": "4 pounds"
+        "surface": "9 stone 4 pounds",
+        "parts": [
+          {
+            "value": 9,
+            "unit": "stone",
+            "surface": "9 stone"
+          },
+          {
+            "value": 4,
+            "unit": "pound-mass",
+            "surface": "4 pounds"
+          }
+        ]
       }
     ]
   },
@@ -3119,14 +3131,21 @@
     "req": "He is 6ft2in tall",
     "res": [
       {
-        "value": 6,
-        "unit": "foot",
-        "surface": "6ft"
-      },
-      {
-        "value": 2,
+        "value": 74,
         "unit": "inch",
-        "surface": "2in"
+        "surface": "6ft2in",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6ft"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2in"
+          }
+        ]
       }
     ]
   },
@@ -3134,14 +3153,21 @@
     "req": "He is 5ft6in tall",
     "res": [
       {
-        "value": 5,
-        "unit": "foot",
-        "surface": "5ft"
-      },
-      {
-        "value": 6,
+        "value": 66,
         "unit": "inch",
-        "surface": "6in"
+        "surface": "5ft6in",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "foot",
+            "surface": "5ft"
+          },
+          {
+            "value": 6,
+            "unit": "inch",
+            "surface": "6in"
+          }
+        ]
       }
     ]
   },
@@ -3149,14 +3175,21 @@
     "req": "The run took 1h30min",
     "res": [
       {
-        "value": 1,
-        "unit": "hour",
-        "surface": "1h"
-      },
-      {
-        "value": 30,
+        "value": 90,
         "unit": "minute",
-        "surface": "30min"
+        "surface": "1h30min",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1h"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30min"
+          }
+        ]
       }
     ]
   },
@@ -3164,14 +3197,21 @@
     "req": "It took 2h5m",
     "res": [
       {
-        "value": 2,
-        "unit": "hour",
-        "surface": "2h"
-      },
-      {
-        "value": 5,
+        "value": 125,
         "unit": "minute",
-        "surface": "5m"
+        "surface": "2h5m",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "hour",
+            "surface": "2h"
+          },
+          {
+            "value": 5,
+            "unit": "minute",
+            "surface": "5m"
+          }
+        ]
       }
     ]
   },
@@ -3179,19 +3219,26 @@
     "req": "She finished in 1h30m15s",
     "res": [
       {
-        "value": 1,
-        "unit": "hour",
-        "surface": "1h"
-      },
-      {
-        "value": 30,
-        "unit": "minute",
-        "surface": "30m"
-      },
-      {
-        "value": 15,
+        "value": 5415,
         "unit": "second",
-        "surface": "15s"
+        "surface": "1h30m15s",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1h"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30m"
+          },
+          {
+            "value": 15,
+            "unit": "second",
+            "surface": "15s"
+          }
+        ]
       }
     ]
   },
@@ -3199,14 +3246,21 @@
     "req": "The song lasts 3m20s",
     "res": [
       {
-        "value": 3,
-        "unit": "minute",
-        "surface": "3m"
-      },
-      {
-        "value": 20,
+        "value": 200,
         "unit": "second",
-        "surface": "20s"
+        "surface": "3m20s",
+        "parts": [
+          {
+            "value": 3,
+            "unit": "minute",
+            "surface": "3m"
+          },
+          {
+            "value": 20,
+            "unit": "second",
+            "surface": "20s"
+          }
+        ]
       }
     ]
   },
@@ -3214,14 +3268,21 @@
     "req": "The cable is 3m20cm long",
     "res": [
       {
-        "value": 3,
-        "unit": "metre",
-        "surface": "3m"
-      },
-      {
-        "value": 20,
+        "value": 320,
         "unit": "centimetre",
-        "surface": "20cm"
+        "surface": "3m20cm",
+        "parts": [
+          {
+            "value": 3,
+            "unit": "metre",
+            "surface": "3m"
+          },
+          {
+            "value": 20,
+            "unit": "centimetre",
+            "surface": "20cm"
+          }
+        ]
       }
     ]
   },
@@ -3229,14 +3290,21 @@
     "req": "The baby weighed 7lb4oz",
     "res": [
       {
-        "value": 7,
-        "unit": "pound-mass",
-        "surface": "7lb"
-      },
-      {
-        "value": 4,
+        "value": 116,
         "unit": "ounce",
-        "surface": "4oz"
+        "surface": "7lb4oz",
+        "parts": [
+          {
+            "value": 7,
+            "unit": "pound-mass",
+            "surface": "7lb"
+          },
+          {
+            "value": 4,
+            "unit": "ounce",
+            "surface": "4oz"
+          }
+        ]
       }
     ]
   },
@@ -3244,14 +3312,21 @@
     "req": "He weighs 12st4lb",
     "res": [
       {
-        "value": 12,
-        "unit": "stone",
-        "surface": "12st"
-      },
-      {
-        "value": 4,
+        "value": 172,
         "unit": "pound-mass",
-        "surface": "4lb"
+        "surface": "12st4lb",
+        "parts": [
+          {
+            "value": 12,
+            "unit": "stone",
+            "surface": "12st"
+          },
+          {
+            "value": 4,
+            "unit": "pound-mass",
+            "surface": "4lb"
+          }
+        ]
       }
     ]
   },
@@ -3295,6 +3370,321 @@
             "surface": "s"
           }
         ]
+      }
+    ]
+  },
+  {
+    "req": "He is 6FT2IN tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6FT2IN",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6FT"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2IN"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The run took 1H30MIN",
+    "res": [
+      {
+        "value": 90,
+        "unit": "minute",
+        "surface": "1H30MIN",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1H"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30MIN"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He is 6 feet 2 inches tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6 feet 2 inches",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6 feet"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2 inches"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The run took 1 hour 30 minutes",
+    "res": [
+      {
+        "value": 90,
+        "unit": "minute",
+        "surface": "1 hour 30 minutes",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1 hour"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30 minutes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The run took 1h 30min",
+    "res": [
+      {
+        "value": 90,
+        "unit": "minute",
+        "surface": "1h 30min",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1h"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30min"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He is 6'2\" tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6'2\"",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6'"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "She is 5′ 4″ tall",
+    "res": [
+      {
+        "value": 64,
+        "unit": "inch",
+        "surface": "5′ 4″",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "foot",
+            "surface": "5′"
+          },
+          {
+            "value": 4,
+            "unit": "inch",
+            "surface": "4″"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "She cleared a vault of 15' 5\"",
+    "res": [
+      {
+        "value": 185,
+        "unit": "inch",
+        "surface": "15' 5\"",
+        "parts": [
+          {
+            "value": 15,
+            "unit": "foot",
+            "surface": "15'"
+          },
+          {
+            "value": 5,
+            "unit": "inch",
+            "surface": "5\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He won with 3′20″ in hand",
+    "res": [
+      {
+        "value": 200,
+        "unit": "second",
+        "surface": "3′20″",
+        "parts": [
+          {
+            "value": 3,
+            "unit": "minute",
+            "surface": "3′"
+          },
+          {
+            "value": 20,
+            "unit": "second",
+            "surface": "20″"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "She won in 3h 51' 03\"",
+    "res": [
+      {
+        "value": 13863,
+        "unit": "second",
+        "surface": "3h 51' 03\"",
+        "parts": [
+          {
+            "value": 3,
+            "unit": "hour",
+            "surface": "3h"
+          },
+          {
+            "value": 51,
+            "unit": "minute",
+            "surface": "51'"
+          },
+          {
+            "value": 3,
+            "unit": "second",
+            "surface": "03\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Heights from 5'6\" to 6'2\"",
+    "res": [
+      {
+        "value": 70,
+        "unit": "inch",
+        "surface": "5'6\" to 6'2\"",
+        "uncertainty": 4
+      }
+    ]
+  },
+  {
+    "req": "Heights of 5'6\"-6'2\"",
+    "res": [
+      {
+        "value": 70,
+        "unit": "inch",
+        "surface": "5'6\"-6'2\"",
+        "uncertainty": 4
+      }
+    ]
+  },
+  {
+    "req": "Sizes 5ft6in-6ft2in",
+    "res": [
+      {
+        "value": 70,
+        "unit": "inch",
+        "surface": "5ft6in-6ft2in",
+        "uncertainty": 4
+      }
+    ]
+  },
+  {
+    "req": "The line runs North 65° 39′ 18″ West",
+    "res": [
+      {
+        "value": 65,
+        "unit": "degree angle",
+        "surface": "65°"
+      },
+      {
+        "value": 39,
+        "unit": "minute of arc",
+        "surface": "39′"
+      },
+      {
+        "value": 18,
+        "unit": "second of arc",
+        "surface": "18″"
+      }
+    ]
+  },
+  {
+    "req": "Local time is 1 h 25' 8\" ahead of GMT",
+    "res": [
+      {
+        "value": 5108,
+        "unit": "second",
+        "surface": "1 h 25' 8\"",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1 h"
+          },
+          {
+            "value": 25,
+            "unit": "minute",
+            "surface": "25'"
+          },
+          {
+            "value": 8,
+            "unit": "second",
+            "surface": "8\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The handbook rounds the cross section of xenon-135 to 2.6 Mb",
+    "res": [
+      {
+        "value": 2.6,
+        "unit": "megabarn",
+        "surface": "2.6 Mb"
       }
     ]
   }

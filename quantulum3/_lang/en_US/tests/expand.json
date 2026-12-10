@@ -34,5 +34,17 @@
   {
     "req": "The rail weighs 1 kg/m",
     "res": "The rail weighs one kilogram per metre"
+  },
+  {
+    "req": "He is 6ft2in tall",
+    "res": "He is six feet two inches tall"
+  },
+  {
+    "req": "He is 6'2\" tall",
+    "res": "He is six feet two inches tall"
+  },
+  {
+    "req": "The run took 1h30min",
+    "res": "The run took one hour thirty minutes"
   }
 ]

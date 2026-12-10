@@ -63,12 +63,25 @@ def compound_pairs(lang="en_US"):
     """
     pairs = {}
     for chain in _get_regex(lang).COMPOUND_UNITS:
-        for index, (large, large_symbols) in enumerate(chain):
-            for small, small_symbols in chain[index + 1 :]:
+        for index, (large, large_symbols, _) in enumerate(chain):
+            for small, small_symbols, _ in chain[index + 1 :]:
                 for large_symbol in large_symbols:
                     for small_symbol in small_symbols:
                         pairs[large_symbol, small_symbol] = (large, small)
     return pairs
+
+
+@cached
+def compound_sizes(lang="en_US"):
+    """
+    Units of a compound quantity (COMPOUND_UNITS) and their chain and size in
+    the smallest unit of their chain: "foot" -> (1, 12)
+    """
+    return {
+        name: (index, size)
+        for index, chain in enumerate(_get_regex(lang).COMPOUND_UNITS)
+        for name, _, size in chain
+    }
 
 
 @cached
@@ -587,18 +600,22 @@ def compound_regex(lang="en_US"):
     """
     Regex of the point between two glued parts of a compound quantity (see
     compound_pairs), after a number and the larger unit symbol, before a
-    number and the smaller one: "6ft|2in", "1h|30min", "3m|20cm". Not if the
-    smaller unit has an exponent or another unit after it: "1.5m2s-1" are
-    square metres per second, "5min30s/km" no compound. Only a third part
-    may follow it: "1h30m15s".
+    number and the smaller one: "6ft|2in", "1h|30min", "3m|20cm", in any case
+    ("6FT|2IN"). Not if the smaller unit has an exponent or another unit after
+    it: "1.5m2s-1" are square metres per second, "5min30s/km" no compound.
+    Only a third part ("1h30m15s") or the next amount of a range
+    ("5ft6in-6ft2in") may follow it.
     """
     smaller = {}
     for large, small in compound_pairs(lang):
         smaller.setdefault(large, []).append(small)
-    end = r"(?![^\W\d]|[\^/⁺⁻%s]|-\d|\d(?!\d*(?:\.\d+)?[^\W\d_]))" % (
-        unicode_superscript_regex()
+    amount = r"\d*(?:\.\d+)?[^\W\d_]"
+    end = r"(?![^\W\d]|[\^/⁺⁻%s]|-\d(?!%s)|\d(?!%s))" % (
+        unicode_superscript_regex(),
+        amount,
+        amount,
     )
-    return r"(?-i:%s)" % "|".join(
+    return r"(?:%s)" % "|".join(
         r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
         % (
             re.escape(large),
@@ -713,6 +730,7 @@ def units_regex(lang="en_US"):
 
     pattern = r"""
         (?:%s                                       # second part of a compound
+        |(?:%s)(?=\d)                               # after a compound: "6in-6ft"
         |(?<!\w)                                    # "begin" of word
         (?P<prefix>%s)?                           # Currency: $100, USD 100
         (?(prefix)|%s))
@@ -723,6 +741,11 @@ def units_regex(lang="en_US"):
         (?:%s|%s)                                   # "end" of word or compound
     """ % (
         compound,
+        # the smaller unit of a compound and a dash, not any word: "xenon-135"
+        "|".join(
+            r"(?<=\d%s-)" % re.escape(small)
+            for small in sorted({small for _, small in compound_pairs(lang)})
+        ),
         currency_prefix_regex(lang),
         no_prefix,
         range_pattern(lang),

@@ -19,15 +19,18 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
 
     def test_prime_then_digits(self):
-        """A digit after a prime is the next quantity, no power: 6'2" """
+        """
+        A digit after a prime is the next part of a compound quantity, no
+        power: 6'2" are 74 inches. After degrees, minutes and seconds of arc
+        stay apart: 30°31'3"
+        """
         tests = {
             "He was a 6'2\", 230-pound linebacker.": [
-                (6, "6'"),
-                (2, '2"'),
+                (74, "6'2\""),
                 (230, "230-pound"),
             ],
-            "He is 6′2″ tall": [(6, "6′"), (2, "2″")],
-            "I'm 6'3\" and tall": [(6, "6'"), (3, '3"')],
+            "He is 6′2″ tall": [(74, "6′2″")],
+            "I'm 6'3\" and tall": [(75, "6'3\"")],
             "at 30°31'3\" east": [(30, "30°"), (31, "31'"), (3, '3"')],
             # the possessive split off by a tokenizer opens no quotation
             # ending at the prime

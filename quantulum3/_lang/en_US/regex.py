@@ -141,25 +141,26 @@ EXPONENTS_REGEX = (
     r"(?:\ (?:{powers}))?)".format(powers="|".join(POWERS.keys()))
 )
 
-# Units written glued after a larger unit of the same chain, as quantities of
-# their own, from the largest to the smallest, with their symbols: "6ft2in" is
-# 6 ft and 2 in (not square foot inches), "1h30min" 1 h and 30 min, "3m20cm" 3
-# m and 20 cm. "m" is a minute after an hour or before seconds ("2h5m",
+# Units of one compound quantity, written one after the other from the largest
+# to the smallest ("6ft2in", "1 hour 30 minutes"), with their symbols and their
+# size in the smallest unit of their chain: 6ft2in are 6 * 12 + 2 = 74 inches.
+# Glued, the digit after the larger symbol is no exponent (6ft2in are no square
+# foot inches). "m" is a minute after an hour or before seconds ("2h5m",
 # "3m20s"), a metre after kilometres or before centimetres
 COMPOUND_UNITS = [
     [
-        ("day", ["d"]),
-        ("hour", ["h", "hr", "hrs"]),
-        ("minute", ["min", "mins", "m"]),
-        ("second", ["s", "sec", "secs"]),
+        ("day", ["d"], 86400),
+        ("hour", ["h", "hr", "hrs"], 3600),
+        ("minute", ["min", "mins", "m"], 60),
+        ("second", ["s", "sec", "secs"], 1),
     ],
-    [("yard", ["yd"]), ("foot", ["ft"]), ("inch", ["in"])],
+    [("yard", ["yd"], 36), ("foot", ["ft"], 12), ("inch", ["in"], 1)],
     [
-        ("kilometre", ["km"]),
-        ("metre", ["m"]),
-        ("centimetre", ["cm"]),
-        ("millimetre", ["mm"]),
+        ("kilometre", ["km"], 1000000),
+        ("metre", ["m"], 1000),
+        ("centimetre", ["cm"], 10),
+        ("millimetre", ["mm"], 1),
     ],
-    [("stone", ["st"]), ("pound-mass", ["lb", "lbs"]), ("ounce", ["oz"])],
-    [("kilogram", ["kg"]), ("gram", ["g"])],
+    [("stone", ["st"], 224), ("pound-mass", ["lb", "lbs"], 16), ("ounce", ["oz"], 1)],
+    [("kilogram", ["kg"], 1000), ("gram", ["g"], 1)],
 ]

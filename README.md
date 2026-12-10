@@ -119,6 +119,22 @@ parses spelled-out numbers, ranges and uncertainties:
 0.1
 ```
 
+A compound quantity, such as `6'2"`, `6ft2in` or `1 hour 30 minutes`, is
+one quantity in its smallest unit, with the quantities it is written as in
+`parts`. A range of them is one quantity like any range:
+
+```pycon
+>>> quant = parser.parse('He is 6\'2" tall and ran 1h30min')
+>>> quant
+[Quantity(74, "inch"), Quantity(90, "minute")]
+>>> quant[0].parts
+[Quantity(6, "foot"), Quantity(2, "inch")]
+
+>>> quant = parser.parse('Heights range from 5\'6" to 6\'2"')
+>>> quant[0].value, quant[0].uncertainty
+(70.0, 4.0)
+```
+
 Non-standard units usually don\'t have a WikiPedia page. The parser will
 still try to guess their underlying entity based on their
 dimensionality:
@@ -135,9 +151,9 @@ Entities, Units and Quantities can be exported to dictionaries and JSON strings:
 ```pycon
 >>> quant = parser.parse('I want 2 liters of wine')
 >>> quant[0].to_dict()
-{'value': 2.0, 'unit': 'litre', "entity": "volume", 'surface': '2 liters', 'span': (7, 15), 'uncertainty': None, 'lang': 'en_US'}
+{'value': 2.0, 'unit': 'litre', "entity": "volume", 'surface': '2 liters', 'span': (7, 15), 'uncertainty': None, 'lang': 'en_US', 'parts': None}
 >>> quant[0].to_json()
-'{"value": 2.0, "unit": "litre", "entity": "volume", "surface": "2 liters", "span": [7, 15], "uncertainty": null, "lang": "en_US"}'
+'{"value": 2.0, "unit": "litre", "entity": "volume", "surface": "2 liters", "span": [7, 15], "uncertainty": null, "lang": "en_US", "parts": null}'
 ```
 
 By default, only the unit/entity name is included in the exported dictionary, but these can be included:
@@ -145,7 +161,7 @@ By default, only the unit/entity name is included in the exported dictionary, bu
 ```pycon
 >>> quant = parser.parse('I want 2 liters of wine')
 >>> quant[0].to_dict(include_unit_dict=True, include_entity_dict=True)  # same args apply to .to_json()
-{'value': 2.0, 'unit': {'name': 'litre', 'surfaces': ['cubic decimetre', 'cubic decimeter', 'litre', 'liter'], 'entity': {'name': 'volume', 'dimensions': [{'base': 'length', 'power': 3}], 'uri': 'Volume'}, 'uri': 'Litre', 'symbols': ['l', 'L', 'ltr', 'ℓ'], 'dimensions': [{'base': 'decimetre', 'power': 3}], 'original_dimensions': [{'base': 'litre', 'power': 1, 'surface': 'liters'}], 'currency_code': None, 'lang': 'en_US'}, 'entity': 'volume', 'surface': '2 liters', 'span': (7, 15), 'uncertainty': None, 'lang': 'en_US'}
+{'value': 2.0, 'unit': {'name': 'litre', 'surfaces': ['cubic decimetre', 'cubic decimeter', 'litre', 'liter'], 'entity': {'name': 'volume', 'dimensions': [{'base': 'length', 'power': 3}], 'uri': 'Volume'}, 'uri': 'Litre', 'symbols': ['l', 'L', 'ltr', 'ℓ'], 'dimensions': [{'base': 'decimetre', 'power': 3}], 'original_dimensions': [{'base': 'litre', 'power': 1, 'surface': 'liters'}], 'currency_code': None, 'lang': 'en_US'}, 'entity': 'volume', 'surface': '2 liters', 'span': (7, 15), 'uncertainty': None, 'lang': 'en_US', 'parts': None}
 ```
 
 Similar export syntax applies to exporting Unit and Entity objects.

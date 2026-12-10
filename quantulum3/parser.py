@@ -628,6 +628,8 @@ def handle_consecutive_quantities(quantities, context, lang="en_US"):
                         span=range_span,
                         surface=surface,
                     )
+                    # a range of compound quantities ("5'6" to 6'2"") has no parts
+                    q1.parts = None
                     skip_next = True
         elif is_coordinated(q1, q2, context, lang):
             if q1.unit.name == "dimensionless":
@@ -680,14 +682,25 @@ def parse(
     text, shifts = substitute_values(text, values)
 
     quantities = []
-    previous_end = None
+    previous_end, previous_part = None, False
     for item in reg.units_regex(lang).finditer(text):
         # A match right after a letter is the second part of a compound
         # quantity ("2in" of "6ft2in"), only one after its first part (not
-        # after "A6ft" or the "-6ft" of a range)
+        # after "A6ft"). One after a letter and a dash is the next amount of a
+        # range of compound quantities ("6ft2in" of "5ft6in-6ft2in"), only
+        # right after one (not "COVID-19")
         start = item.start()
-        orphan = start > 0 and text[start - 1].isalpha() and start != previous_end
-        previous_end = item.end()
+        part = start > 0 and text[start - 1].isalpha()
+        dashed = (
+            start > 1
+            and text[start].isdigit()
+            and text[start - 1] == "-"
+            and text[start - 2].isalpha()
+        )
+        orphan = (part and start != previous_end) or (
+            dashed and not (previous_part and start - 1 == previous_end)
+        )
+        previous_end, previous_part = item.end(), part and not orphan
         if orphan:
             continue
         groups = dict([i for i in item.groupdict().items() if i[1] and i[1].strip()])
@@ -720,6 +733,7 @@ def parse(
     if verbose:  # pragma: no cover
         logging.root.setLevel(prev_level)
 
+    quantities = _get_parser(lang).merge_compounds(quantities, orig_text)
     quantities = handle_consecutive_quantities(quantities, orig_text, lang)
     return quantities
 
