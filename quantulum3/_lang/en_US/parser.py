@@ -6,6 +6,7 @@
 
 import copy
 import logging
+import math
 import re
 from fractions import Fraction
 
@@ -14,7 +15,7 @@ from ... import load, parser
 from ... import regex as reg
 from . import lang
 from .load import ALL_COMMON_WORDS, COMMON_WORDS
-from .regex import DIGIT_WORDS, POINT_FRACTION
+from .regex import DIGIT_WORDS, POINT_FRACTION, SCALES
 
 _LOGGER = logging.getLogger(__name__)
 _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
@@ -133,8 +134,11 @@ def split_spellout_sequence(text, span):
         #   unit -> tens (five twenty)
         #   tens -> tens (twenty thirty)
         #   same scale starts  (hundred and one hundred and two)
+        #   a number after a dash after a number (50-60 thousand)
         should_split = False
         if word in negatives:
+            should_split = True
+        elif word[0].isdigit() and re.search(r"\d\s*-\s*\Z", text[: word_span.start()]):
             should_split = True
         elif prev_word_rank == 1 and rank in [1, 2]:
             should_split = True
@@ -261,7 +265,88 @@ def extract_spellout_values(text):
             # just ignore the match if an error occurred
             pass
 
-    return sorted(values, key=lambda x: x["old_span"][0])
+    return sorted(scale_lower_bounds(text, values), key=lambda x: x["old_span"][0])
+
+
+###############################################################################
+def scale_lower_bounds(text, values):
+    """
+    Scale a plain lower bound of a range like the upper bound, which ends with
+    scale words: "2-3 million" and "between 2 and 3 million" are 2 to 3 million,
+    "two to three hundred" is 200 to 300, "745-735 million" 745 to 735 million.
+    Not a lower bound that equals the number of the upper one ("one to one
+    hundred" is 1 to 100) or is larger and has more digits ("between 999 and 1
+    million").
+    """
+    scale = "|".join(SCALES)
+    trailing_scales = re.compile(
+        r"(?:^|\s)((?:%s)(?:\s+(?:%s))*)$" % (scale, scale), re.IGNORECASE
+    )
+    number = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+    # The number words of an upper bound after a dash start at the scale
+    # ("2-3 million") or after a comma ("000 million" of "2-3,000 million"):
+    # the lookbehind for a number leaves out the digits after the dash
+    digits = re.compile(r"(?<![\w.,])(?P<number>%s)\s+\Z" % number)
+    lower_bound = re.compile(
+        r"(?P<number>(?<![\w.,])[+-]?%s)?"
+        r"\s*(?P<connective>-|\bto|\band)\s*(?:%s)?\Z"
+        % (number, "|".join(reg.currency_prefixes(lang)[0])),
+        re.IGNORECASE,
+    )
+    values = [dict(value) for value in values]
+    lower_bounds = []
+    for index, value in enumerate(values):
+        scales = trailing_scales.search(value["old_surface"])
+        if not scales:
+            continue
+        factor = math.prod(
+            reg.numberwords(lang)[w.lower()][0] for w in scales[1].split()
+        )
+        start, end = value["old_span"]
+        upper = float(value["new_surface"])
+        if re.fullmatch(r"[\d.,]*", value["old_surface"][: scales.start(1)].strip()):
+            written = digits.search(text, 0, start + scales.start(1))
+            if not written or written.start() > start:
+                continue
+            start = written.start()
+            upper = float(written["number"].replace(",", "")) * factor
+        bound = lower_bound.search(text, 0, start)
+        if not bound or (
+            bound["connective"].lower() == "and"
+            and not between_prefix(text, bound.start())
+        ):
+            continue
+        if bound["number"]:
+            lower = float(bound["number"].replace(",", ""))
+        else:
+            # a converted number word: "two" in "two to three hundred"
+            previous = values[index - 1] if index else None
+            if (
+                not previous
+                or previous["old_span"][1] != bound.start()
+                or re.search(scale, previous["old_surface"], re.IGNORECASE)
+            ):
+                continue
+            lower = float(previous["new_surface"])
+        number = upper / factor
+        if lower == number or (
+            lower > number and len(str(int(lower))) != len(str(int(number)))
+        ):
+            continue
+        if bound["number"]:
+            lower_bounds.append(
+                {
+                    "old_surface": bound["number"],
+                    "old_span": bound.span("number"),
+                    "new_surface": str(lower * factor),
+                }
+            )
+        else:
+            previous["new_surface"] = str(lower * factor)
+        value.update(
+            old_surface=text[start:end], old_span=(start, end), new_surface=str(upper)
+        )
+    return values + lower_bounds
 
 
 ###############################################################################
