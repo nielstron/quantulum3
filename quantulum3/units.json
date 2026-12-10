@@ -2348,7 +2348,8 @@
     "dimensions": [],
     "symbols": [
       "'",
-      "\u2032"
+      "\u2032",
+      "m"
     ],
     "subunit": [
       60,
@@ -2357,9 +2358,6 @@
     "abbreviations": [
       "min",
       "mins"
-    ],
-    "compound_symbols": [
-      "m"
     ]
   },
   "hour": {

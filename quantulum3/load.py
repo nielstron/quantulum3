@@ -425,17 +425,11 @@ class Units:
 
         self.derived = get_derived_units(self.names)
         self.compound_sizes = compound_sizes(unit_dict)
-        # symbols written with the dot of an abbreviation ("6 ft. 2 in.") and
-        # symbols only inside a compound ("m" of "2h5m")
+        # symbols written with the dot of an abbreviation ("6 ft. 2 in.")
         self.abbreviations = {
             name: unit["abbreviations"]
             for name, unit in unit_dict.items()
             if "abbreviations" in unit
-        }
-        self.compound_symbols = {
-            name: unit["compound_symbols"]
-            for name, unit in unit_dict.items()
-            if "compound_symbols" in unit
         }
 
         # surfaces of all units

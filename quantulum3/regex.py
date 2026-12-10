@@ -61,10 +61,9 @@ def compound_pairs(lang="en_US"):
     Unit symbols written glued as a compound quantity, a larger and a smaller
     one of the same chain (load.compound_sizes), and the names of their units:
     ("h", "m") -> ("hour", "minute"). The symbols are the letter symbols of
-    the loaded units (primes are handled apart: 6'2") and their
-    "compound_symbols",
-    and in upper case if one has two letters or more: ("FT", "IN"), ("H",
-    "MIN"), but no ("H", "S"), which is a formula ("2H2S").
+    the loaded units (primes are handled apart: 6'2"), and in upper case if
+    one has two letters or more: ("FT", "IN"), ("H", "MIN"), but no ("H",
+    "S"), which is a formula ("2H2S").
     """
     units = load.units(lang)
     chains = defaultdict(list)
@@ -73,11 +72,7 @@ def compound_pairs(lang="en_US"):
     pairs = {}
     for chain in chains.values():
         symbols = [
-            (
-                name,
-                [s for s in units.names[name].symbols if s.isalpha()]
-                + units.compound_symbols.get(name, []),
-            )
+            (name, [s for s in units.names[name].symbols if s.isalpha()])
             for _, name in sorted(chain, reverse=True)
         ]
         # the unit of a symbol in upper case: the only unit with it, or the

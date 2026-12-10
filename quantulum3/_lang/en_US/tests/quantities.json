@@ -4694,5 +4694,125 @@
         ]
       }
     ]
+  },
+  {
+    "req": "Ashland is located at 33°16′20″N 85°50′13″W.",
+    "res": [
+      {
+        "value": 119780,
+        "unit": "second of arc",
+        "surface": "33°16′20″",
+        "parts": [
+          {
+            "value": 33,
+            "unit": "degree angle",
+            "surface": "33°"
+          },
+          {
+            "value": 16,
+            "unit": "minute of arc",
+            "surface": "16′"
+          },
+          {
+            "value": 20,
+            "unit": "second of arc",
+            "surface": "20″"
+          }
+        ]
+      },
+      {
+        "value": 309013,
+        "unit": "second of arc",
+        "surface": "85°50′13″",
+        "parts": [
+          {
+            "value": 85,
+            "unit": "degree angle",
+            "surface": "85°"
+          },
+          {
+            "value": 50,
+            "unit": "minute of arc",
+            "surface": "50′"
+          },
+          {
+            "value": 13,
+            "unit": "second of arc",
+            "surface": "13″"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Basements have a 6ft 8″ ceiling height.",
+    "res": [
+      {
+        "value": 80,
+        "unit": "inch",
+        "surface": "6ft 8″",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6ft"
+          },
+          {
+            "value": 8,
+            "unit": "inch",
+            "surface": "8″"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "At 53 ° 30 ′ 0 ″ N 2 ° 23 ′ 0 ″ W",
+    "res": [
+      {
+        "value": 192600,
+        "unit": "second of arc",
+        "surface": "53 ° 30 ′ 0 ″",
+        "parts": [
+          {
+            "value": 53,
+            "unit": "degree angle",
+            "surface": "53 °"
+          },
+          {
+            "value": 30,
+            "unit": "minute of arc",
+            "surface": "30 ′"
+          },
+          {
+            "value": 0,
+            "unit": "second of arc",
+            "surface": "0 ″"
+          }
+        ]
+      },
+      {
+        "value": 8580,
+        "unit": "second of arc",
+        "surface": "2 ° 23 ′ 0 ″",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "degree angle",
+            "surface": "2 °"
+          },
+          {
+            "value": 23,
+            "unit": "minute of arc",
+            "surface": "23 ′"
+          },
+          {
+            "value": 0,
+            "unit": "second of arc",
+            "surface": "0 ″"
+          }
+        ]
+      }
+    ]
   }
 ]
