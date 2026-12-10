@@ -19,10 +19,37 @@ from .regex import DIGIT_WORDS, POINT_FRACTION, SCALES
 
 _LOGGER = logging.getLogger(__name__)
 _POINT_TOKEN = rf"(?P<fraction>{POINT_FRACTION})"
+# The digit grouping and decimal operators of the language that do not also
+# separate words, as the space does: the marks within a number ("1,500.5")
+NUMBER_MARKS = "".join(
+    re.escape(op)
+    for op in sorted(reg.grouping_operators(lang) | set(reg.decimal_operators(lang)))
+    if not op.isspace()
+)
+# The grouping operators that do: a space groups the digits only before a
+# group of three ("1 500")
+SPACE_GROUPING = "".join(op for op in reg.grouping_operators(lang) if op.isspace())
+# A number written in digits: "2,000.5", "2 000", "3"
+WRITTEN_NUMBER = r"(?:\d{1,3}(?:[%s]\d{3})+|\d+)(?:[%s]\d+)?" % (
+    reg.grouping_operators_regex(lang),
+    reg.decimal_operators_regex(lang),
+)
+# Not within another number or a word: not "34" of "12,34", "5" of "1.5" or
+# "1" of "a1"
+NOT_IN_NUMBER = r"(?<![\w%s])" % NUMBER_MARKS
+# A digit of an amount or a mark in any role ("1,500.50", also European
+# "1.500,50"), or a space before a digit group ("1 500")
+AMOUNT_DIGIT = r"(?:[\d%s]|[%s](?=\d{3}(?!\d)))" % (NUMBER_MARKS, SPACE_GROUPING)
 # A whole number with an ordinal suffix: 1st, 22nd, 101st, 4th, 11th, 112th,
 # also with thousands separators (3,000th) and misspelt (203th). Not 11st
 # or 4.1st (stone), which only contain "1st".
-ORDINAL = r"(?<![\d.,])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|(?:\d{1,3}(?:,\d{3})+|\d+)th)\b"
+ORDINAL = (
+    r"(?<![\d%s])(?:(?:\d*[02-9])?(?:1st|2nd|3rd)|(?:\d{1,3}(?:[%s]\d{3})+|\d+)th)\b"
+    % (
+        NUMBER_MARKS,
+        reg.grouping_operators_regex(lang),
+    )
+)
 # The hour of a time of day, also a range of them: 5, 11.30, 1-5, 10 to 11
 HOURS = r"\d{1,2}(?:[.:]\d\d)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[.:]\d\d)?)?"
 # Common words that are lowercase symbols of a unit rarely meant after a
@@ -46,7 +73,8 @@ def after_amount_regex(prefix=False):
     """
     if prefix:
         return re.compile(
-            r"(?P<symbol>%s)[\d.,]*\d\w{0,3}\s+\Z" % reg.currency_prefix_regex(lang),
+            r"(?P<symbol>%s)%s*\d\w{0,3}\s+\Z"
+            % (reg.currency_prefix_regex(lang), AMOUNT_DIGIT),
             re.IGNORECASE,
         )
     signs, letters = reg.currency_prefixes(lang)
@@ -173,12 +201,22 @@ def extract_spellout_values(text):
     values = []
     number_candidates = []
     currency_amount = re.compile(
-        r"\s*(?:%s)[+-]?[.\d]" % reg.currency_prefix_regex(lang), re.IGNORECASE
+        r"\s*(?:%s)[+-]?[\d%s]"
+        % (
+            reg.currency_prefix_regex(lang),
+            re.escape(reg.decimal_operators_regex(lang)),
+        ),
+        re.IGNORECASE,
     )
     # "a" after a scaled amount divides it ("$5m a year", "$5-10m a year")
     scaled_amount = re.compile(
-        r"(?:%s)[+-]?[\d.,]+(?:-[\d.,]+)?%s\ \Z"
-        % (reg.currency_prefix_regex(lang), reg.money_scale_regex(lang)),
+        r"(?:%s)[+-]?%s+(?:-%s+)?%s\ \Z"
+        % (
+            reg.currency_prefix_regex(lang),
+            AMOUNT_DIGIT,
+            AMOUNT_DIGIT,
+            reg.money_scale_regex(lang),
+        ),
         re.IGNORECASE,
     )
     only_digits = re.compile(reg.number_pattern_no_groups(lang), re.VERBOSE)
@@ -269,32 +307,10 @@ def extract_spellout_values(text):
 
 
 ###############################################################################
-def written_number():
-    """
-    A number written in digits, with the digit grouping and decimals of the
-    language: "2,000.5", "2 000", "3"
-    """
-    return r"(?:\d{1,3}(?:[%s]\d{3})+|\d+)(?:[%s]\d+)?" % (
-        reg.grouping_operators_regex(lang),
-        reg.decimal_operators_regex(lang),
-    )
-
-
 def written_number_value(number):
-    """The value of a written_number: 2000.5 for "2,000.5" """
+    """The value of a WRITTEN_NUMBER: 2000.5 for "2,000.5" """
     number = re.sub("[%s]" % reg.grouping_operators_regex(lang), "", number)
     return float(re.sub("[%s]" % reg.decimal_operators_regex(lang), ".", number))
-
-
-def not_in_number():
-    """
-    Lookbehind for a written_number that does not continue another number or
-    word: not "34" of "12,34", "5" of "1.5" or "1" of "a1"
-    """
-    return r"(?<![\w%s%s])" % (
-        reg.grouping_operators_regex(lang).replace(" ", ""),
-        reg.decimal_operators_regex(lang),
-    )
 
 
 ###############################################################################
@@ -314,13 +330,13 @@ def scale_lower_bounds(text, values):
     # The number words of an upper bound after a dash start at the scale
     # ("2-3 million") or after a digit group ("000 million" of "2-3,000
     # million"): the lookbehind for a number leaves out the digits after the dash
-    digits = re.compile(r"%s(?P<number>%s)\s+\Z" % (not_in_number(), written_number()))
+    digits = re.compile(r"%s(?P<number>%s)\s+\Z" % (NOT_IN_NUMBER, WRITTEN_NUMBER))
     lower_bound = re.compile(
         r"(?P<number>%s[+-]?%s)?"
         r"\s*(?P<connective>-|\bto|\band)\s*(?:%s)?\Z"
         % (
-            not_in_number(),
-            written_number(),
+            NOT_IN_NUMBER,
+            WRITTEN_NUMBER,
             "|".join(reg.currency_prefixes(lang)[0]),
         ),
         re.IGNORECASE,
@@ -929,7 +945,7 @@ def opens_between_range(text, item):
     Whether the amount of item is the first bound of a range with "between",
     such as "one" in "between one and two pounds"
     """
-    upper = re.match(r"\s+and\s+(%s)" % written_number(), text[item.end("value") :])
+    upper = re.match(r"\s+and\s+(%s)" % WRITTEN_NUMBER, text[item.end("value") :])
     # "one and one" is no range: "between that one and one called"
     return bool(
         upper

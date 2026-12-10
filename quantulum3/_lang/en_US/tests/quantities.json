@@ -1544,6 +1544,10 @@
     "res": []
   },
   {
+    "req": "Only the 3 000th visitor won",
+    "res": []
+  },
+  {
     "req": "He lost 12kgs in 3yrs, walking 30mins a day",
     "res": [
       {
@@ -2692,6 +2696,17 @@
     ]
   },
   {
+    "req": "Tickets cost $1 000 -$2 000 at the door.",
+    "res": [
+      {
+        "value": 1500,
+        "unit": "dollar",
+        "surface": "$1 000 -$2 000",
+        "uncertainty": 500
+      }
+    ]
+  },
+  {
     "req": "It costs ₹2 lakh crore, ₹12 Lakh or INR 25,000 Crores.",
     "res": [
       {
@@ -2751,6 +2766,52 @@
         "value": 5000000,
         "unit": "euro",
         "surface": "€5 Mio"
+      }
+    ]
+  },
+  {
+    "req": "It costs $1 500k a year.",
+    "res": [
+      {
+        "value": 1500000,
+        "unit": "dollar per year",
+        "surface": "$1 500k a year",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "dollar",
+            "power": 1,
+            "surface": "$"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It costs €1.500,5m a year.",
+    "res": [
+      {
+        "value": 1500500000,
+        "unit": "euro per year",
+        "surface": "€1.500,5m a year",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "euro",
+            "power": 1,
+            "surface": "€"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ]
       }
     ]
   },
