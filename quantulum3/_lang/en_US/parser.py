@@ -429,35 +429,83 @@ def spells_common_word(dimensions):
 
 
 ###############################################################################
-def compound_dimension(orig_text, span, surface):
-    """
-    Unit dimension of a glued part of a compound quantity, by the unit
-    symbols of the parts (regex.compound_pairs): "5m" after "2h" are minutes,
-    "3m" before "20cm" metres. None if the quantity is no such part.
-    """
-    pairs = reg.compound_pairs(lang)
-    part = re.fullmatch(r"(\d+(?:\.\d+)?)([^\W\d_]+)", surface)
-    if not part:
-        return None
-    symbol = part.group(2)
-    # a space may come before the smaller part ("2h 5m"), which is less than
-    # one of the larger unit: "2h 500m" are metres
-    before = re.search(r"\d([^\W\d_]+)\.?[ \xa0]?\Z", orig_text[: span[0]])
-    after = re.match(r"\d+(?:\.\d+)?([^\W\d_]+)", orig_text[span[1] :])
-    if before and (before.group(1).lower(), symbol.lower()) in pairs:
-        large, name = pairs[before.group(1).lower(), symbol.lower()]
-        sizes = reg.compound_sizes(lang)
-        if float(part.group(1)) * sizes[name][1] >= sizes[large][1]:
-            return None
-    elif after and (symbol.lower(), after.group(1).lower()) in pairs:
-        name = pairs[symbol.lower(), after.group(1).lower()][0]
-    else:
-        return None
-    return {"base": name, "power": 1, "surface": symbol}
+# Unit symbols written with the dot of an abbreviation: "6 ft. 2 in." (no SI
+# symbol: "300 m. 20 cm of snow" are two sentences)
+ABBREVIATED = r"(?<![^\W\d_])(?:ft|in|yds?|lbs?|oz|st|hrs?|mins?|secs?)\Z"
+# The units of primes: 6'2" are feet and inches, minutes and seconds or
+# minutes and seconds of arc
+PRIMES = ({"foot", "minute", "minute of arc"}, {"inch", "second", "second of arc"})
+# A prime pair (its second amount as group 1) and the words of a range with
+# it: "1'9" to 1'15"", "between 2'10" and 3'05""
+PRIME_PAIR = r"\d+\s?['′’]\s?(\d+(?:\.\d+)?)\s?[\"″”]"
+RANGE_WORDS = r"\s*(?:to|and|[-–—−])\s*"
 
 
-###############################################################################
-def compound_units(quantity1, quantity2, context, classifier_path=None):
+def prime_seconds(value, amount):
+    """
+    Whether the second amount of a prime pair (its value, and as written) are
+    seconds: as many inches as a foot or more (3′20″), or a leading zero
+    (51' 03")
+    """
+    sizes = reg.compound_sizes(lang)
+    return bool(
+        value * sizes["inch"][1] >= sizes["foot"][1] or re.match(r"0\d", amount)
+    )
+
+
+def prime_units(quantity1, last, first, context, classifier_path, previous):
+    """
+    The units of the prime pair of `last` and `first` (see compound_units),
+    None if they are minutes and seconds of arc
+    """
+    # the part before the pair: of quantity1 or the quantity right before it
+    lead = None
+    if quantity1.parts:
+        lead = quantity1.parts[-2]
+    elif previous and re.fullmatch(
+        r"\.?[ \xa0]?", context[previous.span[1] : quantity1.span[0]]
+    ):
+        lead = (previous.parts or [previous])[-1]
+    sizes = reg.compound_sizes(lang)
+    lead = lead and lead.unit.name
+    # minutes and seconds of arc after degrees: 65° 39′ 18″, 12 degrees 4' 7"
+    if lead == "degree angle" or re.search(r"[°º]\s*\Z", context[: last.span[0]]):
+        return None
+    # the chain of the part before: 3 days 2' 5", 1 h 25' 8", 1 yd 2' 3"
+    if lead in sizes and sizes[lead][0] == sizes["minute"][0]:
+        return "minute", "second"
+    if lead in sizes and sizes[lead][0] == sizes["foot"][0]:
+        return "foot", "inch"
+    # seconds if the second amount cannot be inches, also in a range with
+    # another pair: 1'9" to 1'15"
+    others = (
+        re.match(RANGE_WORDS + PRIME_PAIR, context[first.span[1] :]),
+        re.search(PRIME_PAIR + RANGE_WORDS + r"\Z", context[: last.span[0]]),
+    )
+    seconds = prime_seconds(first.value, first.surface) or any(
+        other and prime_seconds(float(other.group(1)), other.group(1))
+        for other in others
+    )
+    # otherwise the model backend tells inches (6'2" tall) from seconds (a
+    # 2'10" deficit) and seconds of arc (a 31' 30" disk) by the context, the
+    # pair as one quantity; without a model they are feet and inches
+    names = load.units(lang).names
+    candidates = [names["second"], names["second of arc"]]
+    if not seconds:
+        candidates.append(names["inch"])
+    unit = dis.model_choice(
+        first.surface.rstrip()[-1],
+        candidates,
+        (context, (last.span[0], first.span[1])),
+        lang,
+        classifier_path,
+    )
+    if unit is None:
+        return ("minute", "second") if seconds else ("foot", "inch")
+    return {"inch": ("foot", "inch"), "second": ("minute", "second")}.get(unit.name)
+
+
+def compound_units(quantity1, quantity2, context, classifier_path=None, previous=None):
     """
     The units of the last part of quantity1 and the first part of quantity2 if
     they are written as one compound quantity, at most a space (and the dot of
@@ -465,55 +513,59 @@ def compound_units(quantity1, quantity2, context, classifier_path=None):
     (regex.compound_sizes): "6ft2in", "1 hour 30 minutes", "6' 2"", "6 ft. 2
     in.". None otherwise.
 
-    Only the last part may have decimals: no 78.7'20".
+    Glued unit symbols tell the units (regex.compound_pairs): "3m20s" are
+    minutes, "3m20cm" metres, and so does a spaced smaller one less than one
+    of the larger unit: "2h 5m" are minutes, "2h 500m" metres.
 
-    Primes are minutes and seconds if the second amount cannot be inches
-    (3′20″, 51' 03") or after hours (1 h 25' 8"), and minutes and seconds of
-    arc after degrees (65° 39′ 18″). Otherwise the model backend tells feet
-    and inches (6'2" tall) from minutes and seconds (a 2'10" deficit) by the
-    context; without a model they are feet and inches.
-    `classifier_path`: see parser.parse
+    Only the last part may have decimals: no 78.7'20". No fraction of the
+    smaller unit (a "50 ft 3/4 in" hose), no sign before it (0′-8″).
+
+    Primes are minutes and seconds of arc after degrees (65° 39′ 18″), in
+    the chain of a part before (1 h 25' 8"), minutes and seconds if the
+    second amount cannot be inches (3′20″, 51' 03"), else the model backend
+    decides (see prime_units).
+    `classifier_path`: see parser.parse; `previous`: the quantity before
+    quantity1
     """
     last = (quantity1.parts or [quantity1])[-1]
     first = (quantity2.parts or [quantity2])[0]
-    # the dot of an abbreviated unit may come between: "6 ft. 2 in."
-    dot = r"\.?" if re.search(r"(?<![^\W\d_])[^\W\d_]{1,3}\Z", last.surface) else ""
+    gap = context[quantity1.span[1] : quantity2.span[0]]
+    dot = r"\.?" if re.search(ABBREVIATED, last.surface, re.IGNORECASE) else ""
     if (
-        not re.fullmatch(
-            dot + r"[ \xa0]?", context[quantity1.span[1] : quantity2.span[0]]
-        )
+        not re.fullmatch(dot + r"[ \xa0]?", gap)
         or quantity1.uncertainty is not None
         or quantity2.uncertainty is not None
         or last.value != int(last.value)
-        or not first.surface[:1].isdigit()
+        or first.surface[:1] in "+-−–—"
+        or (
+            first.value < 1
+            and re.match(r"\d+/\d|[%s]" % reg.unicode_fractions_regex(), first.surface)
+        )
     ):
         return None
+    if last.unit.name in PRIMES[0] and first.unit.name in PRIMES[1]:
+        if last.surface.rstrip()[-1:] in "'′’" and first.surface.rstrip()[-1:] in '"″”':
+            return prime_units(
+                quantity1, last, first, context, classifier_path, previous
+            )
     sizes = reg.compound_sizes(lang)
-    if last.surface.rstrip()[-1:] in "'′" and first.surface.rstrip()[-1:] in '"″':
-        before = context[: last.span[0]]
-        if re.search(r"°\s*\Z", before):
-            return None
-        amount = first.surface.rstrip(' "″')
-        if (
-            # as many inches as a foot or more
-            first.value * sizes["inch"][1] >= sizes["foot"][1]
-            or re.match(r"0\d", amount)
-            or re.search(r"\d\s*(?:h|hrs?|hours?)\.?\s*\Z", before, re.I)
-        ):
-            return "minute", "second"
-        names = load.units(lang).names
-        span = (last.span[0], first.span[1])
-        scores = dis.chain_scores(
-            context[span[0] : span[1]],
-            [(names["foot"], names["inch"]), (names["minute"], names["second"])],
-            (context, span),
-            lang,
-            classifier_path,
-        )
-        if scores is None or scores[0] >= scores[1]:
-            return "foot", "inch"
-        return "minute", "second"
     large, small = last.unit.name, first.unit.name
+    symbols = (
+        re.fullmatch(r"[-−]?\d+([^\W\d_]+)", last.surface),
+        re.fullmatch(r"\d+(?:\.\d+)?([^\W\d_]+)", first.surface),
+    )
+    pair = all(symbols) and reg.compound_pairs(lang).get(
+        (symbols[0].group(1), symbols[1].group(1))
+    )
+    # (the units of merged parts stay: no metres after the minutes of
+    # "1km3m20s")
+    if (
+        pair
+        and not quantity2.parts
+        and (pair[0] == large or not (gap or quantity1.parts))
+        and first.value * sizes[pair[1]][1] < sizes[pair[0]][1]
+    ):
+        large, small = pair
     if (
         large in sizes
         and small in sizes
@@ -542,8 +594,8 @@ def merge_compound(quantity1, quantity2, units, context):
         + parts2[1:]
     )
     unit = parts[-1].unit
-    # the sign of the first amount is the sign of all: -1h30min
-    sign = -1 if parts[0].value < 0 else 1
+    # the sign of the first amount is the sign of all: -1h30min, −0′45″
+    sign = -1 if math.copysign(1, parts[0].value) < 0 else 1
     # exact in the written decimals: 24h51.14min are 1491.14 minutes
     value = sum(
         Fraction(repr(abs(part.value))) * sizes[part.unit.name][1] for part in parts
@@ -564,35 +616,57 @@ def merge_compounds(quantities, context, classifier_path=None):
     Quantities with each compound quantity merged into one (see
     compound_units): [6 ft] [2 in] -> [74 in], [1 h] [30 min] [15 s] -> [5415 s]
     """
+    # glued parts first: "52m30s" of "10km 52m30s" are minutes and seconds
+    for glued in (True, False):
+        results = []
+        for quantity in quantities:
+            results.append(quantity)
+            # 51' 03" are minutes and seconds only once merged: "3h 51' 03""
+            while len(results) > 1 and not (
+                glued and results[-2].span[1] != results[-1].span[0]
+            ):
+                units = compound_units(
+                    results[-2],
+                    results[-1],
+                    context,
+                    classifier_path,
+                    results[-3] if len(results) > 2 else None,
+                )
+                if not units:
+                    break
+                _LOGGER.debug("\tCompound quantity: %s and %s", *units)
+                results[-2:] = [merge_compound(results[-2], results[-1], units, context)]
+        quantities = results
     results = []
     for quantity in quantities:
-        results.append(quantity)
-        # 51' 03" are minutes and seconds only once merged: "3h 51' 03""
-        while len(results) > 1:
-            units = compound_units(results[-2], results[-1], context, classifier_path)
-            if not units:
-                break
-            _LOGGER.debug("\tCompound quantity: %s and %s", *units)
-            results[-2:] = [merge_compound(results[-2], results[-1], units, context)]
-    # A dash right after a compound quantity is that of a range, no minus:
-    # 5'6"-6'2"
-    for index in range(1, len(results)):
-        before, quantity = results[index - 1], results[index]
+        start = quantity.span[0]
+        before = results[-1] if results else None
+        # A part glued to a word that is no quantity is none: "2oz" of "1st2oz"
         if (
-            before.parts
+            not quantity.parts
+            and start
+            and context[start - 1].isalpha()
+            and not (before and before.span[1] == start)
+        ):
+            continue
+        # A dash right after a compound quantity is that of a range, no minus:
+        # 5'6"-6'2", 5'6"–6'2"
+        if (
+            before
+            and before.parts
             and quantity.parts
             and quantity.span[0] == before.span[1]
-            and quantity.surface[:1] in "-−"
+            and quantity.surface[:1] in "-−–—"
             and quantity.value < 0
         ):
-            span = (quantity.span[0] + 1, quantity.span[1])
             parts = quantity.parts
-            results[index] = quantity.with_vals(
+            quantity = quantity.with_vals(
                 value=-quantity.value,
                 surface=quantity.surface[1:],
-                span=span,
+                span=(start + 1, quantity.span[1]),
                 parts=[parts[0].with_vals(value=-parts[0].value)] + parts[1:],
             )
+        results.append(quantity)
     return results
 
 
@@ -771,7 +845,10 @@ def build_quantity(
             and not (word.group(1) == "in" and "/" in item.group("value"))
             and not (
                 word.group(1) == "in"
-                and re.fullmatch(r"\d+(?:\.\d+)?", surface[: word.start()])
+                and re.fullmatch(
+                    r"\d+(?:\.\d+)?(?: ?[%s])?" % reg.unicode_fractions_regex(),
+                    surface[: word.start()],
+                )
                 and re.search(
                     r"\d\s*(?:ft|feet|foot)\.?\s\Z", orig_text[: span[0]], re.I
                 )
@@ -922,13 +999,6 @@ def build_quantity(
         surface, span = cut_surface(surface, span, times.start())
         _LOGGER.debug('\tCorrect for "%s"', times.group().strip())
 
-    # A part of a compound quantity is in the unit of its chain: "2h5m" are 2
-    # hours and 5 minutes (no metres), "3m20s" 3 minutes and 20 seconds
-    dimension = compound_dimension(orig_text, span, surface)
-    if dimension:
-        unit.original_dimensions = [dimension]
-        _LOGGER.debug("\tPart of a compound quantity: %s", dimension["base"])
-
     if unit.original_dimensions:
         unit = parser.get_unit_from_dimensions(
             unit.original_dimensions,
@@ -979,6 +1049,10 @@ def clean_text(text):
 
     # Replace genitives
     text = re.sub(r"(?<=\w)(\'s\b|s\')(?!\w)", "  ", text)
+
+    # A closing single quote between the numbers of feet and inches is their
+    # prime: 6’2” (same length)
+    text = re.sub(r"(?<=\d)’(?=\s?\d+(?:\.\d+)?\s?[”\"″])", "'", text)
 
     # Currency amounts in European formats, in English with the same length
     # (spans stay): "€ 1.234,56" -> "€ 1 234.56", "CHF 41'260" -> "CHF 41 260",
@@ -1161,11 +1235,11 @@ def is_ranged(quantity1, quantity2, context):
         and not after.match(context, quantity2.span[1])
     ):
         return (quantity1.span[0], quantity2.span[1])
-    # A dash between two compound quantities, rising: "5ft6in-6ft2in"
+    # A dash between compound quantities, rising: "5ft6in-6ft2in",
+    # "30min-1h30min"
     if (
-        connective in ["-", "–", "—"]
-        and quantity1.parts
-        and quantity2.parts
+        connective in ["-", "–", "—", "−"]
+        and (quantity1.parts or quantity2.parts)
         and quantity1.unit.name == quantity2.unit.name
         and quantity1.value < quantity2.value
     ):

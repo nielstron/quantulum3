@@ -8,7 +8,6 @@ Ambiguous units/entities are resolved by the model backend from
 heuristic (`heuristic_choice`) when no model is available.
 """
 
-import math
 
 from . import load
 from . import model_disambiguation as md
@@ -80,30 +79,19 @@ def disambiguate_unit(
 
 
 ###############################################################################
-def chain_scores(surface, chains, context, lang="en_US", classifier_path=None):
+def model_choice(surface, candidates, context, lang="en_US", classifier_path=None):
     """
-    Log-probabilities that a quantity is written in each chain of units, the
-    probability of all its units: feet and inches or minutes and seconds for
-    6'2". By the model backend (see _choose), None without one.
+    The one of `candidates` (units) that the model backend (see _choose)
+    chooses for a quantity with the unit symbol `surface`, None without a
+    model backend.
     :param context: (text, span) of the quantity, see disambiguate_unit
     """
     backend = _backend(lang, classifier_path)
     if backend is None:
         return None
+    candidates = sorted(candidates, key=lambda c: c.name)
     text, span = context
-    units = [unit for chain in chains for unit in chain]
-    scores = dict(
-        zip((u.name for u in units), backend.scores(surface, text, units, span))
-    )
-    return [_log_sum([scores[unit.name] for unit in chain]) for chain in chains]
-
-
-def _log_sum(values):
-    """log(sum(exp(values))), without overflow"""
-    top = max(values)
-    if top == -math.inf:
-        return top
-    return top + math.log(sum(math.exp(value - top) for value in values))
+    return candidates[backend.choose(surface, text, candidates, span)]
 
 
 ###############################################################################

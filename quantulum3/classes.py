@@ -217,6 +217,10 @@ class Unit(JSONMIxin):
 ###############################################################################
 
 
+# the default of Quantity.with_vals: keep the parts
+_KEEP = object()
+
+
 class Quantity(JSONMIxin):
     """
     Class for a quantity (e.g. "4.2 gallons").
@@ -252,8 +256,15 @@ class Quantity(JSONMIxin):
         span=None,
         uncertainty=None,
         lang=None,
-        parts=None,
+        parts=_KEEP,
     ):
+        """
+        A copy with the given values. The parts of a compound quantity stay
+        only if its value, unit and uncertainty do (or are given)
+        """
+        if parts is _KEEP:
+            same = value is None and unit is None and uncertainty is None
+            parts = self.parts if same else None
         return Quantity(
             value if value is not None else self.value,
             unit if unit is not None else self.unit,
@@ -261,7 +272,7 @@ class Quantity(JSONMIxin):
             span if span is not None else self.span,
             uncertainty if uncertainty is not None else self.uncertainty,
             lang if lang is not None else self.lang,
-            parts if parts is not None else self.parts,
+            parts,
         )
 
     def __repr__(self):

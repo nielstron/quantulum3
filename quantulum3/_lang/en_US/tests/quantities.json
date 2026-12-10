@@ -3876,5 +3876,415 @@
         ]
       }
     ]
+  },
+  {
+    "req": "He is between 5 and 6 feet 2 inches tall",
+    "res": [
+      {
+        "value": 67,
+        "unit": "inch",
+        "surface": "between 5 and 6 feet 2 inches",
+        "uncertainty": 7
+      }
+    ]
+  },
+  {
+    "req": "It takes 2 or 2 hours 30 minutes",
+    "res": [
+      {
+        "value": 2,
+        "unit": "hour",
+        "surface": "2"
+      },
+      {
+        "value": 150,
+        "unit": "minute",
+        "surface": "2 hours 30 minutes",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "hour",
+            "surface": "2 hours"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30 minutes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "Heights 5ft6in-5ft8in",
+    "res": [
+      {
+        "value": 67,
+        "unit": "inch",
+        "surface": "5ft6in-5ft8in",
+        "uncertainty": 1
+      }
+    ]
+  },
+  {
+    "req": "It takes 30min-1h30min",
+    "res": [
+      {
+        "value": 60,
+        "unit": "minute",
+        "surface": "30min-1h30min",
+        "uncertainty": 30
+      }
+    ]
+  },
+  {
+    "req": "takes 1h30min-3h",
+    "res": [
+      {
+        "value": 90,
+        "unit": "minute",
+        "surface": "1h30min",
+        "parts": [
+          {
+            "value": 1,
+            "unit": "hour",
+            "surface": "1h"
+          },
+          {
+            "value": 30,
+            "unit": "minute",
+            "surface": "30min"
+          }
+        ]
+      },
+      {
+        "value": 3,
+        "unit": "hour",
+        "surface": "3h"
+      }
+    ]
+  },
+  {
+    "req": "Weights 2kg300g-3kg100g",
+    "res": [
+      {
+        "value": 2700,
+        "unit": "gram",
+        "surface": "2kg300g-3kg100g",
+        "uncertainty": 400
+      }
+    ]
+  },
+  {
+    "req": "Heights 5'6\"–6'2\"",
+    "res": [
+      {
+        "value": 70,
+        "unit": "inch",
+        "surface": "5'6\"–6'2\"",
+        "uncertainty": 4
+      }
+    ]
+  },
+  {
+    "req": "Lap times ranged from 1'9\" to 1'15\"",
+    "res": [
+      {
+        "value": 72,
+        "unit": "second",
+        "surface": "1'9\" to 1'15\"",
+        "uncertainty": 3
+      }
+    ]
+  },
+  {
+    "req": "a 3D 5m wide screen",
+    "res": [
+      {
+        "value": 5,
+        "unit": "metre",
+        "surface": "5m"
+      }
+    ]
+  },
+  {
+    "req": "Run: 10km 52m30s",
+    "res": [
+      {
+        "value": 10,
+        "unit": "kilometre",
+        "surface": "10km"
+      },
+      {
+        "value": 3150,
+        "unit": "second",
+        "surface": "52m30s",
+        "parts": [
+          {
+            "value": 52,
+            "unit": "minute",
+            "surface": "52m"
+          },
+          {
+            "value": 30,
+            "unit": "second",
+            "surface": "30s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The tower is 300 m. 20 cm of snow fell on it.",
+    "res": [
+      {
+        "value": 300,
+        "unit": "metre",
+        "surface": "300 m"
+      },
+      {
+        "value": 20,
+        "unit": "centimetre",
+        "surface": "20 cm"
+      }
+    ]
+  },
+  {
+    "req": "In the Claus process, 2H2S reacts with oxygen.",
+    "res": []
+  },
+  {
+    "req": "the 2M3S model",
+    "res": []
+  },
+  {
+    "req": "Sizes 5ft-6ft2in",
+    "res": [
+      {
+        "value": 5,
+        "unit": "foot",
+        "surface": "5ft"
+      },
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6ft2in",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6ft"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2in"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It took 3 days 2' 5\"",
+    "res": [
+      {
+        "value": 259325,
+        "unit": "second",
+        "surface": "3 days 2' 5\"",
+        "parts": [
+          {
+            "value": 3,
+            "unit": "day",
+            "surface": "3 days"
+          },
+          {
+            "value": 2,
+            "unit": "minute",
+            "surface": "2'"
+          },
+          {
+            "value": 5,
+            "unit": "second",
+            "surface": "5\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He is 5 ft 7½ in tall",
+    "res": [
+      {
+        "value": 67.5,
+        "unit": "inch",
+        "surface": "5 ft 7½ in",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "foot",
+            "surface": "5 ft"
+          },
+          {
+            "value": 7.5,
+            "unit": "inch",
+            "surface": "7½ in"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "a 50 ft 3/4 in garden hose",
+    "res": [
+      {
+        "value": 50,
+        "unit": "foot",
+        "surface": "50 ft"
+      },
+      {
+        "value": 0.75,
+        "unit": "inch",
+        "surface": "3/4 in"
+      }
+    ]
+  },
+  {
+    "req": "He is 6’2” tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "6’2”",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "6’"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "2”"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "It is 5±1 ft 2 in tall",
+    "res": [
+      {
+        "value": 5,
+        "unit": "foot",
+        "surface": "5±1 ft",
+        "uncertainty": 1
+      },
+      {
+        "value": 2,
+        "unit": "inch",
+        "surface": "2 in"
+      }
+    ]
+  },
+  {
+    "req": "It took 1.5h30min",
+    "res": [
+      {
+        "value": 1.5,
+        "unit": "hour",
+        "surface": "1.5h"
+      },
+      {
+        "value": 30,
+        "unit": "minute",
+        "surface": "30min"
+      }
+    ]
+  },
+  {
+    "req": "She ran the lap in 2'01\" flat",
+    "res": [
+      {
+        "value": 121,
+        "unit": "second",
+        "surface": "2'01\"",
+        "parts": [
+          {
+            "value": 2,
+            "unit": "minute",
+            "surface": "2'"
+          },
+          {
+            "value": 1,
+            "unit": "second",
+            "surface": "01\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "The sides are 10 cm 20 cm and 30 cm",
+    "res": [
+      {
+        "value": 10,
+        "unit": "centimetre",
+        "surface": "10 cm"
+      },
+      {
+        "value": 20,
+        "unit": "centimetre",
+        "surface": "20 cm"
+      },
+      {
+        "value": 30,
+        "unit": "centimetre",
+        "surface": "30 cm"
+      }
+    ]
+  },
+  {
+    "req": "He is six feet two inches tall",
+    "res": [
+      {
+        "value": 74,
+        "unit": "inch",
+        "surface": "six feet two inches",
+        "parts": [
+          {
+            "value": 6,
+            "unit": "foot",
+            "surface": "six feet"
+          },
+          {
+            "value": 2,
+            "unit": "inch",
+            "surface": "two inches"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "He is 5'9½\" tall",
+    "res": [
+      {
+        "value": 69.5,
+        "unit": "inch",
+        "surface": "5'9½\"",
+        "parts": [
+          {
+            "value": 5,
+            "unit": "foot",
+            "surface": "5'"
+          },
+          {
+            "value": 9.5,
+            "unit": "inch",
+            "surface": "9½\""
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -6,6 +6,7 @@
 
 import unittest
 
+from quantulum3 import model_disambiguation as md
 from quantulum3 import parser as p
 
 
@@ -48,6 +49,9 @@ class RangeParse(unittest.TestCase):
         """
         quantities = p.parse("He is 6 ft 2 in tall")
         self.assertEqual([(q.value, q.unit.name) for q in quantities], [(74, "inch")])
+        # only after a plain number of feet: no "3 cm in"
+        quantities = p.parse("The fence is 6 ft 3 cm in height")
+        self.assertEqual([q.surface for q in quantities], ["6 ft", "3 cm"])
         quantities = p.parse("It lies at 33 ° 23 ′ 30 ″ N 112 ° 23 ′ 0 ″ W in the town")
         self.assertNotIn(" in", quantities[-1].surface)
 
@@ -237,3 +241,31 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse("252-201 million years ago"), [])
         (q,) = p.parse("between 745 and 735 million years")
         self.assertEqual((q.value, q.uncertainty), (740e6, 5e6))
+
+
+class CompoundParse(unittest.TestCase):
+    """Compound quantities without a model backend, as in CI"""
+
+    def setUp(self):
+        md.set_backend(None)
+
+    def tearDown(self):
+        md.set_backend("auto")
+
+    def test_spoken_in_parts(self):
+        for text, expected in (
+            ("He is 6ft2in tall.", "He is six feet two inches tall."),
+            ("He is 6'2\" tall.", "He is six feet two inches tall."),
+            ("It took 2h 5m.", "It took two hours five minutes."),
+            (
+                "It took 1h30min-2h15min.",
+                "It took between ninety and one hundred thirty-five minutes.",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(p.inline_parse_and_expand(text), expected)
+
+    def test_spoken_parts_parse_back(self):
+        quantity = p.parse("He is 6ft2in tall")[0]
+        (spoken,) = p.parse(str(quantity))
+        self.assertEqual((spoken.value, spoken.unit), (quantity.value, quantity.unit))

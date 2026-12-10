@@ -60,7 +60,9 @@ def compound_pairs(lang="en_US"):
     Unit symbols written glued as a compound quantity, a larger and a smaller
     one of the same chain (COMPOUND_UNITS), and the names of their units:
     ("h", "m") -> ("hour", "minute"). The symbols are the letter symbols of
-    the loaded units (primes are handled apart: 6'2") and COMPOUND_SYMBOLS.
+    the loaded units (primes are handled apart: 6'2") and COMPOUND_SYMBOLS,
+    and in upper case if one has two letters or more: ("FT", "IN"), ("H",
+    "MIN"), but no ("H", "S"), which is a formula ("2H2S").
     """
     regex = _get_regex(lang)
     names = load.units(lang).names
@@ -80,6 +82,11 @@ def compound_pairs(lang="en_US"):
                 for large_symbol in large_symbols:
                     for small_symbol in small_symbols:
                         pairs[large_symbol, small_symbol] = (large, small)
+                        if len(large_symbol + small_symbol) > 2:
+                            pairs[large_symbol.upper(), small_symbol.upper()] = (
+                                large,
+                                small,
+                            )
     return pairs
 
 
@@ -612,8 +619,8 @@ def compound_regex(lang="en_US"):
     """
     Regex of the point between two glued parts of a compound quantity (see
     compound_pairs), after a number and the larger unit symbol, before a
-    number and the smaller one: "6ft|2in", "1h|30min", "3m|20cm", in any case
-    ("6FT|2IN"). Not if the smaller unit has an exponent or another unit after
+    number and the smaller one: "6ft|2in", "1h|30min", "3m|20cm", or in upper
+    case ("6FT|2IN"). Not if the smaller unit has an exponent or another unit after
     it: "1.5m2s-1" are square metres per second, "5min30s/km" no compound.
     Only a third part ("1h30m15s") or the next amount of a range
     ("5ft6in-6ft2in") may follow it.
@@ -627,8 +634,9 @@ def compound_regex(lang="en_US"):
         amount,
         amount,
     )
-    # without loaded chain units (custom units) no point: (?!) never matches
-    return r"(?:%s)" % (
+    # in the case of the symbols, and without loaded chain units (custom
+    # units) no point: (?!) never matches
+    return r"(?-i:%s)" % (
         "|".join(
             r"(?<=\d%s)(?=\d+(?:\.\d+)?(?:%s)%s)"
             % (
@@ -686,9 +694,17 @@ def units_regex(lang="en_US"):
     )
 
     exponent = exponents_regex(lang).format(superscripts=unicode_superscript_regex())
-    # a digit after the larger unit of a compound is the next number: "6ft2in"
+    # a digit after the larger unit of a compound is the next number: "6ft2in",
+    # and a dash the start of a range: before a compound ("30min-1h30min") or,
+    # after a part, an amount with a unit ("5ft6in-5ft8in", "1h30min-3h"), no
+    # minute^-1 or inch^-5
     compound = compound_regex(lang)
-    exponent = r"(?:(?!%s)%s)?" % (compound, exponent)
+    exponent = r"(?:(?!%s|-\d+(?:\.\d+)?[^\W\d_]+%s)%s%s)?" % (
+        compound,
+        compound,
+        r"(?(part)(?!-\d+(?:\.\d+)?[^\W\d_]))",
+        exponent,
+    )
 
     all_ops = "|".join([r"{}".format(re.escape(i)) for i in op_keys])
     # symbols that only match in their case, and not glued to a letter before:
@@ -745,7 +761,7 @@ def units_regex(lang="en_US"):
     )
 
     pattern = r"""
-        (?:%s                                       # second part of a compound
+        (?:(?P<part>%s)                             # second part of a compound
         |(?:%s)(?=\d)                               # after a compound: "6in-6ft"
         |(?<!\w)                                    # "begin" of word
         (?P<prefix>%s)?                           # Currency: $100, USD 100

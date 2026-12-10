@@ -24,29 +24,11 @@ class RecordingBackend(md.Backend):
         return names.index(self.pick) if self.pick in names else 0
 
 
-class ScoringBackend(md.Backend):
-    """
-    Gives each unit its log-probability in `log_probs` (-10 for the others)
-    and records what it was given.
-    """
-
-    def __init__(self, log_probs):
-        self.log_probs = log_probs
-        self.calls = []
-
-    def scores(self, surface, text, candidates, span=None):
-        self.calls.append((surface, text, [c.name for c in candidates], span))
-        return [self.log_probs.get(c.name, -10.0) for c in candidates]
-
-    def choose(self, surface, text, candidates, span=None):
-        scores = self.scores(surface, text, candidates, span)
-        return scores.index(max(scores))
-
-
 class PrimeTest(unittest.TestCase):
     """
-    Primes whose second amount can be inches are feet and inches or minutes
-    and seconds by the backend: 6'2" tall, a 2'10" deficit
+    Primes whose second amount can be inches are feet and inches, minutes and
+    seconds or minutes and seconds of arc by the backend: 6'2" tall, a 2'10"
+    deficit, a 31' 30" disk
     """
 
     DEFICIT = "He exited T2 with a 2'10\" deficit"
@@ -59,37 +41,60 @@ class PrimeTest(unittest.TestCase):
         return [(q.surface, q.value, q.unit.name) for q in p.parse(text)]
 
     def test_backend_decides(self):
-        backend = ScoringBackend(
-            {"minute": -1.0, "second": -1.0, "foot": -2.0, "inch": -2.0}
-        )
+        backend = RecordingBackend("second")
         md.set_backend(backend)
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
-        # the backend scores both chains of units for the whole pair
-        surface, text, _, span = [
-            c for c in backend.calls if c[2] == ["foot", "inch", "minute", "second"]
-        ][0]
-        self.assertEqual((surface, text), ("2'10\"", self.DEFICIT))
-        self.assertEqual(text[span[0] : span[1]], "2'10\"")
-        md.set_backend(
-            ScoringBackend({"minute": -2.0, "second": -2.0, "foot": -1.0, "inch": -1.0})
+        # the backend chooses the unit of the second amount for the whole pair
+        self.assertIn(
+            ('"', ["inch", "second", "second of arc"], "2'10\""),
+            [(c[0], c[2], c[1][c[3][0] : c[3][1]]) for c in backend.calls],
         )
+        md.set_backend(RecordingBackend("inch"))
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
-
-    def test_backend_choosing_only(self):
-        # a backend without scores decides by its choice
-        md.set_backend(RecordingBackend("second"))
-        self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 130, "second")])
+        # seconds of arc stay apart
+        md.set_backend(RecordingBackend("second of arc"))
+        self.assertEqual(len(p.parse(self.DEFICIT)), 2)
 
     def test_without_model_feet_and_inches(self):
         md.set_backend(None)
         self.assertEqual(self.parse(self.DEFICIT), [("2'10\"", 34, "inch")])
 
     def test_amount_that_cannot_be_inches(self):
-        # 20 inches would be more than a foot, whatever the backend says
-        md.set_backend(ScoringBackend({"foot": 0.0, "inch": 0.0}))
+        # 20 inches would be more than a foot: no inches to choose
+        backend = RecordingBackend("inch")
+        md.set_backend(backend)
         self.assertEqual(
             self.parse("He won with 3'20\" in hand"), [("3'20\"", 200, "second")]
         )
+        self.assertIn(["second", "second of arc"], [c[2] for c in backend.calls])
+
+    def test_range_bounds_alike(self):
+        # 1'15" are seconds, so are the 1'9" of the range
+        md.set_backend(None)
+        quantity = p.parse("Lap times ranged from 1'9\" to 1'15\"")[0]
+        self.assertEqual(
+            (quantity.value, quantity.uncertainty, quantity.unit.name),
+            (72, 3, "second"),
+        )
+
+    def test_part_before_tells_chain(self):
+        md.set_backend(None)
+        self.assertEqual(
+            self.parse("It took 3 days 2' 5\""), [("3 days 2' 5\"", 259325, "second")]
+        )
+        self.assertEqual(
+            self.parse("The rope is 1 yd 2' 3\" long"), [("1 yd 2' 3\"", 63, "inch")]
+        )
+
+    def test_after_degrees(self):
+        md.set_backend(None)
+        for text in (
+            "thence South 12 degrees 4' 7\" West",
+            "Latitude 40º 26' 6\" N",
+            "The angle is 51°4'30\"",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(all(not q.parts for q in p.parse(text)))
 
 
 class SpanTest(unittest.TestCase):

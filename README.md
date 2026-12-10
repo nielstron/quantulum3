@@ -123,8 +123,10 @@ A compound quantity, such as `6'2"`, `6ft2in`, `6 ft 2 in` or `1 hour 30
 minutes`, is one quantity in its smallest unit, with the quantities it is
 written as in `parts`. A range of them is one quantity like any range. Primes
 are feet and inches or minutes and seconds by their numbers (`3'20"` is no
-3 feet 20 inches) and, with a model backend, by their context (`6'2" tall`, a
-`2'10" deficit`):
+3 feet 20 inches), by the part before them (`1 h 25' 8"`), minutes and
+seconds of arc after degrees (`65° 39′ 18″`) and, with a model backend, by
+their context (`6'2" tall`, a `2'10" deficit`, a `31' 30"` disk); without a
+model they are feet and inches:
 
 ```pycon
 >>> quant = parser.parse('He is 6\'2" tall and ran 1h30min')
