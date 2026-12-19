@@ -155,13 +155,26 @@ def clean_surface(surface, span):
 
 
 ###############################################################################
-def split_spellout_sequence(text, span):
+_AND_FRACTION = re.compile(r"[\s-]+and[\s-]+\w+[\s-]+(\w+)", re.I)
+
+
+def starts_proper_fraction(text, end, numerator):
+    """Whether the next words are a proper fraction joined by "and"."""
+    part = _AND_FRACTION.match(text, end)
+    if not part:
+        return False
+    scale, _ = reg.numberwords(lang).get(part[1].lower(), (1, 0))
+    return 0 < numerator * scale < 1
+
+
+def split_spellout_sequence(text, span, context=""):
     negatives = reg.negatives(lang)
     units = reg.units(lang)
     tens = reg.tens(lang)
     scales = reg.scales(lang)
     start_offset = span[0]
     prev_word_rank = 0
+    prev_decimal = False
     prev_scale = 0
     last_number_end = last_span_start = 0
     for word_span in re.finditer(rf"{_POINT_TOKEN}|\w+", text, re.I):
@@ -185,7 +198,13 @@ def split_spellout_sequence(text, span):
         elif word[0].isdigit() and re.search(r"\d\s*-\s*\Z", text[: word_span.start()]):
             should_split = True
         elif prev_word_rank == 1 and rank in [1, 2]:
-            should_split = True
+            # Keep "one and one half" together unless "and" joins range bounds.
+            should_split = not (
+                rank == 1
+                and not prev_decimal
+                and starts_proper_fraction(text, last_number_end, units.index(word))
+                and not between_prefix(context, span[1] - len(text.lstrip()))
+            )
         elif prev_word_rank == 2 and rank == 2:
             should_split = True
         elif rank >= 3 and rank == prev_scale:
@@ -200,7 +219,8 @@ def split_spellout_sequence(text, span):
         if rank >= 3:
             prev_scale = rank
         if word not in ["and", "&"]:
-            prev_word_rank = 1 if word_span.lastgroup == "fraction" else rank
+            prev_decimal = word_span.lastgroup == "fraction"
+            prev_word_rank = 1 if prev_decimal else rank
             last_number_end = word_span.end()
     # yield the last item
     yield (
@@ -237,7 +257,7 @@ def extract_spellout_values(text):
     )
     only_digits = re.compile(reg.number_pattern_no_groups(lang), re.VERBOSE)
     for range in reg.text_pattern_reg(lang).finditer(text):
-        for seq, span in split_spellout_sequence(range.group(0), range.span()):
+        for seq, span in split_spellout_sequence(range.group(0), range.span(), text):
             number_candidates.append((seq, span))
 
     for seq, span in number_candidates:
