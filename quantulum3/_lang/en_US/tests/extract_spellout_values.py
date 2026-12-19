@@ -14,6 +14,11 @@ TEST_CASES = [
     ("one hundred and five million", ["105000000.0"]),
     ("half", ["0.5"]),
     ("two and a half", ["2.5"]),
+    ("minus two and three quarters", ["-2.75"]),
+    ("one two quarters", ["1.0", "0.5"]),
+    ("one and two halves", ["1.0", "1.0"]),
+    ("one point two and one half", ["1.2", "0.5"]),
+    ("between one and one half", ["1.0", "0.5"]),
     ("two and a half million", ["2500000.0"]),
     ("twenty six million and seventy two hundred", ["26007200.0"]),
     ("twenty", ["20.0"]),
@@ -57,6 +62,15 @@ TEST_CASES = [
 
 
 class ExtractSpellout(unittest.TestCase):
+    def test_spoken_mixed_fraction(self):
+        for surface in ("one and one half miles", "one and one-half miles"):
+            with self.subTest(surface=surface):
+                (quantity,) = parser.parse(surface + " east")
+                self.assertEqual(quantity.value, 1.5)
+                self.assertEqual(quantity.unit.name, "mile")
+                self.assertEqual(quantity.surface, surface)
+                self.assertEqual(quantity.span, (0, len(surface)))
+
     def test_spoken_decimal_list(self):
         text = "Measurement values were one point five, two point six, and three point seven volts."
         quantities = parser.parse(text)
