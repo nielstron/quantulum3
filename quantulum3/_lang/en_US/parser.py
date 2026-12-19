@@ -399,12 +399,12 @@ def scale_lower_bounds(text, values):
             start = written.start()
             upper = written_number_value(written["number"]) * factor
         bound = lower_bound.search(text, 0, start)
-        if not bound or (
-            bound["connective"].lower() == "and"
-            and not between_prefix(text, bound.start())
-        ):
+        if not bound:
             continue
+        uses_and = bound["connective"].lower() == "and"
         if bound["number"]:
+            if uses_and and not between_prefix(text, bound.start()):
+                continue
             lower = written_number_value(bound["number"])
         else:
             # a converted number word: "two" in "two to three hundred"
@@ -415,6 +415,20 @@ def scale_lower_bounds(text, values):
                 or re.search(scale, previous["old_surface"], re.IGNORECASE)
             ):
                 continue
+            if uses_and:
+                prefix = between_prefix(text, previous["old_span"][0])
+                # Don't count "two and" as a qualifier in
+                # "between two and three and four million".
+                if not prefix or (
+                    index > 1 and values[index - 2]["old_span"][1] > prefix.start()
+                ):
+                    continue
+                # Only share the scale between plain bounds.
+                upper_words = value["old_surface"][: scales.start(1)]
+                if "and" in previous["old_surface"].lower().split() or re.search(
+                    r"\band\b|" + scale, upper_words, re.IGNORECASE
+                ):
+                    continue
             lower = float(previous["new_surface"])
         number = upper / factor
         if lower == number or (

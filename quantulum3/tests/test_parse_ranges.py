@@ -203,6 +203,10 @@ class RangeParse(unittest.TestCase):
     def test_the_scale_of_the_upper_bound_scales_the_lower_one(self):
         for text, expected in (
             ("between 2 and 3 million people", ("between 2 and 3 million", 2.5e6, 5e5)),
+            (
+                "between two and three million",
+                ("between two and three million", 2.5e6, 5e5),
+            ),
             ("2 to 3 billion years", ("2 to 3 billion years", 2.5e9, 5e8)),
             ("2-3 million people", ("2-3 million", 2.5e6, 5e5)),
             ("2 - 3 million people", ("2 - 3 million", 2.5e6, 5e5)),
@@ -225,6 +229,7 @@ class RangeParse(unittest.TestCase):
     def test_a_lower_bound_of_no_scaled_range_keeps_its_value(self):
         for text, expected in (
             ("between 999 and 1 million people", [(500499.5, 499500.5)]),
+            ("between two and three and four million", [(2.5, 0.5), (4e6, None)]),
             ("from 500 to 2 thousand km", [(1250, 750)]),
             # no range from a number to itself
             ("one to one hundred days", [(50.5, 49.5)]),
