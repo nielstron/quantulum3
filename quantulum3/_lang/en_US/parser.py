@@ -286,7 +286,9 @@ def extract_spellout_values(text):
                 text, max(0, span[0] - 40), span[0]
             ):
                 continue
-            curr = result = 0
+            # result: groups closed by a scale above hundred; group: amounts
+            # closed by "and" since then; curr: the words read since either
+            curr = result = group = 0
             first_number = True
             for token in re.finditer(rf"{_POINT_TOKEN}|\S+", surface.lower()):
                 word = token[0]
@@ -316,16 +318,24 @@ def extract_spellout_values(text):
                     increment = scale
                     scale = 0
                 first_number = False
-                # one hundred and five million --> curr 5.0 result 100.0 scale 1M increment 0
-                # --> curr: 105, results: 0, scale 1M, increment 0
-                if scale > result > 0:
-                    curr = curr + result
-                    result = 0
+                # one hundred and five million --> curr 5.0 group 100.0 scale 1M increment 0
+                # --> curr: 105, group: 0, scale 1M, increment 0
+                if scale > result + group > 0:
+                    curr = curr + result + group
+                    result = group = 0
+                elif scale > group > 0:
+                    # six million four hundred and sixty-four thousand: the
+                    # thousand takes the four hundred, not the six million
+                    curr = curr + group
+                    group = 0
                 curr = curr * scale + increment
-                if scale > 100 or word == "and":
-                    result += curr
+                if scale > 100:
+                    result += group + curr
+                    group = curr = 0
+                elif word == "and":
+                    group += curr
                     curr = 0
-            value = float(result + curr)
+            value = float(result + group + curr)
             if is_negative:
                 value = -value
             values.append(

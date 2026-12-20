@@ -39,6 +39,13 @@ TEST_CASES = [
     ("ninety nine", ["99.0"]),
     ("two thousand six hundred forty five", ["2645.0"]),
     ("seven million five hundred twenty thousand", ["7520000.0"]),
+    ("six million four hundred and sixty four thousand", ["6464000.0"]),
+    ("one million two hundred and five thousand and six", ["1205006.0"]),
+    ("two billion three hundred and four million", ["2304000000.0"]),
+    (
+        "one billion two hundred and three million four hundred and five thousand six hundred and seven",
+        ["1203405607.0"],
+    ),
     ## number splitting
     ("twenty thirty fifty hundred", ["20.0", "30.0", "5000.0"]),
     ("one, two, three", ["1.0", "2.0", "3.0"]),
