@@ -460,6 +460,11 @@ def parse_unit(unit, slash):
     surface = unit.replace(".", "")
     power = re.findall(r"-?[0-9%s]+" % reg.unicode_superscript_regex(), surface)
     power_written = re.findall(r"\b(%s)\b" % "|".join(reg.powers(lang)), surface)
+    units_ = load.units(lang)
+    if surface in units_.surfaces or surface.lower() in units_.surfaces_lower:
+        # a unit named with its power ("metre per second squared") is that
+        # unit, not the power of the rest of its name (a metre per second)
+        power_written = []
 
     if power:
         power = int("".join(power).translate(reg.SUPERSCRIPT_DIGITS))

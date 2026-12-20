@@ -19,6 +19,24 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse_unit("in²", True), ("in", -2))
         self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
 
+    def test_unit_named_with_its_power(self):
+        """
+        "metre per second squared" is a unit of its own: the power squares the
+        second, not a metre per second
+        """
+        self.assertEqual(
+            p.parse_unit("metres per second squared", False),
+            ("metres per second squared", 1),
+        )
+        for text, unit in (
+            ("It falls at 9.81 metres per second squared.", "metre per square second"),
+            ("It falls at 32 feet per second squared.", "foot per square second"),
+            ("It falls at 9.81 m/s².", "metre per square second"),
+        ):
+            with self.subTest(text=text):
+                (quantity,) = p.parse(text)
+                self.assertEqual(quantity.unit.name, unit)
+
     def test_prime_then_digits(self):
         """
         A digit after a prime is the next part of a compound quantity, no
