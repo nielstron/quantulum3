@@ -406,6 +406,8 @@ If you'd like to contribute follow these steps:
 6. Test your changes with `uv run pytest`
 7. Create a Pull Request when you have committed and pushed your changes
 
+> PR bodies and Issues *must" be written by hand (optional AI details in spoilers). AI generated text will not be answered.
+
 ### Language support
 
 [![CI](https://github.com/nielstron/quantulum3/actions/workflows/ci.yml/badge.svg?branch=language_support)](https://github.com/nielstron/quantulum3/actions/workflows/ci.yml)
