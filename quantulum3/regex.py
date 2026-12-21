@@ -833,6 +833,23 @@ def units_regex(lang="en_US"):
             exponent,
         )
 
+    # Parentheses often introduce labels ("2 (month/year)", "2 (Y/N)").
+    # Only accept an explicit mass symbol per time or amount of substance
+    # ("2 (g/day)", "28.9644 (g/mol)"), with unambiguous spellings.
+    mass = _alternatives(
+        s
+        for s in units_.symbols
+        if all(u.entity.name == "mass" for u in units_.candidates(s))
+    )
+    denominator = _alternatives(
+        s
+        for s in units_.symbols.keys() | units_.surfaces.keys()
+        if all(
+            u.entity.name in {"time", "amount of substance"}
+            for u in units_.candidates(s)
+        )
+    )
+
     # Without a prefix, a number does not start inside a word ("Area51") or
     # right after a currency sign ("$5m" is no 5 metres)
     no_prefix = "(?<![a-zA-Z0-9+.-])" + "".join(
@@ -853,8 +870,10 @@ def units_regex(lang="en_US"):
         (?(prefix)|%s))
         (?P<value>%s)                             # Number
         (?(prefix)%s(?P<money_scale>%s)?)         # Scale: $5m, $2.5 bn
-        -?
+        (?:(?P<ratio>[ ]+\((?=(?-i:%s)/(?-i:%s)\)))|-?)
         %s
+        # Only standalone ratios. Don't take the first part of "(g/day)/kg".
+        (?(ratio)\)(?=\s*(?:$|[.,;!?])))
         (?:%s|%s)                                   # "end" of word or compound
     """ % (
         compound,
@@ -870,6 +889,8 @@ def units_regex(lang="en_US"):
         range_pattern(lang),
         whole,
         money_scale_regex(lang),
+        mass or "(?!)",
+        denominator or "(?!)",
         operators_units,
         compound,
         # without a unit, an amount may be glued to the next word in web text

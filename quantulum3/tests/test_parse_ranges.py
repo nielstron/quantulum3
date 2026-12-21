@@ -19,6 +19,39 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(p.parse_unit("in²", True), ("in", -2))
         self.assertEqual(p.parse_unit("cm-3", False), ("cm", -3))
 
+    def test_parenthesized_ratio(self):
+        """The parentheses enclose just the unit, not the amount (#226)."""
+        for text, value, name, surface in [
+            ("intake 2 (g/day)", 2, "gram per day", "2 (g/day)"),
+            ("dry air, 28.9644 (g/mol).", 28.9644, "gram per mole", "28.9644 (g/mol)"),
+            ("intake (2 g/day)", 2, "gram per day", "2 g/day"),
+            ("2 (g/hr)", 2, "gram per hour", "2 (g/hr)"),
+            ("2 (g/min)", 2, "gram per minute", "2 (g/min)"),
+            ("2 (m/s)", 2, "dimensionless", "2"),
+            ("Step 2 (day/time)", 2, "dimensionless", "2"),
+            ("Step 2 (month/year)", 2, "dimensionless", "2"),
+            ("2 (Y/N)", 2, "dimensionless", "2"),
+            ("2 (xg/day)", 2, "dimensionless", "2"),
+            ("2 (pH/day)", 2, "dimensionless", "2"),
+            ("2 (in total)", 2, "dimensionless", "2"),
+            ("2 (g/day", 2, "dimensionless", "2"),
+            ("2 (g/day extra)", 2, "dimensionless", "2"),
+        ]:
+            with self.subTest(text=text):
+                (q,) = p.parse(text)
+                self.assertEqual(
+                    (q.value, q.unit.name, q.surface), (value, name, surface)
+                )
+                start = text.index(surface)
+                self.assertEqual(q.span, (start, start + len(surface)))
+
+    def test_parenthesized_ratio_with_outer_operator(self):
+        """A partial unit would give the wrong dimensions."""
+        for text in ("2 (g/day)/kg", "2 (g/day) per kg", "2 (g/day)^2"):
+            with self.subTest(text=text):
+                q = p.parse(text)[0]
+                self.assertEqual((q.surface, q.unit.name), ("2", "dimensionless"))
+
     def test_prime_then_digits(self):
         """
         A digit after a prime is the next part of a compound quantity, no
