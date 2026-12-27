@@ -263,6 +263,100 @@ class RangeParse(unittest.TestCase):
         (q,) = p.parse("between one and 1 000 people")
         self.assertEqual((q.value, q.uncertainty), (500.5, 499.5))
 
+    def test_per_cent_and_spaced_per_units(self):
+        """
+        "per cent", "per mil" and "per mill" parse as their dimensionless
+        units after a bare number, without breaking division after a unit,
+        currency prefixes, chained rates, reciprocal units or longer words.
+        """
+        for text, expected in (
+            (
+                "N2H4 hydrate, (80 per cent)",
+                (80, "80 per cent", "percentage", "dimensionless", "Percentage"),
+            ),
+            (
+                "80 Per Cent",
+                (80, "80 Per Cent", "percentage", "dimensionless", "Percentage"),
+            ),
+            (
+                "80 per cents",
+                (80, "80 per cents", "percentage", "dimensionless", "Percentage"),
+            ),
+            (
+                "80 per mil",
+                (80, "80 per mil", "per mille", "dimensionless", "Per_mille"),
+            ),
+            (
+                "80 per mill",
+                (80, "80 per mill", "per mille", "dimensionless", "Per_mille"),
+            ),
+            (
+                "80 per myriad",
+                (80, "80 per myriad", "basis point", "dimensionless", "Basis_point"),
+            ),
+            (
+                "80 per cent per year",
+                (
+                    80,
+                    "80 per cent per year",
+                    "percentage per year",
+                    "instance frequency",
+                    None,
+                ),
+            ),
+            (
+                "5 kWh per cent",
+                (5, "5 kWh per cent", "kilowatt hour per cent", "unknown", None),
+            ),
+            (
+                "$5 per cent",
+                (5, "$5 per cent", "dollar per cent", "unknown", None),
+            ),
+            (
+                "5 per second",
+                (5, "5 per second", "inverse second", "frequency", "Inverse_second"),
+            ),
+            (
+                "5 per second squared",
+                (5, "5 per second squared", "per square second", "unknown", None),
+            ),
+            (
+                "5 per mile",
+                (5, "5 per mile", "per mile", "unknown", None),
+            ),
+            (
+                "5 per millimetre",
+                (5, "5 per millimetre", "per millimetre", "unknown", None),
+            ),
+            (
+                "5 per centimetre",
+                (5, "5 per centimetre", "per centimetre", "unknown", None),
+            ),
+        ):
+            with self.subTest(text=text):
+                (q,) = p.parse(text)
+                self.assertEqual(
+                    (q.value, q.surface, q.unit.name, q.unit.entity.name, q.unit.uri),
+                    expected,
+                )
+
+        # Longer words starting with "cent" stay divided by century
+        self.assertEqual(p.parse("seconds per century"), [])
+        (q,) = p.parse("100 per century")
+        self.assertEqual(
+            (q.value, q.surface, q.unit.name), (100, "100 per century", "per century")
+        )
+        self.assertEqual(
+            q.unit.dimensions,
+            [{"base": "century", "power": -1, "surface": "century"}],
+        )
+        (q,) = p.parse("5 seconds per century")
+        self.assertEqual((q.value, q.surface), (5, "5 seconds per century"))
+        self.assertEqual(
+            q.unit.dimensions[-1],
+            {"base": "century", "power": -1, "surface": "century"},
+        )
+
 
 class CompoundParse(unittest.TestCase):
     """Compound quantities without a model backend, as in CI"""
