@@ -278,11 +278,18 @@ def extract_spellout_values(text):
             # only digits ("200.00" of "R200.00 and"): keep the written form
             if not surface or only_digits.fullmatch(surface):
                 continue
-            # "per ten thousand" is one basis-point unit, not a second number.
+            # Keep "per ten thousand" only when it is the first unit of a bare number.
             if surface.lower() == "ten thousand" and re.search(
                 r"\bper $", text[: span[0]], re.IGNORECASE
             ):
-                continue
+                candidate, _ = parser.substitute_values(text[: span[1]], values)
+                if any(
+                    match.end() == len(candidate)
+                    and not match["prefix"]
+                    and (match["unit1"] or "").lower() == "per ten thousand"
+                    for match in reg.units_regex(lang).finditer(candidate)
+                ):
+                    continue
             # A number word before a currency amount counts it ("a $5 hat",
             # "one R200 fine") or is part of its symbol ("A$50")
             if currency_amount.match(text, span[1]):

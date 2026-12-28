@@ -378,6 +378,36 @@ class RangeParse(unittest.TestCase):
             [(80, "basis point"), (3, "metre")],
         )
 
+    def test_per_ten_thousand_preserves_preceding_units_and_currencies(self):
+        for numerator, value, unit_name, entity_name, subject in (
+            ("5 kg", 5, "kilogram", "mass", "people"),
+            ("$5", 5, "dollar", "currency", "users"),
+            ("USD 5", 5, "united states dollar", "currency", "users"),
+        ):
+            text = f"{numerator} per ten thousand {subject}"
+            with self.subTest(text=text):
+                quantities = p.parse(text)
+                self.assertEqual(len(quantities), 2)
+                preceding, denominator = quantities
+                self.assertEqual(
+                    (preceding.value, preceding.surface), (value, numerator)
+                )
+                self.assertEqual(
+                    (preceding.unit.name, preceding.unit.entity.name),
+                    (unit_name, entity_name),
+                )
+                self.assertEqual(
+                    (denominator.value, denominator.surface), (10000, "ten thousand")
+                )
+                self.assertEqual(denominator.unit.entity.name, "dimensionless")
+
+    def test_spelled_eighty_per_ten_thousand_is_dimensionless(self):
+        (quantity,) = p.parse("eighty per ten thousand")
+        self.assertEqual(
+            (quantity.value, quantity.surface, quantity.unit.name, quantity.unit.entity.name),
+            (80, "eighty per ten thousand", "basis point", "dimensionless"),
+        )
+
 
 class CompoundParse(unittest.TestCase):
     """Compound quantities without a model backend, as in CI"""
