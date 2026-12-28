@@ -295,6 +295,16 @@ class RangeParse(unittest.TestCase):
                 (80, "80 per myriad", "basis point", "dimensionless", "Basis_point"),
             ),
             (
+                "80 per ten thousand",
+                (
+                    80,
+                    "80 per ten thousand",
+                    "basis point",
+                    "dimensionless",
+                    "Basis_point",
+                ),
+            ),
+            (
                 "80 per cent per year",
                 (
                     80,
@@ -355,6 +365,17 @@ class RangeParse(unittest.TestCase):
         self.assertEqual(
             q.unit.dimensions[-1],
             {"base": "century", "power": -1, "surface": "century"},
+        )
+
+    def test_hydrate_parentheses_parse_per_cent(self):
+        (quantity,) = p.parse("N2H4 hydrate, (80 per cent)")
+        self.assertEqual(str(quantity), "eighty percentages")
+
+    def test_per_ten_thousand_does_not_consume_following_quantity(self):
+        quantities = p.parse("80 per ten thousand; three metres")
+        self.assertEqual(
+            [(q.value, q.unit.name) for q in quantities],
+            [(80, "basis point"), (3, "metre")],
         )
 
 
