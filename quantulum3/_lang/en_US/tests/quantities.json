@@ -4814,5 +4814,81 @@
         ]
       }
     ]
+  },
+  {
+    "req": "N2H4 hydrate, (80 per cent)",
+    "res": [
+      {
+        "value": 80,
+        "unit": "percentage",
+        "surface": "80 per cent"
+      }
+    ]
+  },
+  {
+    "req": "80 per cent per year",
+    "res": [
+      {
+        "value": 80,
+        "unit": "percentage per year",
+        "surface": "80 per cent per year",
+        "entity": "instance frequency",
+        "dimensions": [
+          {
+            "base": "percentage",
+            "power": 1,
+            "surface": "per cent"
+          },
+          {
+            "base": "year",
+            "power": -1,
+            "surface": "year"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "req": "80 per mil",
+    "res": [
+      {
+        "value": 80,
+        "unit": "per mille",
+        "surface": "80 per mil"
+      }
+    ]
+  },
+  {
+    "req": "80 per mill",
+    "res": [
+      {
+        "value": 80,
+        "unit": "per mille",
+        "surface": "80 per mill"
+      }
+    ]
+  },
+  {
+    "req": "5 kWh per cent",
+    "res": [
+      {
+        "value": 5,
+        "unit": "kilowatt hour per cent",
+        "surface": "5 kWh per cent",
+        "entity": "unknown",
+        "dimensions": [
+          {
+            "base": "kilowatt hour",
+            "power": 1,
+            "surface": "kWh"
+          },
+          {
+            "base": "cent",
+            "power": -1,
+            "surface": "cent"
+          }
+        ]
+      }
+    ]
   }
 ]

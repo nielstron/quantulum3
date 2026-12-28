@@ -809,10 +809,35 @@ def units_regex(lang="en_US"):
     # and is only divided by units ("$5/h", "USD 2 per km"); a unit before and
     # after the amount ("$100 a", "R410A", "$ 5 $") is two things
     div_ops = sorted(division_operators(lang), key=len, reverse=True)
-    operator = r"(?(prefix)(?:%s)|(?:%s))" % (
-        "|".join(re.escape(i) for i in div_ops),
-        all_ops,
-    )
+    div_ops_set = set(div_ops)
+    # After a bare number, a spaced division operator (" per ") must not split
+    # a non-reciprocal unit surface starting with it ("per cent", "per mil",
+    # "per mill"), while reciprocal units ("per second") stay division.
+    first_op_parts = []
+    for op in op_keys:
+        escaped = re.escape(op)
+        if op in div_ops_set and op.startswith(" ") and op.strip():
+            lead = op[1:].lower()
+            lead_len = len(lead)
+            suffixes = sorted(
+                {
+                    surface[lead_len:]
+                    for surface, surface_units in units_.surfaces_lower.items()
+                    if surface.startswith(lead)
+                    and surface[lead_len:]
+                    and any(
+                        all(d["power"] > 0 for d in unit.dimensions)
+                        for unit in surface_units
+                    )
+                }
+            )
+            if suffixes:
+                escaped = r"%s(?!(?:%s)(?!\w))" % (escaped, _alternatives(suffixes))
+        first_op_parts.append(escaped)
+    first_ops = "|".join(first_op_parts)
+    div_ops_regex = "|".join(re.escape(i) for i in div_ops)
+    operator = r"(?(prefix)(?:%s)|(?:%s))" % (div_ops_regex, all_ops)
+    first_operator = r"(?(prefix)(?:%s)|(?:%s))" % (div_ops_regex, first_ops)
     # nor divided by a spaced amount ("R$ 10 a R$ 20" is a range in Portuguese)
     amount = r"(?(prefix)(?!(?:%s)[+-]?\.?\d))" % currency_prefix_regex(lang)
     # (the operator looks ahead for a unit: its optional exponent would add
@@ -823,7 +848,7 @@ def units_regex(lang="en_US"):
         (?:(?P<operator%d>%s(?=%s(%s)))?                 # Operator + Unit (%d)
            (?P<unit%d>(?(prefix)(?(operator%d)|(?!)))(?:%s)%s)?)""" % (
             i,
-            operator,
+            first_operator if i == 1 else operator,
             amount,
             all_units,
             i,
