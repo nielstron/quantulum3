@@ -230,6 +230,65 @@ def split_spellout_sequence(text, span, context=""):
 
 
 ###############################################################################
+@load.cached
+def number_word_units_regex():
+    """
+    Regex of the unit names with a number word after their first word: "per ten
+    thousand", "parts per million", or None
+    """
+    words = set(reg.units(lang) + reg.tens(lang) + reg.scales(lang)) - {""}
+    names = [
+        name
+        for name in load.units(lang).surfaces_lower
+        if words.intersection(re.split(r"\W+", name)[1:])
+    ]
+    if not names:
+        return None
+    return re.compile(
+        r"(?<=\s)(?:%s)(?!\w)"
+        % "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True)),
+        re.IGNORECASE,
+    )
+
+
+def hide_number_word_units(text):
+    """
+    Blank out the unit names with number words that are the unit of a bare
+    number, keeping all positions: "80 per ten thousand", but not "$5 per ten
+    thousand" or "5 kg per ten thousand", which are divided by a number
+    """
+    names = number_word_units_regex()
+    if names is None:
+        return text
+    words = "|".join(
+        word
+        for word in reg.numberwords(lang)
+        if word and word not in {*reg.miscnum(lang), *reg.negatives(lang)}
+    )
+    spelled = re.compile(
+        r"(?:(\d)\s?)?\b(?:%s)(?:[\s-]+(?:%s))*(?=\s\Z)" % (words, words),
+        re.IGNORECASE,
+    )
+    hidden = text
+    for name in names.finditer(text):
+        start, end = name.span()
+        # units_regex reads digits: a spelled number is any number, and a scale
+        # belongs to the digit before it ("$5 million")
+        before = spelled.sub(
+            lambda number: number[1] or "1", text[max(0, start - 40) : start]
+        )
+        quantity = before + name[0]
+        if any(
+            item.end() == len(quantity)
+            and not item["prefix"]
+            and item["unit1"] == name[0]
+            for item in reg.units_regex(lang).finditer(quantity)
+        ):
+            hidden = hidden[:start] + "_" * (end - start) + hidden[end:]
+    return hidden
+
+
+###############################################################################
 def extract_spellout_values(text):
     """
     Convert spelled out numbers in a given text to digits.
@@ -256,7 +315,7 @@ def extract_spellout_values(text):
         re.IGNORECASE,
     )
     only_digits = re.compile(reg.number_pattern_no_groups(lang), re.VERBOSE)
-    for range in reg.text_pattern_reg(lang).finditer(text):
+    for range in reg.text_pattern_reg(lang).finditer(hide_number_word_units(text)):
         for seq, span in split_spellout_sequence(range.group(0), range.span(), text):
             number_candidates.append((seq, span))
 

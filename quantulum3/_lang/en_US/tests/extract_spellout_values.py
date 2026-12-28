@@ -1,6 +1,6 @@
 import unittest
 
-from quantulum3 import parser
+from quantulum3 import load, parser
 
 from ..parser import extract_spellout_values
 
@@ -90,6 +90,100 @@ class ExtractSpellout(unittest.TestCase):
         self.assertEqual(quantity.unit.name, "litre")
         self.assertEqual(quantity.surface, "zero point five litres")
         self.assertEqual(quantity.span, (14, 36))
+
+    def test_number_words_of_unit_names(self):
+        """Number words in the name of a unit after a bare number are the unit"""
+        for text, expected in (
+            ("80 per ten thousand", [(80, "basis point", "80 per ten thousand")]),
+            (
+                "eighty per ten thousand people",
+                [(80, "basis point", "eighty per ten thousand")],
+            ),
+            (
+                "420 parts per million",
+                [(420, "parts-per-million", "420 parts per million")],
+            ),
+            (
+                "Five Parts Per Billion",
+                [(5, "parts-per-billion", "Five Parts Per Billion")],
+            ),
+            (
+                "5-10 parts per million",
+                [(7.5, "parts-per-million", "5-10 parts per million")],
+            ),
+            (
+                "1.5 million parts per million",
+                [(1.5e6, "parts-per-million", "1.5 million parts per million")],
+            ),
+            (
+                "The level is five parts per million",
+                [(5, "parts-per-million", "five parts per million")],
+            ),
+            (
+                "It rose to twenty-five parts per million today",
+                [(25, "parts-per-million", "twenty-five parts per million")],
+            ),
+            (
+                "It is two and a half parts per million",
+                [(2.5, "parts-per-million", "two and a half parts per million")],
+            ),
+            (
+                "The fee is eighty per ten thousand",
+                [(80, "basis point", "eighty per ten thousand")],
+            ),
+            ("2 long hundred", [(2, "long hundred", "2 long hundred")]),
+            ("4 groups of twelve", [(4, "dozen", "4 groups of twelve")]),
+            (
+                "5 parts per million and two metres",
+                [
+                    (5, "parts-per-million", "5 parts per million"),
+                    (2, "metre", "two metres"),
+                ],
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    [(q.value, q.unit.name, q.surface) for q in parser.parse(text)],
+                    expected,
+                )
+
+    def test_number_words_outside_unit_names(self):
+        """Other number words stay numbers, also after "per" """
+        for text, expected in (
+            ("80 per hundred thousand", [80, 1e5]),
+            ("80 per ten million", [80, 1e7]),
+            ("5 kg per ten thousand people", [5, 1e4]),
+            ("5 km2 per ten thousand people", [5, 1e4]),
+            ("$5 per ten thousand users", [5, 1e4]),
+            ("USD 5 per ten thousand users", [5, 1e4]),
+            ("$5 million per ten thousand users", [5e6, 1e4]),
+            ("It costs $5 million per ten thousand users", [5e6, 1e4]),
+            ("They use five kg per ten thousand people", [5, 1e4]),
+            ("3 in ten thousand", [3, 1e4]),
+            ("It was five\nparts per million", [5, 1e6]),
+            ("per ten thousand people", [1e4]),
+            ("ten thousand people", [1e4]),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([q.value for q in parser.parse(text)], expected)
+
+    def test_number_words_of_custom_units(self):
+        """The names come from the unit definitions, also of custom units"""
+        load.add_custom_unit(
+            name="per cent mille",
+            surfaces=["per hundred thousand"],
+            entity="dimensionless",
+        )
+        try:
+            (quantity,) = parser.parse("80 per hundred thousand")
+            self.assertEqual(
+                (quantity.value, quantity.unit.name), (80, "per cent mille")
+            )
+        finally:
+            load.remove_custom_unit("per cent mille")
+        self.assertEqual(
+            [q.value for q in parser.parse("80 per hundred thousand")], [80, 1e5]
+        )
 
     def test_spellout_values(self, lang="en_US"):
         """Test extraction and conversion of spellout numbers from text"""
