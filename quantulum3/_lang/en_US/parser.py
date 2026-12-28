@@ -260,9 +260,14 @@ def hide_number_word_units(text):
     names = number_word_units_regex()
     if names is None:
         return text
-    words = "|".join(filter(None, reg.units(lang) + reg.tens(lang) + reg.scales(lang)))
+    words = "|".join(
+        word
+        for word in reg.numberwords(lang)
+        if word and word not in {*reg.miscnum(lang), *reg.negatives(lang)}
+    )
     spelled = re.compile(
-        r"(\d)?\s?\b(?:%s)(?:[\s-]+(?:%s))*\s\Z" % (words, words), re.IGNORECASE
+        r"(?:(\d)\s?)?\b(?:%s)(?:[\s-]+(?:%s))*(?=\s\Z)" % (words, words),
+        re.IGNORECASE,
     )
     hidden = text
     for name in names.finditer(text):
@@ -270,7 +275,7 @@ def hide_number_word_units(text):
         # units_regex reads digits: a spelled number is any number, and a scale
         # belongs to the digit before it ("$5 million")
         before = spelled.sub(
-            lambda number: (number[1] or "1") + " ", text[max(0, start - 40) : start]
+            lambda number: number[1] or "1", text[max(0, start - 40) : start]
         )
         quantity = before + name[0]
         if any(

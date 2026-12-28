@@ -115,6 +115,22 @@ class ExtractSpellout(unittest.TestCase):
                 "1.5 million parts per million",
                 [(1.5e6, "parts-per-million", "1.5 million parts per million")],
             ),
+            (
+                "The level is five parts per million",
+                [(5, "parts-per-million", "five parts per million")],
+            ),
+            (
+                "It rose to twenty-five parts per million today",
+                [(25, "parts-per-million", "twenty-five parts per million")],
+            ),
+            (
+                "It is two and a half parts per million",
+                [(2.5, "parts-per-million", "two and a half parts per million")],
+            ),
+            (
+                "The fee is eighty per ten thousand",
+                [(80, "basis point", "eighty per ten thousand")],
+            ),
             ("2 long hundred", [(2, "long hundred", "2 long hundred")]),
             ("4 groups of twelve", [(4, "dozen", "4 groups of twelve")]),
             (
@@ -141,7 +157,10 @@ class ExtractSpellout(unittest.TestCase):
             ("$5 per ten thousand users", [5, 1e4]),
             ("USD 5 per ten thousand users", [5, 1e4]),
             ("$5 million per ten thousand users", [5e6, 1e4]),
+            ("It costs $5 million per ten thousand users", [5e6, 1e4]),
+            ("They use five kg per ten thousand people", [5, 1e4]),
             ("3 in ten thousand", [3, 1e4]),
+            ("It was five\nparts per million", [5, 1e6]),
             ("per ten thousand people", [1e4]),
             ("ten thousand people", [1e4]),
         ):
