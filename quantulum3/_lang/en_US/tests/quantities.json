@@ -4890,5 +4890,75 @@
         ]
       }
     ]
+  },
+  {
+    "req": "10x 0.95 oz packets and 1.5x faster",
+    "res": [
+      {
+        "value": 10,
+        "unit": "dimensionless",
+        "surface": "10"
+      },
+      {
+        "value": 0.95,
+        "unit": "ounce",
+        "surface": "0.95 oz"
+      },
+      {
+        "value": 1.5,
+        "unit": "dimensionless",
+        "surface": "1.5"
+      }
+    ]
+  },
+  {
+    "req": "**1.5x** or 2.5x/3x faster, but not y=2x+5 or the prefix 0x",
+    "res": [
+      {
+        "value": 1.5,
+        "unit": "dimensionless",
+        "surface": "1.5"
+      },
+      {
+        "value": 2.5,
+        "unit": "dimensionless",
+        "surface": "2.5"
+      },
+      {
+        "value": 3,
+        "unit": "dimensionless",
+        "surface": "3"
+      }
+    ]
+  },
+  {
+    "req": "1 2x sausage, iPhone 5 10x zoom, Ryzen 9 5900X, Core 7 14900X, 5 000x more",
+    "res": [
+      {
+        "value": 1,
+        "unit": "dimensionless",
+        "surface": "1"
+      },
+      {
+        "value": 5,
+        "unit": "dimensionless",
+        "surface": "5"
+      },
+      {
+        "value": 9,
+        "unit": "dimensionless",
+        "surface": "9"
+      },
+      {
+        "value": 7,
+        "unit": "dimensionless",
+        "surface": "7"
+      },
+      {
+        "value": 5000,
+        "unit": "dimensionless",
+        "surface": "5 000"
+      }
+    ]
   }
 ]
