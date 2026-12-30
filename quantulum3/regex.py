@@ -899,7 +899,9 @@ def units_regex(lang="en_US"):
         compound,
         # without a unit, an amount may be glued to the next word in web text
         # ("€5Add to cart"), and it takes no operator without a unit ("-$5 per
-        # share")
+        # share"); a bare number may be followed by a glued multiplier ("10x",
+        # "2.5x/3x"), but not by a variable ("2x+5"), as a hex prefix ("0x") or
+        # right after another number ("iPhone 5 10x")
         # a degree sign may be followed by a compass direction ("15°E") or the
         # minutes of a coordinate ("51°04′N"), and a foot or minute prime by
         # the inches or seconds (6'2", 31′3″)
@@ -908,7 +910,9 @@ def units_regex(lang="en_US"):
             % (i, re.escape(prime_symbols(lang)[0]))
             for i in range(1, 5)
         )
-        + r"(?(prefix)(?!\d)|(?!\w))"
+        + r"(?(prefix)(?!\d)|(?:(?!\w)|(?<!(?<![\d.])0)"
+        + "".join(r"(?<!\d[ ]\d{%d})" % i for i in (1, 2, 4, 5))
+        + r"(?=x(?!\w|[*+/=^-](?![\d.]+x)(?:\d|\w\b)))))"
         + ")" * 4
         + "".join(
             "(?(prefix)(?(operator%d)(?(unit%d)|(?!))))" % (i, i) for i in range(1, 5)
